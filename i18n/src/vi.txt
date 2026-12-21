@@ -1,0 +1,192 @@
+title|Tiệm Sửa Chòm Sao
+tagline|Dùng tên lửa đưa các chòm sao rơi trở lại bầu trời
+start|Bắt đầu
+how1t|Gom sao cùng màu
+how1d|Mỗi màu là một chòm sao khác nhau
+how2t|Mang đến tên lửa
+how2d|Đủ bộ sẽ bay lên. Thêm 3 giây!
+how3t|Vòng đỏ là đá rơi
+how3d|Trúng đá, sao của bạn sẽ văng ra
+book|Sách Sao
+soundOn|Bật tiếng
+soundOff|Tắt tiếng
+seasonPick|Mùa bắt đầu
+s0|Mùa xuân
+s1|Mùa hè
+s2|Mùa thu
+s3|Mùa đông
+s4|Trời nam
+s5|Trăng tròn
+seasonIs|Đang rơi: {s}!
+best|Kỷ lục {n}
+score|Điểm
+time|Còn lại
+paused|Tạm nghỉ
+resume|Chơi tiếp
+restart|Chơi lại từ đầu
+home|Trang chính
+ready|Sẵn sàng…
+go|Bắt đầu!
+cont|Tiếp tục!
+end|Trời đã sáng
+toRocket|Đến tên lửa +{n}
+toRocketS|Đến tên lửa!
+fullTail|Đầy rồi! Đến tên lửa +{n}
+full|Đầy rồi!
+noRoom|Chỉ dẫn theo được nhiều nhất {n} ngôi sao
+gathered|Đã đủ chòm sao!
+air|Bắt trên không
+near|Suýt trúng!
+scatter|Sao văng ra rồi!
+ouch|Ối…
+shower|Mưa sao băng!
+lastShower|Mưa sao băng cuối cùng!
+rainbow|Sao cầu vồng tính bằng 3!
+gust|Gió mạnh!
+fixed|Đã sửa xong!
+plus|+{n} giây
+skip|Chạm để bỏ qua
+hMoveT|Vuốt màn hình để chạy
+hMoveK|Chạy bằng phím mũi tên hoặc WASD
+hSame|Gom đủ một màu để sửa một chòm sao
+hRocket|Mang sao đến tên lửa
+hJumpT|Chạm để nhảy
+hJumpK|Nhấn phím cách để nhảy
+hSpinT|Chạm lần nữa khi đang nhảy để hút sao
+hSpinK|Nhấn phím cách lần nữa khi đang nhảy để hút sao
+hAir|Bắt sao trên không: điểm gấp đôi
+hBig|Sau tảng đá lớn, hãy nhảy qua vòng đang lan ra
+rank0|Thợ học việc
+rank1|Người nhặt sao
+rank2|Thợ sửa chòm sao
+rank3|Kỹ sư trời đêm
+rank4|Bậc thầy chòm sao
+rank5|Đại sư sửa cả bầu trời
+rankNext|Còn {n} điểm để thành “{r}”
+rankMax|Bạn đã đạt danh hiệu cao nhất!
+newBest|Kỷ lục mới!
+newBestD|Kỷ lục mới! +{n}
+rPick|Sao đã nhặt: {n}
+rLoad|Thưởng mang nhiều sao
+rLaunch|Chòm sao đã sửa: {n}
+rExtra|Né sát: {n}
+rNone|Mang đủ sao cùng một màu đến tên lửa để sửa một chòm sao
+pts|điểm
+retry|Chơi lại
+share|Chia sẻ
+shareText|Mình đã đưa {n} chòm sao rơi trở lại bầu trời. {score} điểm, “{rank}”! #TiemSuaChomSao
+shareHow|Ảnh sẽ được sao chép và X sẽ mở ra. Hãy dán ảnh vào bài đăng.
+shareGo|Sao chép ảnh và mở X
+shareCopied|Đã sao chép ảnh. Hãy dán vào bài đăng trên X.
+shareNoCopy|Không sao chép được ảnh. Hãy lưu ảnh rồi đính kèm trên X.
+shareOpen|Mở X
+shareSave|Lưu ảnh
+close|Đóng
+back|Quay lại
+names|Tên sao
+prev|Chòm sao trước
+next|Chòm sao sau
+unknown|Chưa sửa
+unknownD|Rơi vào những đêm “{s}”.
+unknownLast|Rơi vào đêm trăng tròn, khi 87 chòm sao kia đã về lại bầu trời.
+iSee|Dễ thấy nhất
+iSeeV|{m}, lên cao nhất khoảng 8 giờ tối
+iTimes|Số lần phóng
+iFirst|Sửa lần đầu
+oA|Một trong 48 chòm sao được nhà thiên văn Ptolemy ghi lại khoảng 1.900 năm trước.
+oP|Chòm sao mới hơn, có trên các quả cầu sao của Petrus Plancius cuối thế kỷ 16 đến đầu thế kỷ 17.
+oH|Do nhà thiên văn Johannes Hevelius thêm vào thế kỷ 17.
+oL|Do nhà thiên văn Lacaille thêm vào bầu trời phía nam ở thế kỷ 18.
+oR|Từng là một phần của con tàu Argo khổng lồ, được Lacaille chia làm ba ở thế kỷ 18.
+endT|Cả 88 chòm sao đã về nhà
+endD|Chòm sao cuối cùng bạn sửa là Thỏ Rừng. Đêm nay mọi chòm sao đều tỏa sáng, không thiếu chòm nào. Cảm ơn bạn, người thợ sửa sao.
+errGL|Không thể hiển thị hình 3D. Hãy thử trình duyệt mới hơn.
+# truyền thuyết
+uma|Người mẹ hóa thành gấu|Thần Zeus, vua các vị thần, yêu tiên nữ Callisto. Vợ ông là Hera nổi giận và biến nàng thành gấu. Zeus không thể đảo ngược, nên đưa nàng lên thành sao. Hera vẫn không tha thứ, cấm gấu tắm biển. Vì vậy ở Hy Lạp xưa, những ngôi sao này không bao giờ lặn.
+vir|Cô gái cầm bông lúa|Cô gái cầm một bông lúa mì, nơi có ngôi sao trắng sáng Spica. Một số người Hy Lạp cho rằng cô là Persephone, con gái nữ thần mùa màng. Khi cô ở cõi chết, người mẹ đau buồn và mùa đông đến. Khi cô trở về, mùa xuân đến.
+leo|Sư tử không tên nào xuyên thủng|Ở Nemea có con sư tử mà không vũ khí nào xuyên được da. Hạ nó là nhiệm vụ đầu tiên của Hercules. Cung tên và chùy đều vô ích, nên chàng thắng bằng tay không. Trên ngực sư tử có ngôi sao Regulus.
+boo|Người chăn thú sau con gấu|Có nhiều chuyện kể về ông. Người La Mã xem bảy ngôi sao phương bắc là bảy con bò và ông là người lùa bò. Với người Hy Lạp, ông là Người Canh Gấu đi sau Gấu Lớn. Ngôi sao sáng Arcturus của ông vẫn đang trông chừng.
+cnc|Chú cua nhỏ dũng cảm|Khi Hercules đánh nhau với Hydra nhiều đầu, một con cua kẹp chân chàng. Nó bị giẫm nát ngay. Nhưng nữ thần Hera, người ghét Hercules, thưởng cho cua một chỗ trên trời. Trong thân cua có cụm sao Tổ Ong mờ mờ.
+lib|Chiếc cân công lý|Người Hy Lạp xưa xem những ngôi sao này là càng của Bọ Cạp. Người La Mã tách ra thành một chiếc cân. Người ta nói cân thuộc về Astraea, nữ thần công lý, người cân điều đúng và điều sai.
+crv|Con quạ nói dối|Apollo sai quạ đi lấy nước. Quạ dừng ở cây sung và chờ quả chín. Rồi nó mang về một con rắn nước và nói: “Con rắn này làm tôi về trễ.” Apollo biết đó là lời nói dối, liền ném quạ, chiếc cốc và con rắn lên trời.
+crt|Chiếc cốc ngoài tầm với|Đây là chiếc cốc Apollo đưa cho quạ. Sau lời nói dối, nó bị ném lên trời cùng quạ và rắn. Chiếc cốc ở ngay gần, nhưng quạ không bao giờ uống được.
+hya|Con rắn dài nhất bầu trời|Đây là chòm sao lớn nhất trong 88 chòm sao. Người ta nói đó là con rắn nước mà quạ mang về để nói dối. Có người lại nói đó là Hydra nhiều đầu mà Hercules đã đánh.
+com|Lời hứa của hoàng hậu|Hoàng hậu Berenice của Ai Cập hứa dâng mái tóc đẹp nếu nhà vua bình an trở về từ chiến tranh. Vua trở về, và bà đặt tóc trong đền. Hôm sau tóc biến mất. Một nhà thiên văn nói tóc đã hóa thành sao. Rất ít chòm sao mang tên người có thật.
+cvn|Hai chú chó của người chăn thú|Đây là hai chó săn được Mục Phu dắt bằng dây. Một tập bản đồ sao thế kỷ 17 vẽ chúng như đang đuổi theo Gấu Lớn. Thiên hà Xoáy Nước hình xoắn ốc nằm ở đây.
+lmi|Sư tử con lấp chỗ trống|Giữa Sư Tử lớn và Gấu Lớn từng có một vùng tối không tên. Nhà thiên văn Hevelius vẽ một con sư tử nhỏ ở đó để lấp chỗ trống. Chòm sao này không có thần thoại cổ.
+sex|Dụng cụ đo các vì sao|Hevelius dùng dụng cụ này để đo vị trí các ngôi sao. Nó không phải loại kính lục phân có gương dùng trên tàu sau này. Ông đặt chính dụng cụ làm việc của mình giữa các vì sao.
+ant|Cỗ máy hút không khí|Đây là máy bơm không khí, một phát minh khoa học của thế kỷ 17. Đến thế kỷ 18 nó thành chòm sao, để ghi nhớ thời khoa học tiến rất nhanh.
+pyx|Chiếc kim dẫn đường tàu|Đây là la bàn đi biển, dùng để chỉ hướng. Nó được đặt cạnh con tàu Argo trong thần thoại, dù vào thời của câu chuyện đó chưa có la bàn như vậy.
+aql|Đại bàng của thần Zeus|Con đại bàng khỏe mạnh này mang tia sét cho Zeus. Người ta còn kể nó đưa chàng trai đẹp Ganymede đến nhà của các vị thần. Ngôi sao sáng Altair chính là sao Ngưu Lang.
+lyr|Khúc nhạc buồn của cây đàn|Vị thần trẻ Hermes làm cây đàn lia đầu tiên từ mai rùa. Sau đó đàn thuộc về nhạc sĩ Orpheus. Khi đưa người vợ đã mất trở về, ông quay lại nhìn quá sớm và mất nàng mãi mãi. Ngôi sao sáng Vega chính là sao Chức Nữ.
+cyg|Thiên nga trên dải Ngân Hà|Thiên nga dang cánh dọc dải Ngân Hà. Có người nói đó là Zeus cải trang. Có người nói đó là Orpheus, sau khi chết hóa thành thiên nga và bay bên cây đàn của mình. Ngôi sao đuôi Deneb ở rất xa mà vẫn sáng rực.
+sco|Bọ cạp thắng thợ săn|Thợ săn Orion khoe rằng mình giết được mọi loài thú, nên một con bọ cạp được sai đến. Nọc độc của nó giết chết Orion. Hai bên được đặt ở hai phía của bầu trời. Khi Bọ Cạp mọc, Orion lặn, như đang chạy trốn.
+sgr|Cung thủ giữa lòng thiên hà|Nửa người nửa ngựa, cung thủ giương cung. Dải Ngân Hà sáng nhất ở đây, và tâm thiên hà của chúng ta nằm phía sau những ngôi sao này. Sáu ngôi sao còn trông giống một cái muôi.
+her|Người anh hùng quỳ gối|Hercules, con trai Zeus, hoàn thành mười hai nhiệm vụ khó khăn. Trên trời chàng lộn ngược, một chân đặt trên đầu Rồng. Chuyện kể rằng khi còn bé, chàng bú nữ thần Hera mạnh đến nỗi sữa đổ ra thành dải Ngân Hà.
+oph|Thầy thuốc cầm rắn|Ông giữ một con rắn khổng lồ bằng hai tay. Người ta nói ông là Asclepius, thầy thuốc giỏi trong thần thoại Hy Lạp. Ông còn làm người chết sống lại, nên Zeus đánh ông bằng tia sét. Nhưng tài năng của ông được kính trọng và ông được đặt giữa các vì sao.
+ser|Con rắn chia làm hai|Đây là con rắn mà Xà Phu đang cầm. Đây là chòm sao duy nhất bị tách làm hai: phần đầu và phần đuôi. Những ngôi sao ở giữa thuộc về Xà Phu.
+dra|Con rồng giữ táo vàng|Ladon là con rồng canh những quả táo vàng trong khu vườn ở tận cùng thế giới. Người ta nói Hercules đã giết nó. Khi người Ai Cập xây kim tự tháp, sao Bắc Cực là sao Thuban ở chòm này.
+umi|Gấu nhỏ chỉ hướng bắc|Có người nói đây là Arcas, con trai Callisto. Có người nói đây là con gấu đã bảo vệ Zeus lúc còn bé. Zeus nắm đuôi ném gấu lên trời, nên đuôi dài ra. Ở chóp đuôi, sao Bắc Cực chỉ hướng bắc cho người đi đường.
+crb|Vương miện của cô dâu|Đây là vương miện của Ariadne, công chúa đảo Crete. Nàng giúp anh hùng Theseus trong mê cung, nhưng bị bỏ lại trên đảo Naxos. Thần Dionysus tìm thấy nàng, cưới nàng và ném vương miện cô dâu lên trời.
+del|Cá heo cứu người ca sĩ|Trên đường về, các thủy thủ muốn giết nhạc sĩ Arion để cướp của. Ông xin hát lần cuối rồi nhảy xuống biển. Một con cá heo yêu tiếng hát ấy đã đưa ông vào bờ an toàn.
+sge|Một mũi tên đơn lẻ|Chòm sao này nhỏ nhưng hình dáng rất rõ. Người ta nói đây là mũi tên Hercules bắn con đại bàng hành hạ Prometheus. Nó nhỏ thứ ba trong 88 chòm sao.
+sct|Chiếc khiên tặng vua|Hevelius tạo chiếc khiên này để tôn vinh Jan Sobieski, vua Ba Lan, quê hương ông. Nó nằm ở phần có rất nhiều sao của dải Ngân Hà.
+vul|Con cáo tha ngỗng|Tên đầu tiên là “Cáo Nhỏ và Ngỗng”. Ngày nay chỉ còn con cáo. Gần đó có tinh vân Quả Tạ và một nhóm sao hình móc áo.
+and|Nàng công chúa bị xiềng|Hoàng hậu Cassiopeia khoe khoang làm thần biển nổi giận. Để làm dịu con quái vật, con gái bà là Andromeda bị xiềng vào tảng đá bên bờ biển. Anh hùng Perseus đã cứu nàng. Ở đây có thể thấy thiên hà Tiên Nữ to lớn.
+cas|Vị hoàng hậu khoe khoang|Hoàng hậu Cassiopeia của Ethiopia khoe gia đình mình đẹp hơn các tiên biển. Thần biển Poseidon nổi giận và sai quái vật đến. Giờ bà ngồi trên ngai quay quanh trời bắc, có lúc lộn ngược.
+cep|Vị vua phải trao con gái|Ông là chồng của Cassiopeia và cha của Andromeda. Để thần biển nguôi giận, ông buộc phải ra lệnh trao con gái cho quái vật. Trên bầu trời, gia đình lại ở gần nhau.
+per|Anh hùng cầm đầu Medusa|Perseus đánh bại Medusa, người có khuôn mặt biến kẻ khác thành đá. Trên đường về, chàng thấy Andromeda bị xiềng. Chàng giơ đầu Medusa ra, và quái vật biển hóa đá. Cái đầu được đánh dấu bằng Algol, ngôi sao có độ sáng thay đổi.
+peg|Con ngựa có cánh|Người ta nói con ngựa trắng này sinh ra từ máu của Medusa. Có chuyện kể nó chở Perseus đi cứu Andromeda. Bốn ngôi sao tạo thành hình vuông lớn, dấu hiệu của bầu trời mùa thu.
+cet|Quái vật hóa thành đá|Đây là quái vật biển đến bắt Andromeda, còn gọi là Cá Voi. Perseus cho nó thấy đầu Medusa, và nó hóa thành đá. Ngôi sao lạ Mira sáng lên rồi mờ dần đến khi mắt không thấy nữa.
+equ|Chú ngựa con chỉ có đầu|Chòm sao tí hon này nằm cạnh mũi của Pegasus. Chỉ thấy phần đầu ngựa. Người ta nói đó là ngựa con Celeris, anh em hoặc con của Pegasus.
+tri|Ba ngôi sao, một tam giác|Ba ngôi sao tạo thành hình tam giác dài và hẹp. Người xưa thấy ở đó chữ delta của Hy Lạp, đồng bằng sông Nile hay đảo Sicily. Thiên hà Tam Giác nằm ở đây.
+ari|Con cừu đực lông vàng|Con cừu có bộ lông vàng này bay đến cứu hai đứa trẻ. Bộ lông về sau trở thành báu vật mà Jason và các bạn đi tìm. Thuở xưa, vào ngày đầu mùa xuân, Mặt Trời ở trong chòm sao này.
+psc|Hai con cá buộc vào nhau|Khi quái vật Typhon xuất hiện, nữ thần sắc đẹp Aphrodite và con trai Eros nhảy xuống sông, hóa thành cá. Một sợi dây dài nối hai con cá để không bao giờ lạc nhau.
+aqr|Người đổ nước|Ông đổ nước từ chiếc bình. Nguồn gốc của ông là một vị thần Babylon mang nước ngọt đến. Người Hy Lạp cũng gọi ông là Ganymede, chàng trai rót rượu cho các vị thần. Nước chảy vào miệng Cá Phương Nam.
+cap|Con dê có đuôi cá|Phía trước có sừng dê, phía sau có đuôi cá. Chòm sao rất cổ này đến từ Babylon. Chuyện kể rằng thần Pan sợ quái vật nên nhảy xuống sông, và chỉ một nửa hóa thành cá.
+psa|Con cá uống dòng nước|Con cá này uống nước chảy từ bình của Bảo Bình. Có lẽ nó là cha hoặc mẹ của hai con cá trong Song Ngư. Fomalhaut, ngôi sao ở miệng cá, sáng một mình trên vùng tối của trời thu.
+lac|Thằn lằn giữa các vì sao|Con thằn lằn nhỏ này nằm giữa Thiên Nga và Andromeda. Hevelius đặt nó ở đó vào thế kỷ 17. Những ngôi sao mờ xếp ngoằn ngoèo như thằn lằn đang chạy.
+scl|Xưởng của nhà điêu khắc|Tên đầu tiên là “Xưởng của Nhà Điêu Khắc”. Sao ở đây mờ, nhưng người ta đã tìm thấy nhiều thiên hà xa theo hướng này.
+for|Lò của nhà hóa học|Đây là lò để đun nóng các chất, được đưa lên trời như một dụng cụ khoa học. Nó có ít sao sáng, nhưng nổi tiếng vì có nhiều thiên hà xa.
+mic|Dụng cụ nhìn vật tí hon|Đây là kính hiển vi, làm vật nhỏ trông to ra. Nó nằm ngay phía nam Ma Kết. Đúng như tên gọi, phải nhìn thật kỹ mới thấy những ngôi sao mờ của nó.
+ori|Người thợ săn khổng lồ|Người thợ săn này đeo thắt lưng ba ngôi sao. Ông khoe sức mạnh quá mức và bị bọ cạp giết. Trên vai là sao đỏ Betelgeuse, dưới chân là sao xanh Rigel. Ông vẫn đi trên trời đông cùng những chú chó.
+tau|Con bò chở công chúa|Để đến gần công chúa Europa, Zeus hóa thành con bò trắng rất đẹp. Khi nàng ngồi lên lưng, bò bơi qua biển đến đảo Crete. Sao đỏ Aldebaran là mắt bò, và cụm sao Tua Rua sáng trên lưng.
+gem|Hai anh em không rời nhau|Castor và Pollux là anh em sinh đôi rất thương nhau. Castor là người phàm và chết trong trận đánh. Pollux, người không thể chết, xin cha là Zeus cho chia sẻ số phận với anh. Zeus đặt cả hai lên trời, mãi mãi bên nhau.
+cma|Chú chó trung thành|Con chó lớn này chạy theo sau Orion. Sirius, ngôi sao ở miệng chó, là ngôi sao sáng nhất trời đêm. Ngay trước mặt nó có một con thỏ đang trốn.
+cmi|Chú chó hai ngôi sao|Đây là con chó săn kia của Orion. Tên ngôi sao sáng Procyon có nghĩa là “trước con chó”, vì nó được biết là mọc trước Sirius.
+aur|Vị vua làm ra cỗ xe|Erichthonius đi lại khó khăn. Người ta kể vì thế ông làm ra cỗ xe ngựa và đi được khắp nơi. Trí thông minh ấy được thưởng một chỗ trên trời. Sao sáng Capella là dê mẹ, và người đánh xe bế những dê con.
+eri|Dòng sông nơi con Mặt Trời rơi|Phaethon, con thần Mặt Trời, xin lái cỗ xe của cha. Chàng không điều khiển được ngựa và suýt đốt cháy Trái Đất. Zeus đánh chàng bằng tia sét, và chàng rơi xuống sông Eridanus. Dòng sông sao chảy xa về phía nam đến ngôi sao sáng Achernar.
+mon|Kỳ lân ẩn mình|Con ngựa có sừng này đứng giữa Orion và hai con chó. Nó không có sao sáng nên khó tìm. Qua kính viễn vọng có thể thấy tinh vân Hoa Hồng, giống một bông hồng đỏ.
+pup|Phần sau của tàu Argo|Jason và các bạn đi tàu Argo tìm Bộ Lông Cừu Vàng. Đây là đuôi tàu, phần phía sau. Nó lớn nhất trong ba phần được chia ra từ con tàu.
+col|Bồ câu ngậm cành ô liu|Sau trận đại hồng thủy, một con bồ câu được thả từ tàu Noah. Nó trở về với cành ô liu, cho biết nước đang rút và đất liền đã hiện ra.
+cam|Hươu cao cổ trời bắc|Nó được đặt trong vùng rộng gần như trống giữa Gấu Lớn và Cassiopeia. Chòm sao này lớn nhưng không có sao sáng, nên khó tìm thấy chiếc cổ dài.
+lyn|Cần có mắt linh miêu|Hevelius tạo chòm sao này ở vùng tối gần Gấu Lớn. Người ta nói phải có mắt tinh như linh miêu mới thấy được.
+car|Sống tàu Argo|Sống tàu là thanh gỗ chắc chạy dọc đáy tàu. Thanh này thuộc tàu Argo, con tàu chở Jason và các bạn. Ngôi sao Canopus ở đây sáng thứ hai trời đêm, sau Sirius.
+vel|Cánh buồm của tàu Argo|Những cánh buồm này đưa các anh hùng đi tìm Bộ Lông Cừu Vàng. Chúng nằm trong dải Ngân Hà. Cùng với sao của Đáy Thuyền, chúng tạo thành hình gọi là Chữ Thập Giả.
+cen|Nhân mã thông thái|Đây là sinh vật nửa người nửa ngựa. Người ta nói đó là Chiron thông thái, thầy của nhiều anh hùng. Mũi tên độc của học trò Hercules vô tình bắn trúng ông. Alpha Centauri là hàng xóm sáng gần Mặt Trời nhất.
+lup|Con sói trước ngọn giáo|Đây là con thú mà Bán Nhân Mã đang đánh. Thời xưa nó chỉ được gọi là thú hoang. Năm 1006, ở đây xuất hiện một trong những siêu tân tinh, tức ngôi sao nổ, sáng nhất từng được ghi lại.
+ara|Bàn thờ và làn khói|Đây là bàn thờ dâng lễ vật cho các vị thần. Người ta vẽ nó với lửa và khói bay về phía nam. Chuyện kể rằng Zeus và các vị thần đã thề ở đây trước cuộc chiến với các Titan.
+cra|Vương miện dưới chân cung thủ|Nó giống vòng lá hơn là vương miện của vua. Nó nằm dưới chân Nhân Mã và có lẽ là của ông. Những ngôi sao mờ tạo thành đường cong đẹp.
+cru|Người dẫn đường của thủy thủ|Những ngôi sao này từng là một phần chân của Bán Nhân Mã. Khi thủy thủ châu Âu đến biển phía nam, họ thấy một chữ thập và dùng nó để tìm hướng nam. Đây là chòm sao nhỏ nhất trong 88 chòm sao.
+phe|Loài chim sinh lại từ lửa|Theo truyền thuyết, phượng hoàng già cháy trong lửa rồi trẻ lại từ tro. Đây là con lớn nhất trong bốn loài chim ở trời nam.
+gru|Loài chim cổ dài|Con chim này ở phía nam Cá Phương Nam. Thủy thủ Hà Lan quan sát trời nam, và chim hạc trở thành một trong bốn loài chim ở đó. Hàng sao trông như chiếc cổ vươn dài.
+pav|Con công tô điểm bầu trời|Con công có bộ lông rất đẹp. Trong thần thoại Hy Lạp, đó là chim của nữ thần Hera. Ngôi sao sáng nhất có tên Peacock, tiếng Anh nghĩa là con công.
+tuc|Loài chim mỏ khổng lồ|Đây là con nhỏ nhất trong bốn loài chim trời nam. Nó mang tên chim tu căng ở Nam Mỹ, nhưng bức vẽ đầu tiên có lẽ là chim hồng hoàng ở Đông Nam Á. Đám Mây Magellan Nhỏ ở gần đó.
+hyi|Rắn nước gần cực nam|Nó uốn lượn như nối tiếp sông Eridanus. Đường nối từ ngôi sao sáng nhất của nó đến Chữ Thập Phương Nam giúp tìm cực nam của bầu trời. Nó không phải con rắn lớn Hydra ở phía bắc.
+ind|Người gặp trên hải trình|Chòm sao này ra đời từ những quan sát trong chuyến đi của người Hà Lan đến Đông Ấn. Có lẽ nó vẽ một người Đông Nam Á mà thủy thủ gặp trên đường.
+tra|Tam giác của trời nam|Ba ngôi sao sáng tạo thành tam giác ngay ngắn, rõ hơn tam giác phía bắc. Nó đã có trên một quả cầu sao năm 1589.
+mus|Con ruồi từng là ong|Ban đầu nó được gọi là Con Ong. Sau này Lacaille đổi tên thành Con Ruồi. Nó nằm ngay dưới Chữ Thập Phương Nam.
+aps|Loài chim bị cho là không chân|Đây là chim thiên đường có bộ lông đẹp. Những mẫu đưa về châu Âu không có chân, nên người ta tin nó bay suốt đời. Tên Latinh Apus bắt nguồn từ tiếng Hy Lạp nghĩa là “không chân”.
+cha|Con thằn lằn đổi màu|Tắc kè hoa có thể đổi màu cơ thể. Nó nằm rất gần cực nam của bầu trời. Những ngôi sao mờ hòa vào màn đêm, đúng như một con tắc kè hoa.
+dor|Con cá đuổi cá chuồn|Nó hay được gọi là cá kiếm, nhưng thật ra là cá nục heo màu vàng. Nó đuổi theo Cá Chuồn bên cạnh. Phần lớn Đám Mây Magellan Lớn, một thiên hà nhỏ láng giềng, nằm ở đây.
+vol|Con cá bay trên mặt biển|Thủy thủ ngạc nhiên khi thấy đàn cá phóng khỏi mặt nước để trốn kẻ thù. Trên trời nó cũng bay cạnh đáy tàu, phía sau là cá nục heo.
+pic|Giá vẽ của họa sĩ|Tên đầu tiên là “Giá Vẽ của Họa Sĩ”, tức cái giá để đặt tranh. Quanh ngôi sao Beta, người ta tìm thấy một đĩa bụi, thứ vật chất tạo nên hành tinh.
+cae|Mũi đục khắc nét mảnh|Đây là mũi đục nhỏ để khắc đường nét lên đá hay kim loại. Người làm bản đồ cần nó để khắc bản in. Chòm sao này rất nhỏ và mờ.
+hor|Đồng hồ quả lắc|Đây là chiếc đồng hồ có quả lắc đung đưa. Với người quan sát sao, một chiếc đồng hồ chính xác là dụng cụ không thể thiếu.
+ret|Tấm lưới đo các vì sao|Đây là lưới các đường mảnh bên trong kính viễn vọng, dùng để đo chính xác vị trí của sao. Nó tôn vinh dụng cụ mà các nhà thiên văn thời Lacaille rất cần.
+oct|Dụng cụ ở cực nam|Thủy thủ dùng kính bát phân đo độ cao của sao để biết mình đang ở đâu. Nó được phát triển năm 1730. Cực nam của bầu trời nằm trong chòm sao này.
+men|Ngọn núi đội mây|Đây là Núi Bàn có đỉnh phẳng ở mũi Hảo Vọng, Nam Phi. Lacaille đã quan sát sao trời nam ở đó. Mây trắng thường phủ lên núi. Trên trời, Đám Mây Magellan Lớn đóng vai đám mây ấy.
+cir|Dụng cụ vẽ vòng tròn|Chiếc compa này dùng để vẽ hình tròn. Nó được đặt cạnh Thước Thợ và Tam Giác Phương Nam, cùng các dụng cụ vẽ khác.
+nor|Thước kiểm tra góc vuông|Thợ mộc và người vẽ kỹ thuật dùng nó để kẻ góc vuông và đường thẳng. Nó nằm trong dải Ngân Hà, gần Compa và Tam Giác Phương Nam.
+tel|Ống dài để ngắm sao|Đây là chiếc kính viễn vọng dài để ngắm sao. Trước kia chòm sao này lớn hơn, sau được thu nhỏ và vài ngôi sao trở về chòm láng giềng.
+lep|Chú thỏ dưới chân thợ săn|Một con thỏ lặng lẽ trốn dưới chân thợ săn Orion. Ngay phía sau là con chó lớn với ngôi sao sáng Sirius. Vào một đêm đông, hãy tìm ba ngôi sao trên thắt lưng Orion rồi nhìn xuống dưới. Một chú thỏ nhỏ đang chạy giữa các vì sao, luôn ở trước con chó.

@@ -1,0 +1,192 @@
+title|Takımyıldız Tamircisi
+tagline|Düşen takımyıldızları roketle göğe geri gönder
+start|Başla
+how1t|Tek rengi topla
+how1d|Her renk ayrı bir takımyıldız
+how2t|Rokete götür
+how2d|Tamamlanan göğe uçar. +3 saniye!
+how3t|Kırmızı halka: kaya
+how3d|Çarparsa yıldızların dağılır
+book|Yıldız Kitabı
+soundOn|Ses açık
+soundOff|Ses kapalı
+seasonPick|Başlangıç mevsimi
+s0|İlkbahar
+s1|Yaz
+s2|Sonbahar
+s3|Kış
+s4|Güney göğü
+s5|Dolunay
+seasonIs|Şimdi düşenler: {s}!
+best|Rekor {n}
+score|Puan
+time|Süre
+paused|Mola
+resume|Devam et
+restart|Baştan başla
+home|Ana sayfa
+ready|Hazır…
+go|Başla!
+cont|Devam!
+end|Gün doğdu
+toRocket|Rokete +{n}
+toRocketS|Rokete!
+fullTail|Doldu! Rokete +{n}
+full|Doldu!
+noRoom|En çok {n} yıldız götürebilirsin
+gathered|Takımyıldız tamamlandı!
+air|Havada yakaladın
+near|Kıl payı!
+scatter|Yıldızların dağıldı!
+ouch|Ah…
+shower|Yıldız yağmuru!
+lastShower|Son yıldız yağmuru!
+rainbow|Gökkuşağı yıldızı 3 sayılır!
+gust|Sert rüzgâr!
+fixed|Onarıldı!
+plus|+{n} saniye
+skip|Geçmek için dokun
+hMoveT|Koşmak için ekranda kaydır
+hMoveK|Ok tuşları veya WASD ile koş
+hSame|Takımyıldızı onarmak için bir rengi tamamla
+hRocket|Rokete götür
+hJumpT|Zıplamak için dokun
+hJumpK|Zıplamak için Boşluk tuşuna bas
+hSpinT|Havadayken bir daha dokun, yıldızları çek
+hSpinK|Havadayken Boşluk tuşuna bir daha bas, yıldızları çek
+hAir|Yıldızı havada yakala: iki kat puan
+hBig|Büyük kayadan sonra yayılan halkanın üstünden atla
+rank0|Yıldız çırağı
+rank1|Yıldız toplayıcısı
+rank2|Takımyıldız tamircisi
+rank3|Gece göğü teknisyeni
+rank4|Takımyıldız ustası
+rank5|Göklerin büyük ustası
+rankNext|“{r}” için {n} puan daha
+rankMax|En yüksek unvana ulaştın!
+newBest|Yeni rekor!
+newBestD|Yeni rekor! +{n}
+rPick|Toplanan yıldız: {n}
+rLoad|Birlikte taşıma puanı
+rLaunch|Onarılan takımyıldız: {n}
+rExtra|Kıl payı kaçış: {n}
+rNone|Takımyıldızı onarmak için bir rengin bütün yıldızlarını rokete götür
+pts|puan
+retry|Bir daha
+share|Paylaş
+shareText|Düşen {n} takımyıldızı roketle göğe geri gönderdim. {score} puan, “{rank}”! #TakımyıldızTamircisi
+shareHow|Görsel kopyalanır ve X açılır. Görseli gönderine yapıştır.
+shareGo|Görseli kopyala ve X’i aç
+shareCopied|Görsel kopyalandı. X gönderine yapıştır.
+shareNoCopy|Görsel kopyalanamadı. Önce kaydet, sonra X’te ekle.
+shareOpen|X’i aç
+shareSave|Görseli kaydet
+close|Kapat
+back|Geri
+names|Yıldız adları
+prev|Önceki takımyıldız
+next|Sonraki takımyıldız
+unknown|Henüz onarılmadı
+unknownD|“{s}” gecelerinde düşer.
+unknownLast|Diğer 87 takımyıldız göğe dönünce, bir dolunay gecesi düşer.
+iSee|En iyi zaman
+iSeeV|{m}, saat 20 civarında en yüksekte
+iTimes|Fırlatma sayısı
+iFirst|İlk onarım
+oA|Astronom Batlamyus’un yaklaşık 1900 yıl önce derlediği 48 takımyıldızdan biri.
+oP|Daha yeni bir takımyıldız. 16. yüzyılın sonu ile 17. yüzyılın başında Petrus Plancius’un kürelerinde görülür.
+oH|17. yüzyılda astronom Johannes Hevelius ekledi.
+oL|18. yüzyılda astronom Lacaille güney göğüne ekledi.
+oR|Eskiden dev Argo gemisinin parçasıydı. Lacaille onu 18. yüzyılda üçe ayırdı.
+endT|88 takımyıldızın hepsi evinde
+endD|Son onardığın Tavşan oldu. Bu gece bütün takımyıldızlar parlıyor, hiçbiri eksik değil. Emeğin için teşekkürler.
+errGL|3B görüntü gösterilemedi. Daha yeni bir tarayıcı dene.
+# efsaneler
+uma|Ayıya dönüşen anne|Tanrıların kralı Zeus, su perisi Kallisto’yu sevdi. Öfkelenen karısı Hera onu ayıya çevirdi. Zeus bunu geri alamadı ve onu yıldızların arasına çıkardı. Hera yine affetmedi, ayının denizde yıkanmasını yasakladı. Bu yüzden eski Yunanistan’da bu yıldızlar hiç batmazdı.
+vir|Başak tutan genç kız|Genç kızın elinde bir başak var. Parlak beyaz yıldız Spica bu başağı gösterir. Bazı Yunanlar onu hasat tanrıçasının kızı Persefone sayardı. O ölüler ülkesindeyken annesi üzülür, kış gelir. Döndüğünde ilkbahar gelir.
+leo|Okların işlemediği aslan|Nemea’da derisini hiçbir silahın delemediği bir aslan yaşardı. Onu yenmek Herkül’ün ilk göreviydi. Oklar ve sopa işe yaramayınca aslanı çıplak elle yendi. Aslanın göğsünde Regulus yıldızı parlar.
+boo|Ayının ardındaki çoban|Onun hakkında birkaç hikâye var. Romalılar kuzeydeki yedi yıldızı yedi öküz, onu da öküzleri süren kişi olarak görürdü. Yunanlar için o, Büyük Ayı’nın arkasından yürüyen Ayı Bekçisi’ydi. Parlak yıldızı Arcturus onu hâlâ izliyor.
+cnc|Küçük, cesur yengeç|Herkül çok başlı Hidra ile dövüşürken bir yengeç ayağını ısırdı. Herkül onu hemen ezdi. Ama Herkül’den nefret eden tanrıça Hera, yengece gökte bir yer verdi. Gövdesinde Arı Kovanı yıldız kümesi hafifçe görünür.
+lib|Adaletin terazisi|Eski Yunanlar bu yıldızları Akrep’in kıskaçları olarak görürdü. Romalılar onları bir terazi yaptı. Terazinin, doğruyu ve yanlışı tartan adalet tanrıçası Astraea’ya ait olduğu söylenir.
+crv|Yalan söyleyen karga|Apollon kargayı su getirmeye gönderdi. Karga bir incir ağacında durup meyvelerin olgunlaşmasını bekledi. Sonra bir su yılanı getirip “Beni o geciktirdi” dedi. Apollon yalanı anladı; kargayı, kupayı ve yılanı göğe fırlattı.
+crt|Ulaşılamayan kupa|Bu, Apollon’un kargaya verdiği kupadır. Yalandan sonra karga ve yılanla birlikte göğe fırlatıldı. Kupa çok yakındır, ama karga ondan hiçbir zaman içemez.
+hya|Göğün en uzun yılanı|88 takımyıldızın en büyüğüdür. Karganın yalanı için getirdiği su yılanı olduğu söylenir. Başkaları onun, Herkül’ün dövüştüğü çok başlı Hidra olduğunu söyler.
+com|Kraliçenin sözü|Mısır kraliçesi Berenis, kral savaştan sağ dönerse güzel saçlarını adayacağına söz verdi. Kral döndü, o da saçlarını tapınağa bıraktı. Ertesi gün saçlar yoktu. Bir astronom onların yıldız olduğunu söyledi. Gerçek bir insanın adını taşıyan takımyıldız azdır.
+cvn|Çobanın iki köpeği|Bunlar Çoban’ın ipinden tuttuğu iki av köpeğidir. 17. yüzyıldan bir atlas onları Büyük Ayı’yı kovalar gibi çizer. Sarmal biçimli Girdap Galaksisi buradadır.
+lmi|Boşluktaki küçük aslan|Büyük Aslan ile Büyük Ayı arasında adsız, karanlık bir yer vardı. Astronom Hevelius boşluğu doldurmak için oraya küçük bir aslan çizdi. Eski bir efsanesi yoktur.
+sex|Yıldızları ölçen alet|Hevelius yıldızların yerini bu aletle ölçerdi. Bu, sonradan gemilerde kullanılan aynalı sekstant değildir. Kendi çalışma aletini yıldızların arasına koydu.
+ant|Hava basan makine|Bu bir hava pompası, 17. yüzyıldan bir bilim buluşu. Bilimin hızla ilerlediği dönemin anısına 18. yüzyılda takımyıldız oldu.
+pyx|Gemilere yol gösteren iğne|Bu, denizde yönü gösteren gemici pusulasıdır. Efsanevi Argo gemisinin hemen yanına kondu, ama o hikâyenin çağında böyle bir pusula yoktu.
+aql|Zeus’un kartalı|Bu güçlü kartal Zeus’un yıldırımlarını taşırdı. Yakışıklı Ganymedes’i tanrıların evine götürdüğü de söylenir. Japonya’da parlak yıldızı Altair, Tanabata bayramının çobanı Hikoboshi’dir.
+lyr|Lirin hüzünlü şarkısı|Genç tanrı Hermes ilk liri kaplumbağa kabuğundan yaptı. Lir sonra büyük müzisyen Orfeus’un oldu. Ölen karısını yaşama geri götürürken arkasına çok erken baktı ve onu sonsuza dek kaybetti. Japonya’da parlak yıldızı Vega, Tanabata’nın dokumacısı Orihime’dir.
+cyg|Samanyolu’ndaki kuğu|Kuğu kanatlarını Samanyolu boyunca açar. Bazıları onun kılık değiştirmiş Zeus olduğunu söyler. Bazılarına göre ölünce kuğuya dönüşen ve lirinin yanında uçan Orfeus’tur. Kuyruğundaki Deneb çok uzaktır, yine de parlaktır.
+sco|Avcıyı yenen akrep|Avcı Orion her hayvanı öldürebileceğini söyleyip övündü. Üzerine bir akrep gönderildi ve zehri onu öldürdü. İkisi göğün karşı yanlarına kondu. Akrep doğarken Orion batar, sanki kaçar gibi.
+sgr|Galaksinin kalbindeki okçu|Yarı insan, yarı at olan okçu yayını gerer. Samanyolu en çok burada parlar ve galaksimizin merkezi bu yıldızların ardındadır. Altı yıldızı bir kepçeye de benzer.
+her|Diz çökmüş kahraman|Zeus’un oğlu Herkül on iki zor görevi tamamladı. Gökte baş aşağıdır, bir ayağı Ejderha’nın başındadır. Bir hikâyeye göre bebekken tanrıça Hera’nın sütünü öyle güçlü emdi ki dökülen süt Samanyolu oldu.
+oph|Yılan tutan hekim|İki eliyle kocaman bir yılan tutar. Yunan efsanelerinin büyük hekimi Asklepios olduğu söylenir. Ölüleri bile dirilttiği için Zeus onu yıldırımla vurdu. Ama ustalığı onurlandırıldı ve yıldızların arasına kondu.
+ser|İkiye ayrılmış yılan|Bu, Yılancı’nın tuttuğu yılandır. İkiye bölünmüş tek takımyıldızdır: baş ve kuyruk. Aradaki yıldızlar Yılancı’ya aittir.
+dra|Altın elmaların ejderhası|Ladon, dünyanın kıyısındaki bir bahçede altın elmaları koruyan ejderhaydı. Onu Herkül’ün öldürdüğü söylenir. Mısırlılar piramitleri yaparken kutup yıldızı, bu takımyıldızdaki Thuban’dı.
+umi|Kuzeyi gösteren küçük ayı|Bazıları onun Kallisto’nun oğlu Arkas olduğunu söyler. Bazılarına göre bebek Zeus’u koruyan ayıdır. Zeus onu kuyruğundan tutup göğe fırlattı, kuyruğu böylece uzadı. Ucundaki Kutup Yıldızı yolculara kuzeyi gösterir.
+crb|Gelinin tacı|Bu taç Girit prensesi Ariadne’nindi. Labirentte kahraman Theseus’a yardım etti, ama o kendisini Naksos adasında bıraktı. Tanrı Dionysos onu buldu, onunla evlendi ve gelin tacını göğe fırlattı.
+del|Şarkıcıyı kurtaran yunus|Bir yolculukta gemiciler, malları için müzisyen Arion’u öldürmek istedi. Arion son bir şarkı söylemek istedi, sonra denize atladı. Şarkısını seven bir yunus onu sağ salim kıyıya taşıdı.
+sge|Tek bir ok|Küçüktür ama biçimi bellidir. Herkül’ün, Prometheus’a acı çektiren kartala attığı ok olduğu söylenir. 88 takımyıldızın üçüncü en küçüğüdür.
+sct|Bir kral için kalkan|Hevelius bu kalkanı, ülkesi Polonya’nın kralı Jan Sobieski’nin onuruna yaptı. Samanyolu’nun yıldızı bol bir yerindedir.
+vul|Kaz taşıyan tilki|İlk adı “Kazlı Küçük Tilki” idi. Bugün yalnız tilki kaldı. Yakınında Halter Bulutsusu ve elbise askısına benzeyen bir yıldız grubu vardır.
+and|Zincire vurulan prenses|Kraliçe Kasiopeia’nın övünmesi deniz tanrısını kızdırdı. Canavarı yatıştırmak için kızı Andromeda kıyıdaki bir kayaya zincirlendi. Onu kahraman Perseus kurtardı. Büyük Andromeda Galaksisi burada görülür.
+cas|Övünen kraliçe|Etiyopya kraliçesi Kasiopeia, ailesinin deniz perilerinden güzel olduğunu söyledi. Deniz tanrısı Poseidon öfkelenip bir canavar gönderdi. Şimdi tahtında kuzey göğünü dolaşıyor, bazen baş aşağı.
+cep|Kızını veren kral|Kasiopeia’nın kocası ve Andromeda’nın babasıydı. Deniz tanrısını yatıştırmak için kızının canavara verilmesini buyurmak zorunda kaldı. Gökte aile yine yan yana.
+per|Medusa’nın başını taşıyan kahraman|Perseus, yüzüyle insanları taşa çeviren Medusa’yı yendi. Eve dönerken zincirlenmiş Andromeda’yı gördü. Medusa’nın başını deniz canavarına gösterdi, canavar taş oldu. Başın yerini, parlaklığı değişen Algol yıldızı gösterir.
+peg|Kanatlı beyaz at|Bu beyaz atın Medusa’nın kanından doğduğu söylenir. Perseus’u Andromeda’yı kurtarmaya taşıdığını anlatanlar da vardır. Dört yıldızı, sonbahar göğünde yol gösteren büyük bir kare oluşturur.
+cet|Kayaya dönüşen canavar|Bu, Andromeda’ya saldırmaya gelen deniz canavarıdır; Balina da denir. Perseus ona Medusa’nın başını gösterdi ve kaya oldu. Garip yıldızı Mira parlar, sonra gözle görülmeyecek kadar söner.
+equ|Yalnızca başı olan tay|Bu minicik takımyıldız Pegasus’un burnunun yanındadır. Atın yalnız başı görünür. Pegasus’un kardeşi ya da yavrusu Celeris olduğu söylenir.
+tri|Üç yıldız, bir üçgen|Üç yıldız uzun, ince bir üçgen oluşturur. Eskiler onu Yunan harfi delta, Nil deltası ya da Sicilya adası olarak görürdü. Üçgen Galaksisi buradadır.
+ari|Altın postlu koç|Altın yünlü bu koç uçarak iki çocuğu kurtardı. Postu sonra Iason ile arkadaşlarının aradığı hazine oldu. Çok eskiden, ilkbaharın ilk günü Güneş bu takımyıldızdaydı.
+psc|Birbirine bağlı iki balık|Canavar Typhon ortaya çıkınca güzellik tanrıçası Afrodit ile oğlu Eros ırmağa atlayıp balık oldu. Birbirlerini hiç kaybetmesinler diye uzun bir ip onları bağlar.
+aqr|Su döken kişi|Testiden su döker. Kökeni, tatlı su getiren bir Babil tanrısıdır. Yunanlar ona, tanrılara içki sunan genç Ganymedes de derdi. Su, Güney Balığı’nın ağzına akar.
+cap|Balık kuyruklu keçi|Önünde keçi boynuzları, arkasında balık kuyruğu vardır. Bu çok eski takımyıldız Babil’den gelir. Bir hikâyeye göre canavardan korkan tanrı Pan ırmağa atladı ve yalnız yarısı balık oldu.
+psa|Akan suyu içen balık|Bu balık, Kova’nın testisinden dökülen suyu içer. Belki de Balık takımyıldızındaki iki balığın annesi ya da babasıdır. Ağzındaki Fomalhaut, sonbahar göğünün karanlık yerinde tek başına parlar.
+lac|Yıldızlar arasındaki kertenkele|Bu küçük kertenkele Kuğu ile Andromeda arasındadır. Hevelius onu 17. yüzyılda oraya koydu. Sönük yıldızları, koşan bir kertenkele gibi kıvrılır.
+scl|Heykeltıraşın atölyesi|İlk adı “Heykeltıraşın Atölyesi” idi. Yıldızları sönüktür, ama bu yönde pek çok uzak galaksi bulundu.
+for|Kimyacının ocağı|Bu, maddeleri ısıtmak için bir ocaktır; bilim aletlerinden biri olarak göğe kondu. Parlak yıldızı azdır, ama uzak galaksileriyle bilinir.
+mic|Minik şeylerin aleti|Bu, küçük şeyleri büyük gösteren mikroskoptur. Oğlak’ın hemen güneyindedir. Adı gibi, sönük yıldızlarını görmek için çok dikkatli bakmak gerekir.
+ori|Büyük avcı|Bu dev avcı üç yıldızlı bir kemer takar. Gücüyle çok övündü ve bir akrep onu öldürdü. Omzunda kırmızı Betelgeuse, ayağında mavimsi Rigel parlar. Hâlâ köpekleriyle kış göğünde yürür.
+tau|Prensesi taşıyan boğa|Zeus, prenses Europa’ya yaklaşmak için güzel bir beyaz boğa oldu. Prenses sırtına binince denizi yüzerek geçip Girit’e gitti. Kırmızı Aldebaran onun gözüdür, sırtında Ülker yıldız kümesi parlar.
+gem|Ayrılmayan kardeşler|Kastor ile Polluks birbirini çok seven ikizlerdi. Ölümlü olan Kastor savaşta öldü. Ölümsüz Polluks, babası Zeus’a kardeşinin kaderini paylaşmak için yalvardı. Zeus ikisini de sonsuza dek birlikte göğe koydu.
+cma|Avcının sadık köpeği|Bu büyük köpek Orion’un ardından koşar. Ağzındaki Sirius, gecenin en parlak yıldızıdır. Köpeğin hemen önünde bir tavşan saklanır.
+cmi|İki yıldızlı köpek|Bu, Orion’un öbür av köpeğidir. Parlak yıldızı Procyon’un adı “köpekten önce” demektir, çünkü Sirius’tan önce doğmasıyla bilinirdi.
+aur|Araba yapan kral|Erikhthonios iyi yürüyemezdi. Bu yüzden atlı arabayı bulduğu ve her yere gidebildiği söylenir. Zekâsı gökte bir yerle ödüllendirildi. Parlak Capella bir keçidir, arabacı onun yavrularını taşır.
+eri|Güneş’in oğlunun düştüğü ırmak|Güneş tanrısının oğlu Phaethon, babasının arabasını sürmek için yalvardı. Atlara söz geçiremedi ve az kalsın Dünya’yı yakıyordu. Zeus onu yıldırımla vurdu, Eridanus ırmağına düştü. Yıldız ırmağı uzak güneydeki parlak Achernar’a kadar akar.
+mon|Saklanan tek boynuzlu at|Boynuzlu bu at, Orion ile iki köpeği arasında durur. Parlak yıldızı yoktur, bulması zordur. Teleskopla kırmızı güle benzeyen Rozet Bulutsusu görülür.
+pup|Argo gemisinin arkası|Iason ile arkadaşları Altın Post’u aramak için Argo ile yola çıktı. Bu, geminin arka bölümü olan kıçtır. Geminin ayrıldığı üç parçanın en büyüğüdür.
+col|Zeytin dallı güvercin|Büyük tufandan sonra Nuh’un gemisinden bir güvercin salındı. Zeytin dalıyla döndü; suyun çekildiğini, karanın göründüğünü gösterdi.
+cam|Kuzey göğünün zürafası|Büyük Ayı ile Kasiopeia arasındaki geniş, neredeyse boş alana kondu. Takımyıldız büyüktür ama parlak yıldızı yoktur, uzun boynunu bulmak zordur.
+lyn|Vaşak gözü gerek|Hevelius bu takımyıldızı Büyük Ayı yakınındaki karanlık bir yerde kurdu. Onu görmek için vaşak gibi keskin gözler gerektiği söylenir.
+car|Argo gemisinin omurgası|Omurga, geminin dibi boyunca uzanan sağlam kiriştir. Bu, Iason ile arkadaşlarını taşıyan Argo’nundu. Yıldızı Canopus, Sirius’tan sonra gecenin en parlak ikinci yıldızıdır.
+vel|Argo gemisinin yelkenleri|Bu yelkenler Altın Post’u arayan kahramanları taşıdı. Samanyolu’nun içindedir. Karina’nın yıldızlarıyla birlikte “Yalancı Haç” denen şekli oluşturur.
+cen|Bilge sentor|Sentor yarı insan, yarı attır. Bunun, birçok kahramanın öğretmeni bilge Kheiron olduğu söylenir. Öğrencisi Herkül’ün zehirli oku kazayla ona geldi. Alfa Centauri, Güneş’in en yakın parlak komşusudur.
+lup|Mızrağın önündeki kurt|Bu, Sentor’un dövüştüğü hayvandır. Eski çağda ona yalnızca yabani hayvan denirdi. 1006 yılında burada, kayıtlara geçen en parlak süpernovalardan, yani patlayan yıldızlardan biri göründü.
+ara|Sunak ve dumanı|Bu, tanrılara armağan sunulan yerdi. Ateşle ve güneye yükselen dumanla çizilir. Bir hikâyeye göre Zeus ile tanrılar, Titanlarla savaşmadan önce burada ant içti.
+cra|Okçunun ayağındaki taç|Kral tacından çok yapraklı bir çelenge benzer. Yay’ın ayağının dibindedir, belki de onundur. Sönük yıldızları güzel bir eğri çizer.
+cru|Gemicilerin kılavuzu|Bu yıldızlar eskiden Sentor’un bacaklarının parçasıydı. Avrupalı gemiciler güney denizlerine varınca bir haç gördü ve güneyi onunla buldu. 88 takımyıldızın en küçüğüdür.
+phe|Ateşten doğan kuş|Efsanede yaşlı anka yanar ve küllerinden yeniden genç doğar. Güney göğüne konan dört kuşun en büyüğüdür.
+gru|Uzun boyunlu kuş|Bu kuş Güney Balığı’nın güneyindedir. Hollandalı gemiciler güney göğünü gözledi ve turna oradaki dört kuştan biri oldu. Yıldız dizisi uzanmış boynuna benzer.
+pav|Göğü süsleyen tavus kuşu|Tavus kuşunun tüyleri çok güzeldir. Yunan efsanelerinde tanrıça Hera’nın kuşudur. En parlak yıldızının adı da İngilizce tavus kuşu demek olan Peacock’tur.
+tuc|Dev gagalı kuş|Güneydeki dört kuşun en küçüğüdür. Adını Güney Amerika’nın tukanından alır, ama ilk çizim belki de Güneydoğu Asya’dan bir boynuzgagaydı. Küçük Macellan Bulutu yakınındadır.
+hyi|Kutba yakın su yılanı|Eridanus ırmağını sürdürür gibi kıvrılır. En parlak yıldızından Güney Haçı’na çizilen çizgi, göğün güney kutbunu bulmaya yardım eder. Kuzeydeki büyük Su Yılanı ile aynı değildir.
+ind|Yolculukta karşılaşılan biri|Bu takımyıldız, Doğu Hint Adaları’na giden bir Hollanda yolculuğundaki gözlemlerden doğdu. Belki de gemicilerin yolda karşılaştığı Güneydoğu Asyalı birini gösterir.
+tra|Güneyin üçgeni|Üç parlak yıldız düzgün bir üçgen oluşturur, kuzeydeki üçgenden daha belirgindir. 1589 tarihli bir kürede de vardı.
+mus|Eskiden arı olan sinek|Önce ona Arı denirdi. Sonra Lacaille adını Sinek yaptı. Güney Haçı’nın hemen altındadır.
+aps|Ayaksız sanılan kuş|Bu, güzel tüylü cennet kuşudur. Avrupa’ya getirilen örneklerin ayağı yoktu, insanlar onun ömür boyu uçtuğuna inandı. Latince adı Apus, Yunanca “ayaksız” sözünden gelir.
+cha|Renk değiştiren kertenkele|Bukalemun vücudunun rengini değiştirir. Göğün güney kutbuna çok yakındır. Sönük yıldızları geceye karışır, tıpkı bir bukalemun gibi.
+dor|Uçan balıkları kovalayan balık|Ona çoğu zaman kılıç balığı denir, ama aslında altın renkli lambuka balığıydı. Yanındaki Uçan Balık’ı kovalar. Küçük komşu galaksimiz Büyük Macellan Bulutu’nun çoğu buradadır.
+vol|Deniz üstünde uçan balık|Gemiciler, düşmandan kaçmak için sudan sıçrayan balık sürülerine şaşardı. Gökte de geminin omurgası yanında uçar, ardında lambuka vardır.
+pic|Ressamın sehpası|İlk adı “Ressamın Sehpası”, yani resmin konduğu ayaklıktı. Beta yıldızının çevresinde, gezegenleri oluşturan maddeden bir toz diski bulundu.
+cae|İnce çizgilerin kalemi|Bu, taşa ya da metale çizgi oymak için küçük bir çelik kalemdir. Harita yapanlar baskı levhalarını oymak için ona gerek duyardı. Çok küçük ve sönük bir takımyıldızdır.
+hor|Sarkaçlı saat|Bu, sallanan sarkaçlı bir saattir. Yıldızları gözleyenler için doğru çalışan bir saat çok gerekliydi.
+ret|Yıldızları ölçen ağ|Bu, teleskobun içindeki ince çizgilerden bir ağdır; yıldızların yerini tam ölçmeye yarar. Lacaille’in çağındaki astronomların gerek duyduğu bir aleti onurlandırır.
+oct|Güney kutbundaki alet|Gemiciler oktantla yıldızların yüksekliğini ölçer, nerede olduklarını bulurdu. 1730’da geliştirildi. Göğün güney kutbu bu takımyıldızın içindedir.
+men|Üstünde bulut duran dağ|Bu, Güney Afrika’da Ümit Burnu’ndaki düz tepeli Masa Dağı’dır. Lacaille güney yıldızlarını orada gözledi. Dağı sık sık beyaz bulutlar örter. Gökte bu görev Büyük Macellan Bulutu’nundur.
+cir|Çember çizen alet|Bu alet çember çizer. Diğer çizim aletleriyle birlikte Cetvel ile Güney Üçgeni’nin yanına kondu.
+nor|Köşeleri denetleyen gönye|Marangozlar ve çizimciler onunla dik açı ve düz çizgi çizer. Samanyolu’nda, Pergel ile Güney Üçgeni’nin yakınındadır.
+tel|Yıldızlar için uzun boru|Bu, yıldızlara bakmak için uzun bir teleskoptur. Eskiden daha büyüktü, sonra küçültüldü ve bazı yıldızlar komşularına döndü.
+lep|Avcının ayağındaki tavşan|Avcı Orion’un ayağının dibinde bir tavşan sessizce saklanır. Hemen arkasında parlak Sirius’uyla büyük köpek vardır. Bir kış gecesi Orion’un kemerindeki üç yıldızı bul ve altına bak. Orada küçük bir tavşan koşar, hep köpeğin önünde.
