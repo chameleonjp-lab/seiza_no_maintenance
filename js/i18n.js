@@ -1,0 +1,32 @@
+// 言葉の切り替え。i18n/<言語>.js に画面の言葉と伝説、i18n/names-<言語>.js に星座と星の名前がある。
+export const LANGS = [['ja', '日本語'], ['en', 'English'], ['es', 'Español'], ['pt-BR', 'Português (Brasil)'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ru', 'Русский'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['th', 'ไทย']];
+let cur = { ui: {}, leg: {}, cons: {}, stars: {} }, code = 'en', ticket = 0;
+// 保存した言語 → ブラウザの言語 → 英語 の順に決める
+export function detect(saved, list = navigator.languages || [navigator.language]) {
+  const ids = LANGS.map((l) => l[0]);
+  if (ids.includes(saved)) return saved;
+  for (const raw of list) {
+    const l = String(raw || '').toLowerCase();
+    if (/^zh/.test(l)) return /hant|tw|hk|mo/.test(l) ? 'zh-Hant' : 'zh-Hans';
+    if (/^pt/.test(l)) return 'pt-BR';
+    if (/^in\b/.test(l)) return 'id';
+    const hit = ids.find((id) => l.split('-')[0] === id);
+    if (hit) return hit;
+  }
+  return 'en';
+}
+// 続けて切り替えたとき、遅れて届いた古い言語は使わない
+export async function load(lang) {
+  const my = ++ticket;
+  const [a, b] = await Promise.all([import(`../i18n/${lang}.js`), import(`../i18n/names-${lang}.js`)]);
+  if (my !== ticket) return false;
+  cur = { ...a.default, ...b.default }; code = lang; document.documentElement.lang = lang; return true;
+}
+export const lang = () => code;
+export function T(key, v) { let s = cur.ui[key] ?? key; if (v) for (const k in v) s = s.replaceAll(`{${k}}`, v[k]); return s; }
+export const consName = (id) => cur.cons[id] || id;
+export const starName = (hip) => cur.stars[hip] || '';
+export const legend = (id) => cur.leg[id];
+export const N = (n) => n.toLocaleString(code);
+export const monthName = (m) => new Intl.DateTimeFormat(code, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, m - 1, 15)));
+export const dateText = (s) => { const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat(code, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))); };

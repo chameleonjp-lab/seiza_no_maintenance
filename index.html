@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>星座のメンテナンス</title>
+<meta name="claude:search" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説、15言語。">
+<meta name="description" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説つき。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23172560'/%3E%3Cpath d='M50 12q20 20 16 50H34q-4-30 16-50z' fill='%23fbf3e4'/%3E%3Cpath d='M50 12q9 9 13 21H37q4-12 13-21zM34 50L20 74l16-6zM66 50l14 24-16-6z' fill='%23e2544a'/%3E%3Ccircle cx='50' cy='45' r='7' fill='%236bd0ff'/%3E%3Cpath d='M41 66h18l-9 24z' fill='%23ffd257'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+</head>
+<body data-screen="load">
+<canvas id="view" role="img"></canvas>
+<div id="touch"></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="pops" aria-hidden="true"></div>
+
+<div id="hud">
+  <div class="top">
+    <div class="score"><small data-t="score"></small><b id="score">0</b></div>
+    <div class="time"><small data-t="time"></small><b id="time">60</b><em id="plus" aria-hidden="true"></em></div>
+    <button id="pause" class="round" data-ta="paused"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="slots"></div>
+  <div id="tail"><span id="pips"></span><span id="gain"></span></div>
+  <div id="banner" role="status"></div>
+  <div id="card"></div>
+  <div id="hint"></div>
+</div>
+<div id="cine" aria-live="polite"><p id="cineTop"></p><h2 id="cineName"></h2><p id="cineLead"></p><b id="cinePlus"></b><small id="cineSkip" data-t="skip"></small></div>
+<div id="flash"></div><div id="veil"></div>
+
+<section id="title" class="screen">
+  <nav><button id="lang" class="pill" aria-haspopup="dialog">🌏Language</button><button class="pill mute"></button></nav>
+  <header><p data-t="tagline"></p><h1 data-t="title"></h1></header>
+  <div class="sheet">
+    <ol class="how">
+      <li><i class="ic stars"></i><b data-t="how1t"></b><span data-t="how1d"></span></li>
+      <li><i class="ic rocket"></i><b data-t="how2t"></b><span data-t="how2d"></span></li>
+      <li><i class="ic rock"></i><b data-t="how3t"></b><span data-t="how3d"></span></li>
+    </ol>
+    <div id="seasons" role="radiogroup"></div>
+    <button id="start" class="main" disabled data-t="start"></button>
+    <div class="row"><button id="book" class="sub"><span data-t="book"></span> <b id="bookn"></b></button></div>
+    <p id="titlebest"></p>
+  </div>
+</section>
+
+<section id="paused" class="screen dim" hidden>
+  <div class="panel"><h2 data-t="paused"></h2><button id="resume" class="main" data-t="resume"></button>
+  <div class="row"><button id="again" class="sub" data-t="restart"></button><button id="home" class="sub" data-t="home"></button></div><button class="sub mute"></button></div>
+</section>
+
+<section id="result" class="screen" hidden>
+  <div class="card">
+    <em id="newbest"></em>
+    <div class="rk"><div id="medal"></div><div><p id="rank"></p><p class="total"><b id="total">0</b><span data-t="pts"></span></p></div></div>
+    <p id="nextgoal"></p>
+    <div id="made"></div>
+    <dl id="break"></dl>
+    <button id="retry" class="main" data-t="retry"></button>
+    <div class="row"><button id="share" class="sub x"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg><span data-t="share"></span></button><button id="book2" class="sub" data-t="book"></button><button id="home2" class="sub" data-t="home"></button></div>
+  </div>
+</section>
+
+<section id="sharing" class="screen dim" hidden>
+  <div class="panel wide"><h2 data-t="share"></h2><img id="shareimg" alt=""><p id="sharemsg" class="note" role="status"></p>
+  <button id="sharego" class="main"></button><div class="row"><button id="sharesave" class="sub" data-t="shareSave"></button><button id="shareclose" class="sub" data-t="close"></button></div></div>
+</section>
+
+<section id="books" class="screen book" hidden>
+  <header><button id="closebook" class="pill" data-t="back"></button><h2 data-t="book"></h2><b id="bookn2"></b></header>
+  <div id="grid"></div>
+</section>
+<section id="page" class="screen book" hidden>
+  <header><button id="closepage" class="pill" data-t="back"></button><span id="pageno"></span><button id="names" class="pill" data-t="names" aria-pressed="false"></button></header>
+  <div id="leaf"><canvas id="chart" role="img"></canvas><article><h2 id="pname"></h2><p id="plead"></p><p id="pbody"></p><p id="porigin"></p><dl id="pinfo"></dl></article></div>
+  <footer><button id="prev" class="round" data-ta="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" class="round" data-ta="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer>
+</section>
+
+<section id="langs" class="screen dim" hidden>
+  <div class="panel wide"><h2>🌏 Language</h2><div id="langlist"></div><button id="closelang" class="sub" data-t="close"></button></div>
+</section>
+<section id="ending" class="screen dim" hidden>
+  <div class="panel wide"><div id="endart"></div><h2 data-t="endT"></h2><p class="note" data-t="endD"></p><button id="closeend" class="main" data-t="close"></button></div>
+</section>
+<section id="error" class="screen dim" hidden><div class="panel"><p id="errtext"></p></div></section>
+<noscript><p style="position:fixed;inset:40% 1em;color:#fff;text-align:center">JavaScript</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
