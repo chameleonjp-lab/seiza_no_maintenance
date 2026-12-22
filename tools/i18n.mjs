@@ -16,8 +16,11 @@ for (const [l] of LANGS) {
   for (const k in d.ui) if (!base.ui[k]) e.push(`${k} は余分`);
   for (const id of IDS) if (d.leg[id]?.length !== 3 || d.leg[id].some((s) => s.trim().length < 4)) e.push(`伝説 ${id}`);
   const say = IDS.map((id) => d.leg[id]?.[2]); if (new Set(say).size !== IDS.length) e.push(`お礼の言葉が同じ: ${IDS.filter((id, i) => say.indexOf(say[i]) !== i).join()}`); // 星座ごとに、ちがう言葉にする
+  if (l === 'ja') for (const [k, v] of [...Object.entries(d.ui).filter(([k]) => !/Share$|^shareText$/.test(k)), ...Object.entries(d.leg).map(([k, v]) => [k, v.join('|')])]) { const m = v.replace(/｜[^《]+《[ぁ-んー]+》|[一-龠々]+《[ぁ-んー]+》/g, '').match(/[一-龠々《》｜]+/); if (m) e.push(`${k} の「${m[0]}」に読みがない`); }
   if (e.length) { bad++; console.log(l, e.length, e.slice(0, 12).join(' / ')); }
   writeFileSync(new URL(`${l}.js`, root), `export default ${JSON.stringify(d)};\n`);
 }
+// 日本語の星座名と星の名前に、漢字と読みを入れる
+{ const f = new URL('names-ja.js', root), n = (await import(f)).default, K = Object.fromEntries(readFileSync(new URL('text/kanji-names.txt', import.meta.url), 'utf8').split('\n').filter((s) => s.includes('|') && !s.startsWith('#')).map((s) => s.split('|'))); for (const id of IDS) if (K[id]) n.cons[id] = K[id]; else { bad++; console.log('漢字の名前がない', id); } for (const h in n.stars) n.stars[h] = K[n.stars[h]] || n.stars[h]; writeFileSync(f, `export default ${JSON.stringify(n)};\n`); }
 console.log(bad ? `直す言語 ${bad}` : `15言語 そろっています（画面の言葉 ${Object.keys(base.ui).length}、伝説とお礼 ${IDS.length}）`);
 process.exitCode = bad ? 1 : 0;

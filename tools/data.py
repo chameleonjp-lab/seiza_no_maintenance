@@ -5,6 +5,7 @@ import json,math,re,sys,datetime
 from opencc import OpenCC  # pip install opencc-python-reimplemented（星の名前を繁体字にする時だけ使う）
 S2T=OpenCC('s2twp').convert
 from PIL import Image
+import art3
 S=sys.argv[1].rstrip('/')+'/'
 MAXS=11
 LANG=dict(ja='ja',en='en',es='es',**{'pt-BR':'pt_BR','zh-Hans':'zh_CN'},fr='fr',de='de',ko='ko',ru='ru',it='it',**{'zh-Hant':'zh_TW'},id='id',tr='tr',vi='vi',th='th')
@@ -63,6 +64,7 @@ def po(l):
         g=lambda k:''.join(re.findall(r'"(.*)"',m.group(1))) if(m:=re.search(rf'^{k} ((?:".*"\n?)+)',b,re.M)) else ''
         if g('msgstr'):o.setdefault(g('msgid'),{})[g('msgctxt')]=g('msgstr')
     return o
+IMG={c['id'].split()[-1].lower():c['image'] for c in sky['constellations'] if 'image' in c}
 out={};cname={l:{} for l in LANG};sname={l:{} for l in LANG};PO={l:po(f) for l,f in LANG.items()};count=[]
 for c in sky['constellations']:
     k=c['id'].split()[-1].lower();E=HAND.get(k) or [(a,b) for L in c['lines'] for a,b in zip(L,L[1:]) if isinstance(a,int) and isinstance(b,int)]
@@ -79,15 +81,16 @@ for c in sky['constellations']:
     sx=[p[0] for p in pts];sy=[p[1] for p in pts];cx=(min(sx)+max(sx))/2;cy=(min(sy)+max(sy))/2;s=max(max(sx)-min(sx),max(sy)-min(sy))/2
     N=lambda x,y:[round((x-cx)/s,3),round((y-cy)/s,3)]
     lo=[(min(sx)-cx)/s,(min(sy)-cy)/s];hi=[(max(sx)-cx)/s,(max(sy)-cy)/s];q=None
-    if 'image' in c:
-        im=c['image'];W,H=im['size'];A=[];X=[];Y=[]
+    if k in IMG or k in art3.SRC:
+        im=IMG.get(k) or IMG[art3.SRC[k]];W,H=im['size'];A=[];X=[];Y=[]
         for a in im['anchors']:
             x,y=gn(*co(a['hip']),r0,d0);A.append([a['pos'][0]/W,a['pos'][1]/H,1]);X.append(x);Y.append(y)
         ax=solve3(A,X);ay=solve3(A,Y);f=lambda u,w:N(ax[0]*u+ax[1]*w+ax[2],ay[0]*u+ay[1]*w+ay[2])
-        q=[f(0,0),f(1,0),f(1,1),f(0,1)]
-        img=Image.open(S+'art/'+im['file'].split('/')[-1]).convert('L');bb=img.point(lambda v:255 if v>26 else 0).getbbox() or (0,0,*img.size)
-        for u in(bb[0]/W,bb[2]/W):
-            for w in(bb[1]/H,bb[3]/H):
+        file=S+'art/'+im['file'].split('/')[-1]
+        if k in art3.SRC:img,bb=art3.make(k,file);u0,w0,u1,w1=bb;q=[f(u0,w0),f(u1,w0),f(u1,w1),f(u0,w1)]
+        else:q=[f(0,0),f(1,0),f(1,1),f(0,1)];img=Image.open(file).convert('L');bb=img.point(lambda v:255 if v>26 else 0).getbbox() or (0,0,*img.size);bb=[bb[0]/W,bb[1]/H,bb[2]/W,bb[3]/H]
+        for u in(bb[0],bb[2]):
+            for w in(bb[1],bb[3]):
                 p=f(u,w);lo=[min(lo[i],p[i]) for i in(0,1)];hi=[max(hi[i],p[i]) for i in(0,1)]
         if max(img.size)>384:img=img.resize((384,384*img.size[1]//img.size[0]),Image.LANCZOS)
         img.save(f'assets/art/{k}.webp',quality=80)
@@ -123,6 +126,9 @@ FIX={'es':'ara Altar,cet Ballena,boo Boyero,car Quilla,col Paloma,cra Corona Aus
 for l,v in FIX.items():
     for q in v.split(','):cname[l][q[:3]]=q[4:]
 cname['th']={k:v.replace('กลุ่มดาว','') for k,v in cname['th'].items()}
+# 日本語の星座名と星の名前は漢字にして、読みを《》で付ける
+KANJI=dict(l.split('|') for l in open('tools/text/kanji-names.txt').read().split('\n') if '|' in l)
+cname['ja']={k:KANJI.get(k,v) for k,v in cname['ja'].items()};sname['ja']={h:KANJI.get(v,v) for h,v in sname['ja'].items()}
 for l in LANG:open(f'src/i18n/lang/names-{l}.js','w').write('export default '+json.dumps(dict(cons=cname[l],stars=sname[l]),ensure_ascii=False,separators=(',',':'))+';\n')
 for q in range(5):print(q,[(k,n) for k,n,t in count if t==q])
 if __name__=='__main__':

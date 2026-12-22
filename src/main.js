@@ -16,7 +16,8 @@ import { Sound } from './audio/audio.js';
 import { Input } from './core/input.js';
 import { Save } from './core/save.js';
 import { LANGS, detect, load, lang, T, N, consName, legend, phrase } from './i18n/i18n.js';
-import { svg, starCol, mix } from './render/chart.js';
+import { svg, art, chartOn, starCol, mix } from './render/chart.js';
+import { el, put, plain } from './ui/ruby.js';
 import { Book } from './ui/book.js';
 import { Closet, picture } from './ui/closet.js';
 import * as Share from './ui/share.js';
@@ -26,7 +27,6 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (k) => k * k * (3 - 2 * k);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchy = matchMedia('(pointer: coarse)').matches;
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const WHITE = [1, 0.97, 0.88], RED = [1, 0.3, 0.2], GOLD = [1, 0.82, 0.36], SHADE = [0.01, 0.03, 0.08];
 const RANK_COLS = [['#a9bbe0'], ['#7fe3c0'], ['#74c9ff'], ['#c9a0ff', '#8fb4ff'], ['#ffe08a', '#ffb347'], ['#ff9ab8', '#ffe08a', '#8fe8c8', '#8fc4ff']];
 
@@ -36,7 +36,7 @@ const sound = new Sound(save.data.muted); sound.kind = save.data.tone;
 // ---- 描画の準備 ----
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) {
-  await load(detect(save.data.lang)); $('errtext').textContent = T('errGL'); $('error').hidden = false; throw e;
+  await load(detect(save.data.lang)); put($('errtext'), T('errGL')); $('error').hidden = false; throw e;
 }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
@@ -58,9 +58,9 @@ addEventListener('resize', resize); resize();
 // 空に重ねる星座の絵（白黒の絵を光として足す）
 const artTex = new Map(), loader = new THREE.TextureLoader();
 function tex(id) {
-  if (!SKY[id].a) return null;
-  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../assets/art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); if (artTex.size > 24) { const [k, v] = artTex.entries().next().value; if (k !== id && !cine?.items.some((e) => e.id === k)) { v?.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
-  return artTex.get(id);
+  if (!SKY[id].a) return null; const has = artTex.get(id); if (has) { artTex.delete(id); artTex.set(id, has); return has; } // 使ったものを、列のうしろへ回す
+  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../assets/art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); for (const [k, v] of artTex) { if (artTex.size <= 24) break; if (v && k !== id && !cine?.items.some((e) => e.id === k) && !sim.cons.some((c) => c.id === k)) { v.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
+  return null;
 }
 // 星座の絵。一度に3つまで直せるので、3枚用意する
 const arts = [0, 1, 2].map(() => {
@@ -91,18 +91,18 @@ function drawHud(force) {
   if (key === hudKey && !force) return; hudKey = key;
   sim.cons.forEach((c, k) => {
     const e = slotEls[k], lit = new Set(sim.stars.filter((s) => s.c === k && (s.st === 'tail' || s.st === 'tank')).map((s) => s.i)), full = lit.size === c.n;
-    e.querySelector('.fig').innerHTML = svg(c.id, lit); e.querySelector('b').textContent = `${lit.size}/${c.n}`; e.querySelector('em').textContent = full ? T('toRocketS') : save.has(c.id) ? consName(c.id) : '？？？'; e.classList.toggle('full', full);
+    e.querySelector('.fig').innerHTML = svg(c.id, lit); e.querySelector('b').textContent = `${lit.size}/${c.n}`; put(e.querySelector('em'), full ? T('toRocketS') : save.has(c.id) ? consName(c.id) : '？？？'); e.classList.toggle('full', full);
   });
   const n = sim.tail.length;
   [...pips.children].forEach((e, i) => { const s = sim.tail[i]; e.innerHTML = icon(s ? s.c : 0); e.style.setProperty('--c', s ? SLOTS[s.c].css : '#ffffff30'); });
-  pips.classList.toggle('full', n >= MAX_TAIL); $('gain').textContent = n ? T(n >= MAX_TAIL ? 'fullTail' : 'toRocket', { n: N(loadPoints(n)) }) : '';
+  pips.classList.toggle('full', n >= MAX_TAIL); put($('gain'), n ? T(n >= MAX_TAIL ? 'fullTail' : 'toRocket', { n: N(loadPoints(n)) }) : '');
 }
-function banner(text, color = '#fff') { const b = $('banner'); b.textContent = phrase(text); b.classList.toggle('long', text.length > (lang() === 'ja' ? 12 : 24)); b.style.color = color; again(b); }
+function banner(text, color = '#fff') { const b = $('banner'); put(b, phrase(text)); b.classList.toggle('long', plain(text).length > (lang() === 'ja' ? 12 : 24)); b.style.color = color; again(b); }
 const pops = Array.from({ length: 10 }, () => { const b = el('b'); $('pops').append(b); return b; });
 let popI = 0, lastPops = [];
 function pop(text, x, y, z, color = '#ffe28a', size = 20) {
   v3.set(x, y, z).project(camera); const b = pops[popI++ % pops.length];
-  b.textContent = text; b.style.color = color; b.style.fontSize = `${size}px`; const half = Math.min(W / 2 - 6, b.offsetWidth / 2 + 8);
+  put(b, text); b.style.color = color; b.style.fontSize = `${size}px`; const half = Math.min(W / 2 - 6, b.offsetWidth / 2 + 8);
   let px = clamp((v3.x * 0.5 + 0.5) * W, half, W - half), py = clamp((-v3.y * 0.5 + 0.5) * H, $('tail').getBoundingClientRect().bottom + 40, H - 30);
   lastPops = lastPops.filter((q) => t - q.t < 0.7); for (let i = 0; i < 4 && lastPops.some((q) => Math.abs(q.x - px) < half + q.h && Math.abs(q.y - py) < 26); i++) py += 28; // 字が重なるときは下へずらす
   lastPops.push({ x: px, y: py, h: half, t }); b.style.left = `${px}px`; b.style.top = `${py}px`; again(b);
@@ -123,7 +123,7 @@ function opEnd() {
 }
 function opFrame(raw) {
   const done = opening.update(raw); Object.assign(sim.player, opening.p); $('op').classList.toggle('dread', opening.dread); const b = $('talk');
-  if (opening.line !== opLine) { opLine = opening.line; if (opLine) { b.textContent = phrase(T(opLine[3], { s: consName(WHO) })); again(b); opening.speak(opLine[2]); } else b.classList.remove('on'); }
+  if (opening.line !== opLine) { opLine = opening.line; if (opLine) { put(b, phrase(T(opLine[3], { s: consName(WHO) }))); again(b); opening.speak(opLine[2]); } else b.classList.remove('on'); }
   if (done) opEnd();
 }
 const play = () => (save.data.opened ? startGame() : opStart(false));
@@ -142,7 +142,7 @@ function toTitle() {
   sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
-  $('bookn').textContent = `${save.count}/${TOTAL}`; $('titlebest').textContent = save.data.best ? T('best', { n: N(save.data.best) }) : '';
+  $('bookn').textContent = `${save.count}/${TOTAL}`; put($('titlebest'), save.data.best ? T('best', { n: N(save.data.best) }) : '');
   $('opening').hidden = !save.data.opened;
   $('dress').classList.toggle('new', ['wear', 'ship', 'tone'].some((k) => closet.fresh(k)));
 }
@@ -172,12 +172,12 @@ function launchStart() {
   save.local(); const n = items.reduce((a, e) => a + e.n, 0);
   if (fresh) { cineQ.push({ items, n, age: 0, speed: save.count > 3 ? 1.22 : 1, end: AT.end + (items.length - 1) * 0.8 }); return; }
   liftT = 0; liftTo = null; sound.launch({ fire: 0.1, up: 0.4, burst: 1.3 }, n, false); const C = $('card'); again(C); C.style.setProperty('--c', SLOTS[items[0].c].css);
-  C.replaceChildren(...items.map((e) => { const q = el('span'); q.innerHTML = svg(e.id); q.append(el('b', '', consName(e.id))); return q; }), el('em', '', T('plus', { n: BONUS_TIME * items.length }))); addTime(items.length);
+  C.replaceChildren(...items.map((e) => { const q = el('span'), cv = el('canvas'); q.append(cv, el('b', '', consName(e.id))); chartOn(cv, e.id, 104, 104); return q; }), el('em', '', T('plus', { n: BONUS_TIME * items.length }))); addTime(items.length);
 }
 function addTime(n) { $('plus').textContent = `+${BONUS_TIME * n}`; again($('plus')); sound.bonus(); }
 function cineStart() {
   cine = cineQ.shift(); liftT = -1; rocket.reset(); rocket.pop = 1; const C = $('cine'), L = cine.items; C.className = `show n${L.length}`; C.style.setProperty('--c', SLOTS[L[0].c].css); for (const e of L) { tex(e.id); want(e.id); }
-  $('cineTop').textContent = T('fixed'); $('cinePlus').textContent = T('plus', { n: BONUS_TIME * L.length });
+  put($('cineTop'), T('fixed')); put($('cinePlus'), T('plus', { n: BONUS_TIME * L.length }));
   $('cineList').replaceChildren(...L.map((e, i) => { const q = el('div'); q.style.setProperty('--c', SLOTS[e.c].css); q.style.setProperty('--i', i); q.append(el('h2', '', consName(e.id)), el('p', '', legend(e.id)?.[0] || '')); return q; }));
   document.body.classList.add('incine'); hint(''); sound.duck(0.16); const k = 1 / cine.speed; sound.launch({ fire: AT.fire * k, up: AT.up * k, burst: AT.burst * k, name: AT.name * k, gap: 0.3 * k }, cine.n, true, L.length);
 }
@@ -213,7 +213,7 @@ function grandStart() {
   mode = 'grand'; gr = { stage: 1, age: 0, fire: 0, hit: 0 }; setScreen('result'); hint(''); $('grand').hidden = false; $('grand').className = 'screen one'; grandWords();
   cast.set(FRONT, W < H); cast.wave(true); gr.hit = sound.grand(); flash = 1; again($('veil')); buzz([40, 40, 40, 40, 120]); again($('gkick').parentElement);
 }
-function grandWords() { if (!gr) return; const a = gr.stage === 1; $('gkick').textContent = T(a ? 'grandTop' : 'newWear'); $('gname').textContent = T(a ? 'endT' : 'w5'); $('glead').textContent = T(a ? 'endD' : 'goldD'); }
+function grandWords() { if (!gr) return; const a = gr.stage === 1; put($('gkick'), T(a ? 'grandTop' : 'newWear')); put($('gname'), T(a ? 'endT' : 'w5')); put($('glead'), T(a ? 'endD' : 'goldD')); }
 function grandTap() {
   if (!gr || gr.age < (gr.stage === 1 ? 2.2 : GOLD_AT + 1.8)) return;
   if (gr.stage === 1) { gr = { stage: 2, age: 0, fire: 0 }; sound.skip(); parade.mesh.visible = false; cast.clear(); cast.wave(false); $('grand').className = 'screen two'; grandWords(); sound.golden(GOLD_AT); again($('veil')); camSet = false; }
@@ -239,7 +239,7 @@ let gifts = [];
 function giftNext() {
   const g = gifts.shift(); $('unlock').hidden = !g; if (!g) return; sound.best(); $('unlock').dataset.at = g.at; $('unlock').dataset.kind = g.kind; $('unlock').dataset.id = g.id; $('unimg').src = picture(g.id); giftWords(); again($('unlock').querySelector('.panel')); $('unwear').focus({ preventScroll: true });
 }
-function giftWords() { const { kind, id, at } = $('unlock').dataset, tone = TONES.find((q) => q.at === +at); if (!id) return; $('unT').textContent = T(kind === 'wear' ? 'newWear' : 'newShip'); $('unname').textContent = T(id); $('unnote').hidden = !tone; $('unnote').textContent = tone ? T('newTone', { s: T(tone.id) }) : ''; }
+function giftWords() { const { kind, id, at } = $('unlock').dataset, tone = TONES.find((q) => q.at === +at); if (!id) return; put($('unT'), T(kind === 'wear' ? 'newWear' : 'newShip')); put($('unname'), T(id)); $('unnote').hidden = !tone; put($('unnote'), tone ? T('newTone', { s: T(tone.id) }) : ''); }
 function pick(kind, id) {
   save.data[kind] = id; save.store(); if (kind === 'tone') { sound.kind = id; sound.sample(); return; } sound.dress();
   const at = kind === 'wear' ? [sim.player.x, 1.1, sim.player.z, 0.9] : [ROCKET.x, 2.4, ROCKET.z, 1.5]; (kind === 'wear' ? rabbit : rocket).wear(id).then((ok) => { if (!ok) return; if (kind === 'wear') { rabbit.kick(4); rabbit.cheer = 0.7; } else rocket.pop = 0.35; for (let i = 0; i < 44; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5; glows.spark({ x: at[0] + Math.cos(a) * at[3], y: at[1] + (Math.random() - 0.5) * at[3] * 1.8, z: at[2] + Math.sin(a) * at[3], vx: Math.cos(a) * v, vy: 1 + Math.random() * 2, vz: Math.sin(a) * v, g: 3, drag: 1.4, size: 0.3 + Math.random() * 0.4, life: 0.6 + Math.random() * 0.6, col: CONF[i % 5], kind: i % 2 }); } });
@@ -277,6 +277,7 @@ function castFrame(raw) {
 // v3 の位置の上に、吹き出しを置く。画面からはみ出す時は寄せて、しっぽだけ話し手に向ける
 function bubble(b) {
   v3.project(camera); const hw = b.offsetWidth / 2, x = (v3.x * 0.5 + 0.5) * W, px = clamp(x, hw + 8, W - hw - 8), py = Math.max(b.offsetHeight + 14, (-v3.y * 0.5 + 0.5) * H - 6);
+  const card = b.id === 'say' && res?.stage >= 0 && H > W && document.querySelector('#result .card').getBoundingClientRect(); b.style.visibility = card && py + 10 > card.top ? 'hidden' : ''; // 小さい画面で、結果の札に重ねない
   b.style.left = `${px}px`; b.style.top = `${py}px`; b.style.setProperty('--tx', `${clamp(x - px, 14 - hw, hw - 14)}px`);
 }
 let offX = 0, offY = 0;
@@ -299,13 +300,13 @@ function grandCamera(raw) {
 }
 function resultText() {
   if (!res) return; const { rank, score, prev, stats: q, made } = res, c = RANK_COLS[res.grand ? 5 : rank];
-  $('crown').hidden = !res.grand; $('crown').textContent = res.grand ? T('grandRank') : '';
-  $('rank').textContent = T(`rank${rank}`); $('rank').style.backgroundImage = `linear-gradient(90deg,${c.length > 1 ? c.join() : `${c[0]},${c[0]}`})`; $('medal').innerHTML = medal(res.grand ? 5 : rank);
-  $('nextgoal').textContent = rank < RANKS.length - 1 ? T('rankNext', { n: N(RANKS[rank + 1] - score), r: T(`rank${rank + 1}`) }) : T('rankMax');
-  $('newbest').textContent = prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest');
-  if (res.grand) $('nextgoal').textContent = `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`; else if (!res.isBest && prev) $('nextgoal').textContent += `  ${T('best', { n: N(prev) })}`;
+  $('crown').hidden = !res.grand; put($('crown'), res.grand ? T('grandRank') : '');
+  put($('rank'), T(`rank${rank}`)); $('rank').style.backgroundImage = `linear-gradient(90deg,${c.length > 1 ? c.join() : `${c[0]},${c[0]}`})`; $('medal').innerHTML = medal(res.grand ? 5 : rank);
+  put($('nextgoal'), rank < RANKS.length - 1 ? T('rankNext', { n: N(RANKS[rank + 1] - score), r: T(`rank${rank + 1}`) }) : T('rankMax'));
+  put($('newbest'), prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest'));
+  if (res.grand) put($('nextgoal'), `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`); else if (!res.isBest && prev) $('nextgoal').append(' ', put(document.createElement('span'), T('best', { n: N(prev) })));
   $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load - q.tens * TEN_BONUS], ...(q.tens ? [[T('rTen', { n: q.tens }), q.tens * TEN_BONUS]] : []), [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra], ...(q.minus ? [[T('rMinus'), -q.minus]] : [])].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
-  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
+  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else { const c = el('canvas'); b.append(c); chartOn(c, id, 150, 105); } b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
   castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (cast.done && !cast.next()) openCard(); return; }
@@ -341,7 +342,8 @@ function takeShot() {
 }
 async function buildCard() { // 言語を変えた時も作り直す。古い結果の画像は使わない
   if (!res) return; const r = res, tag = (r.tag = {}); $('share').disabled = true;
-  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: IDS }) : Share.drawCard({ score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
+  const imgs = new Map(await Promise.all((r.grand ? IDS : r.made.slice(-8).filter((id) => !r.thumbs || r.lack.has(id))).map(async (id) => [id, await art(id)])));
+  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: IDS, imgs }) : Share.drawCard({ imgs, score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
   if (r !== res || r.tag !== tag) return; r.file = f; $('share').disabled = false;
 }
 async function share() {
@@ -350,10 +352,10 @@ async function share() {
   if (shareSrc) URL.revokeObjectURL(shareSrc); shareSrc = f ? URL.createObjectURL(f) : ''; $('shareimg').src = shareSrc; $('shareimg').alt = text; $('sharesave').hidden = !f; copied = false; shareWords(); $('sharing').hidden = false;
 }
 let shareSrc = '', copied = false;
-function shareWords(msg) { $('sharemsg').textContent = msg || T('shareHow'); $('sharego').textContent = T(copied ? 'shareOpen' : 'shareGo'); }
+function shareWords(msg) { put($('sharemsg'), msg || T('shareHow')); put($('sharego'), T(copied ? 'shareOpen' : 'shareGo')); }
 async function shareGo() {
   if (!res) return; const link = Share.xLink(Share.shareText(res));
-  if (!copied) { copied = !!res.file && (await Share.copy(res.file)); if (!copied) { shareWords(T('shareNoCopy')); $('sharego').textContent = T('shareOpen'); copied = true; return; } shareWords(T('shareCopied')); }
+  if (!copied) { copied = !!res.file && (await Share.copy(res.file)); if (!copied) { shareWords(T('shareNoCopy')); put($('sharego'), T('shareOpen')); copied = true; return; } shareWords(T('shareCopied')); }
   window.open(link, '_blank', 'noopener');
 }
 
@@ -579,15 +581,15 @@ on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); 
 on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
-function drawMute() { for (const m of mutes) { m.textContent = `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`; m.setAttribute('aria-pressed', String(!save.data.muted)); } }
+function drawMute() { for (const m of mutes) { put(m, `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`); m.setAttribute('aria-pressed', String(!save.data.muted)); } }
 function toggleMute() { save.data.muted = !save.data.muted; sound.setMuted(save.data.muted); drawMute(); save.store(); }
 mutes.forEach((m) => m.addEventListener('click', () => { if ($('paused').hidden) sound.unlock(); toggleMute(); sound.ui(); }));
 
 // ---- 言葉 ----
 function words() { // 言葉だけを置きかえる。遊びの状態には触れない
-  document.title = T('title'); for (const e of document.querySelectorAll('[data-t]')) e.textContent = e.matches('p,.how *') ? phrase(T(e.dataset.t)) : T(e.dataset.t); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', T(e.dataset.ta)); $('view').setAttribute('aria-label', T('title'));
+  document.title = plain(T('title')); for (const e of document.querySelectorAll('[data-t]')) put(e, e.matches('p,.how *') ? phrase(T(e.dataset.t)) : T(e.dataset.t)); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', plain(T(e.dataset.ta))); $('view').setAttribute('aria-label', plain(T('title')));
   drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (closet.open) closet.render(); giftWords(); grandWords(); if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
-  $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
+  $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', id === 'ja' ? '日本語《にほんご》' : name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }
 on('lang', () => { sound.ui(); $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
 

@@ -1,7 +1,8 @@
 // 着替え画面。うさぎ・ロケット・効果音を選ぶ。選んだものは、後ろの島ですぐに変わる。
 import { T } from '../i18n/i18n.js';
+import { el, put } from './ruby.js';
 import { ITEMS, canUse, nextAt } from '../core/wardrobe.js';
-const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const $ = (id) => document.getElementById(id);
 const TABS = [['wear', 'dRabbit'], ['ship', 'dRocket'], ['tone', 'dSound']];
 export const picture = (id) => new URL(`../../assets/wear/${id}.webp`, import.meta.url).href;
 const NOTE = { t0: '🔔', t1: '🎹', t2: '🎸', t3: '🎻' }; // マリンバは絵文字がないので、下の絵で出す
@@ -26,7 +27,7 @@ export class Closet {
       if (k === 'tone') { const i = el('i', '', NOTE[q.id]); if (!NOTE[q.id]) i.innerHTML = MARIMBA; b.append(i); } else { const m = el('img'); m.src = picture(q.id); m.alt = ''; m.draggable = false; b.append(m); }
       b.append(el('b', '', has || k === 'tone' ? T(q.id) : '？？？'), el('small', '', has ? '' : `🔒 ${T('dLock', { n: q.at })}`)); if (!has) { b.disabled = true; b.lastChild.setAttribute('aria-hidden', 'false'); } b.onclick = () => { this.save.note(q.id); this.pick(k, q.id); this.render(); }; return b;
     }));
-    $('dnext').textContent = next ? T('dNext', { n: next - n }) : ''; $('dlist').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    put($('dnext'), next ? T('dNext', { n: next - n }) : ''); $('dlist').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   isNew(q) { return q.at > 0 && q.at <= this.save.count && !this.save.data.noted.includes(q.id); }
   fresh(kind) { return ITEMS[kind].some((q) => this.isNew(q)); }

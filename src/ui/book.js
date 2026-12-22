@@ -2,12 +2,12 @@
 import { SKY } from '../core/stars.js';
 import { BOOK_ORDER, TOTAL, LAST, inSeason, seasonOf } from '../core/nights.js';
 import { T, N, consName, legend, monthName, dateText, lang } from '../i18n/i18n.js';
-import { svg, art, drawChart } from '../render/chart.js';
+import { art, chartOn, drawChart } from '../render/chart.js';
+import { el, put, plain } from './ruby.js';
 import { fontOf, speak } from './fonts.js';
 const $ = (id) => document.getElementById(id);
 const by = (s) => s.split(' ');
 const ORIGIN = Object.fromEntries([['oP', 'tra col mus aps cha dor vol gru pav phe tuc hyi ind cam mon'], ['oH', 'cvn lmi lyn sct vul lac sex'], ['oL', 'ant cae cir nor for hor mic tel men oct pic ret scl pyx'], ['oR', 'car pup vel'], ['', 'com cru']].flatMap(([k, v]) => by(v).map((id) => [id, k])));
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 // 素材の作者とライセンス（どの言語でも同じ表記）
 const CREDITS = [['Constellation art', 'Stellarium (modern sky culture), Free Art License, resized', 'https://artlibre.org/licence/lal/en/'], ['Constellation lines, names, source of the legends', 'Stellarium, CC BY-SA 4.0, adapted', 'https://creativecommons.org/licenses/by-sa/4.0/'], ['Star positions', 'd3-celestial, © 2015 Olaf Frohn, BSD', 'https://github.com/ofrohn/d3-celestial'], ['3D', 'three.js, MIT', 'https://threejs.org/']];
 function credits() {
@@ -38,11 +38,11 @@ export class Book {
   render() {
     const top = $('grid').scrollTop; $('bookn2').textContent = `${this.save.count} / ${TOTAL}`;
     $('grid').replaceChildren(...[0, 1, 2, 3, 4, 5].flatMap((k) => {
-      const ids = inSeason(k), got = ids.filter((id) => this.save.has(id)).length, h = el('h3', `s${k}`, T(`s${k}`)); h.append(el('small', '', `${got} / ${ids.length}`));
+      const ids = inSeason(k), got = ids.filter((id) => this.save.has(id)).length, h = el('h3', `s${k}`); h.append(el('span', '', T(`s${k}`)), el('small', '', `${got} / ${ids.length}`));
       const box = el('div', 'cells');
       for (const id of ids) {
         const has = this.save.has(id), b = el('button', `cell${has ? '' : ' no'}${this.fresh.has(id) ? ' new' : ''}`);
-        b.innerHTML = has ? svg(id) : '<span class="q">？</span>'; b.append(el('span', 'nm', has ? consName(id) : '・・・')); b.onclick = () => { this.sound.ui(); this.show(id); }; box.append(b);
+        if (has) { const c = el('canvas'); b.append(c); chartOn(c, id, 64, 64, 0.42); } else b.append(el('span', 'q', '？')); b.append(el('span', 'nm', has ? consName(id) : '・・・')); b.onclick = () => { this.sound.ui(); this.show(id); }; box.append(b);
       }
       return [h, box];
     }), credits());
@@ -57,10 +57,10 @@ export class Book {
     const has = this.save.has(id), my = ++this.ticket, S = SKY[id], cv = $('chart'), L = this.only || BOOK_ORDER, rec = this.save.data.book[id];
     $('pageno').textContent = `${L.indexOf(id) + 1} / ${L.length}`; $('names').setAttribute('aria-pressed', String(this.names)); $('names').style.visibility = has ? '' : 'hidden';
     const [t, body] = has ? legend(id) || ['', ''] : ['', ''], o = has ? (id in ORIGIN ? ORIGIN[id] : 'oA') : '';
-    $('figure').hidden = !has; $('figure').setAttribute('aria-label', has ? consName(id) : ''); if (top) this.turn = 0.4; $('pname').textContent = has ? consName(id) : T('unknown'); $('plead').textContent = t; $('plead').hidden = !has;
-    $('pbody').textContent = has ? body : id === LAST ? T('unknownLast') : T('unknownD', { s: T(`s${seasonOf(id)}`) }); $('porigin').textContent = o ? T(o) : ''; $('porigin').hidden = !o;
+    $('figure').hidden = !has; $('figure').setAttribute('aria-label', has ? plain(consName(id)) : ''); if (top) this.turn = 0.4; put($('pname'), has ? consName(id) : T('unknown')); put($('plead'), t); $('plead').hidden = !has;
+    put($('pbody'), has ? body : id === LAST ? T('unknownLast') : T('unknownD', { s: T(`s${seasonOf(id)}`) })); put($('porigin'), o ? T(o) : ''); $('porigin').hidden = !o;
     $('pinfo').replaceChildren(...(has ? [[T('iSee'), T('iSeeV', { m: monthName(S.m) })], [T('iTimes'), N(rec.n)], ...(rec.first ? [[T('iFirst'), dateText(rec.first)]] : [])] : []).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)]));
-    cv.setAttribute('aria-label', has ? consName(id) : T('unknown')); if (top) $('leaf').scrollTop = 0;
+    cv.setAttribute('aria-label', plain(has ? consName(id) : T('unknown'))); if (top) $('leaf').scrollTop = 0;
     const img = has ? await art(id) : null; if (my !== this.ticket) return;
     const box = cv.getBoundingClientRect(), r = Math.min(2.5, devicePixelRatio || 1), w = box.width, h = box.height; cv.width = w * r; cv.height = h * r;
     const c = speak(cv, lang()), FONT = fontOf(lang()); c.scale(r, r);

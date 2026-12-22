@@ -47,7 +47,7 @@ plus|+{n} secondi
 opSkip|Salta
 opening|Guarda l'introduzione
 op1|Oh! Cadono le stelle!
-op2|Sono {s}. Grazie per aver raccolto le mie stelle!
+op2|Sono il granchio del {s}. Grazie per aver raccolto le mie stelle!
 op3|La gravità dello spazio è impazzita e sono caduto qui
 op4|Voglio tornare nello spazio…
 op5|Ci penso io! Ti riporto su col razzo!

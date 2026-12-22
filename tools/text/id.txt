@@ -47,7 +47,7 @@ plus|+{n} detik
 opSkip|Lewati
 opening|Tonton pembuka
 op1|Wah! Bintang berjatuhan!
-op2|Aku {s}. Terima kasih sudah mengumpulkan bintangku!
+op2|Aku {s}, si kepiting. Terima kasih sudah mengumpulkan bintangku!
 op3|Gravitasi antariksa kacau, jadi aku jatuh ke sini
 op4|Aku ingin pulang ke antariksa…
 op5|Serahkan padaku! Kuantar dengan roket!

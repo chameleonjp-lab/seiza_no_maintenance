@@ -14,6 +14,8 @@ html:lang(ko) body,[lang="ko"]{font-family:"Apple SD Gothic Neo","Noto Sans KR",
 html:lang(th) body{font-family:"Thonburi","Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.35}
 html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)):not(:lang(ko)):not(:lang(th)) body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI","Noto Sans",sans-serif}
 [hidden]{display:none!important}
+/* ふりがな。小さい字でも読めるよう、7px より小さくしない */
+ruby{ruby-position:over;ruby-align:center}rt{padding:0 .06em;font-size:max(.44em,7px);font-weight:600;line-height:1.1;letter-spacing:0;-webkit-user-select:none;user-select:none}.nb{all:unset!important;white-space:nowrap!important}
 #view,#touch,#pops,#flash,#veil,#hud,#cine{position:fixed;inset:0;width:100%;height:100%}
 #view{display:block}
 #pops,#flash,#veil,#hud,#stick,#cine{pointer-events:none}
@@ -73,7 +75,7 @@ body:not([data-screen=play]) #hud .round{pointer-events:none}
 #card{position:absolute;left:50%;top:calc(var(--st) + 156px);opacity:0;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;border-radius:30px;background:#0d1738e6;border:2px solid var(--c);white-space:nowrap;width:max-content;max-width:92vw}
 #card.on{animation:cardin 2s both}
 @keyframes cardin{0%{opacity:0;transform:translate(-50%,-14px) scale(.8)}12%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
-#card .cons{width:46px;height:46px}#card span{display:flex;align-items:center;gap:6px;min-width:0}#card:has(span+span){display:grid;grid-template-columns:auto auto;gap:0 14px;padding:5px 18px 5px 10px;border-radius:20px}#card:has(span+span) em{grid-column:2;grid-row:1/span 3}#card span+span .cons,#card span:has(+span) .cons{width:32px;height:32px;flex:none}#card span+span b,#card span:has(+span) b{font-size:14px;line-height:1.2}#card b{font-size:17px;overflow:hidden;text-overflow:ellipsis}#card em{font-style:normal;font-weight:800;color:#8ff0c8}
+#card canvas{width:64px;height:64px;flex:none;border-radius:14px}#card span{display:flex;align-items:center;gap:6px;min-width:0}#card:has(span+span){display:grid;grid-template-columns:auto auto;gap:0 14px;padding:5px 18px 5px 10px;border-radius:20px}#card:has(span+span) em{grid-column:2;grid-row:1/span 3}#card span+span canvas,#card span:has(+span) canvas{width:46px;height:46px}#card span+span b,#card span:has(+span) b{font-size:14px;line-height:1.2}#card b{font-size:17px;overflow:hidden;text-overflow:ellipsis}#card em{font-style:normal;font-weight:800;color:#8ff0c8}
 #hint{position:absolute;left:14px;right:14px;bottom:calc(var(--sb) + 13%);text-align:center;opacity:0;transition:opacity .25s}
 #hint.on{opacity:1}
 #hint span{display:inline-block;background:#0d1738e0;border-radius:22px;padding:10px 18px;font-size:16px;line-height:1.4;font-weight:700}
@@ -207,7 +209,7 @@ html:not(:lang(ja)) #title h1{font-size:clamp(28px,8.6vw,52px)}
 .s0{--s:#ffa9cb}.s1{--s:#7fd8a0}.s2{--s:#ff9a5c}.s3{--s:#bcdcff}.s4{--s:#5fe0d0}.s5{--s:#ffe9a8}
 .cells{max-width:732px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:7px}
 .cell{position:relative;background:#16235cd0;border:1.5px solid #ffffff1c;border-radius:14px;padding:5px 3px 7px;font-size:11.5px;line-height:1.25;min-height:88px}
-.cell .cons{width:58px;height:58px;margin:0 auto}
+.cell canvas{display:block;width:64px;height:64px;margin:0 auto 1px;border-radius:12px}
 .cell.no{background:#0d1640a0;color:#ffffff70}
 .cell .q{display:block;height:58px;line-height:58px;font-size:22px}
 .cell .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -273,3 +275,6 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
 @media (orientation:landscape) and (max-height:480px){#figure{height:118px}}
 @media (orientation:landscape) and (max-height:400px){#result .card{padding:7px 10px}#result .row{flex-wrap:nowrap;gap:6px;margin-top:6px}#result .row .sub{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12px;line-height:1.15;justify-content:center}#result .main{min-height:42px}#newbest{top:-14px;right:6px;font-size:12px;padding:2px 9px}#medal,#medal svg{width:56px;height:56px}#medal{flex-basis:56px}.total b{font-size:32px}#rank{line-height:1.15}}
 @media (max-width:390px){.slot.full em{font-size:9.5px;letter-spacing:-.06em}}
+/* ふりがなで高さが増えた分、小さい画面では結果の札をつめる */
+@media (orientation:portrait) and (max-height:620px){#result .row{flex-wrap:nowrap;gap:6px;margin-top:6px}#result .row .sub{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12.5px;justify-content:center}#break{padding:5px 6px 6px;font-size:12px;line-height:1.2;gap:1px 10px}#result .card{padding:7px 10px 9px}}
+@media (max-width:340px){.slot{gap:1px;padding-right:3px}.slot .fig{flex-basis:36px}.slot .cons{width:36px;height:36px}.slot em{font-size:10px}}

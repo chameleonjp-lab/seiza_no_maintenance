@@ -1,4 +1,5 @@
 // 言葉の切り替え。lang/<言語>.js に画面の言葉と伝説、lang/names-<言語>.js に星座と星の名前がある。
+// 日本語の文と名前には「漢字《よみ》」の印が入っている。画面に出す時は ui/ruby.js の put か drawText、印のない文がいる時は plain を通す。
 export const LANGS = [['ja', '日本語'], ['en', 'English'], ['es', 'Español'], ['pt-BR', 'Português (Brasil)'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ru', 'Русский'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['th', 'ไทย']];
 import { ready } from '../ui/fonts.js';
 let cur = { ui: {}, leg: {}, cons: {}, stars: {} }, code = 'en', ticket = 0;
@@ -32,5 +33,7 @@ export const starName = (hip) => cur.stars[hip] || '';
 // [見出し, 伝説, お礼の言葉]
 export const legend = (id) => cur.leg[id];
 export const N = (n) => n.toLocaleString(code);
-export const monthName = (m) => new Intl.DateTimeFormat(code, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, m - 1, 15)));
-export const dateText = (s) => { const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat(code, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))); };
+// 日本語の月と日にも読みを付ける
+const DAY = { 1: '｜1日《ついたち》', 20: '｜20日《はつか》' }, dayJa = (d) => DAY[d] || `${d}日《${d <= 10 || d === 14 || d === 24 ? 'か' : 'にち'}》`;
+export const monthName = (m) => code === 'ja' ? `${m}月《がつ》` : new Intl.DateTimeFormat(code, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, m - 1, 15)));
+export const dateText = (s) => { const [y, m, d] = s.split('-').map(Number); if (code === 'ja') return `${y}年《ねん》${m}月《がつ》${dayJa(d)}`; return new Intl.DateTimeFormat(code, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))); };
