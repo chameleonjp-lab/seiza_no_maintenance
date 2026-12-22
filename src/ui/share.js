@@ -2,14 +2,15 @@
 // X の投稿用リンクは文とURLだけを受け取るので、画像は次のどちらかで渡す。
 //  1) 端末の共有画面（スマートフォン）: 画像と文をいっしょに X のアプリへ渡す
 //  2) それが使えない端末: 画像を写し、X の投稿画面を開いて貼りつけてもらう
-import { T, N, consName } from '../i18n/i18n.js';
+import { T, N, consName, lang } from '../i18n/i18n.js';
 import { svg, drawChart } from '../render/chart.js';
 import { SKY } from '../core/stars.js';
-const FONT = '"Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Noto Sans","Noto Sans Thai",sans-serif';
+import { fontOf, speak } from './fonts.js';
+let FONT = fontOf('ja'); // 画像を作るたびに、今の言葉に合わせる
 function fit(c, text, w, size, weight = 700) { let s = size; do { c.font = `${weight} ${s}px ${FONT}`; if (c.measureText(text).width <= w) break; s -= 2; } while (s > 14); return s; }
 // d: {score, rank, made:[id], shot: お礼の場面の canvas, thumbs: 星座のモデルを横8つずつ並べた canvas, cols: 称号の色}
 export function drawCard(d) {
-  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = speak(cv, lang()); FONT = fontOf(lang());
   c.fillStyle = '#0d1640'; c.fillRect(0, 0, W, H);
   if (d.shot) c.drawImage(d.shot, 0, 0, W, H);
   let g = c.createLinearGradient(330, 0, 700, 0); g.addColorStop(0, 'rgba(10,16,50,0)'); g.addColorStop(1, 'rgba(10,16,50,.86)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -37,4 +38,4 @@ export async function copy(blob) { try { await navigator.clipboard.write([new Cl
 export function saveFile(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-export { FONT, svg, SKY };
+export { svg, SKY };

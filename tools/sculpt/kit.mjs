@@ -128,7 +128,7 @@ export class Kit {
     if (cheek && this.layer) this.both((q) => { const p = this.trace([[q * cx, cy]])[0]; this.paint(() => this.ball(cs, cheek, { p, s: [1.15, 0.72, 1.1] }), cs * 0.42); });
     this.hard(() => {
       if (eyes) this.both((q) => this.onto(q * x, y, () => (shut ? this.shut(s) : this.eye(s, { sx, sy, col: eyeC, lash: lash && q })), { blend, lift: -s * 0.12 }));
-      if (nose) this.onto(0, noseY, () => this.ball(nose, noseC, { s: [1.3, 0.86, 0.72], gloss: 0.95, ao: 0 }), { blend: 0.6, lift: nose * 0.1 });
+      if (nose) this.onto(0, noseY, () => this.ball(nose, noseC, { s: [1.3, 0.86, 0.72], gloss: 0.95, ao: -1 }), { blend: 0.6, lift: nose * 0.1 }); // ao: -1 は、まわりにも陰を落とさない（鼻が食いこんで見えないように）
       const r = 0.0052 * Math.max(0.8, s / 0.045), L = (p) => this.limb(this.trace(p, r * 0.1), [r * 0.7, r, r, r * 0.7], line, { m: 7, n: p.length * 3, ao: 0 });
       if (m === 'u') L([[-mw, my + mw * 0.42], [-mw * 0.55, my], [0, my - mw * 0.18], [mw * 0.55, my], [mw, my + mw * 0.42]]);
       if (m === 'w') this.both((q) => L([[0, my + mw * 0.4], [q * mw * 0.35, my - mw * 0.1], [q * mw * 0.8, my - mw * 0.12], [q * mw * 1.25, my + mw * 0.36]]));

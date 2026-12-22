@@ -1,9 +1,9 @@
 // 星座図鑑。一覧と、1つずつのページ。
 import { SKY } from '../core/stars.js';
 import { BOOK_ORDER, TOTAL, LAST, inSeason, seasonOf } from '../core/nights.js';
-import { T, N, consName, legend, monthName, dateText } from '../i18n/i18n.js';
+import { T, N, consName, legend, monthName, dateText, lang } from '../i18n/i18n.js';
 import { svg, art, drawChart } from '../render/chart.js';
-import { FONT } from './share.js';
+import { fontOf, speak } from './fonts.js';
 const $ = (id) => document.getElementById(id);
 const by = (s) => s.split(' ');
 const ORIGIN = Object.fromEntries([['oP', 'tra col mus aps cha dor vol gru pav phe tuc hyi ind cam mon'], ['oH', 'cvn lmi lyn sct vul lac sex'], ['oL', 'ant cae cir nor for hor mic tel men oct pic ret scl pyx'], ['oR', 'car pup vel'], ['', 'com cru']].flatMap(([k, v]) => by(v).map((id) => [id, k])));
@@ -63,7 +63,7 @@ export class Book {
     cv.setAttribute('aria-label', has ? consName(id) : T('unknown')); if (top) $('leaf').scrollTop = 0;
     const img = has ? await art(id) : null; if (my !== this.ticket) return;
     const box = cv.getBoundingClientRect(), r = Math.min(2.5, devicePixelRatio || 1), w = box.width, h = box.height; cv.width = w * r; cv.height = h * r;
-    const c = cv.getContext('2d'); c.scale(r, r);
+    const c = speak(cv, lang()), FONT = fontOf(lang()); c.scale(r, r);
     const g = c.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.max(w, h) * 0.75); g.addColorStop(0, '#1d2f78'); g.addColorStop(1, '#080e2c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     let q = 7; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(210,225,255,${0.12 + rnd() * 0.35})`; c.fillRect(rnd() * w, rnd() * h, 1 + rnd(), 1 + rnd()); }
     if (has) drawChart(c, id, w / 2, h / 2, Math.min(w, h) / 2 - (this.names ? 26 : 14), { img, names: this.names, font: FONT, scale: Math.max(1, Math.min(w, h) / 300) });

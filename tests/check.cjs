@@ -80,6 +80,12 @@ test('言語を変えても、記録と選んだ季節は変わらない', async
   for (const l of ['en', 'ar', 'th', 'zh-Hant', 'ru']) { await p.click('#lang'); const e = p.locator(`#langlist button[lang="${l}"]`); if (!(await e.count())) { await p.click('#closelang'); continue; } await e.click(); await p.waitForFunction((l) => document.documentElement.lang === l, l); if (await p.isVisible('#langs')) await p.click('#closelang'); n.push(await p.textContent('#start')); ok((await p.evaluate(() => __g.save.data.season)) === 2, '季節'); }
   ok(new Set(n).size === 4, n.join()); ok((await p.locator('#langlist button').count()) === 15, '15言語でない'); await p.boot(); ok((await p.evaluate(() => document.documentElement.lang)) === 'ru', '言語が残らない'); await p.done();
 });
+test('日本語の漢字は、入れてある日本語の字で描く', async (b) => {
+  const has = new Set(require('fs').readFileSync(__dirname + '/../tools/text/font-letters.txt', 'utf8')), p = await open(b);
+  const q = await p.evaluate(async () => { const [a, n, F] = await Promise.all([import('/src/i18n/lang/ja.js'), import('/src/i18n/lang/names-ja.js'), import('/src/ui/fonts.js')]); const px = (font, lang) => { const v = document.createElement('canvas'); v.width = v.height = 80; const c = F.speak(v, lang); c.font = `700 64px ${font}`; c.fillText('直', 8, 64); return v.toDataURL(); };
+    return { all: JSON.stringify([a.default, n.default]), same: px(F.fontOf('ja'), 'ja') === px('"Seiza Zen Maru"', 'ja'), other: px(F.fontOf('ja'), 'ja') !== px('sans-serif', 'zh-Hans'), css: getComputedStyle(document.body).fontFamily.startsWith('"Seiza Zen Maru"') && document.fonts.check('700 20px "Seiza Zen Maru"', '直') }; });
+  const no = [...new Set(q.all)].filter((c) => c.charCodeAt(0) >= 32 && !has.has(c)); ok(!no.length, `字がない: ${no.join('')}（tools/font.py を動かす）`); ok(q.same && q.other && q.css, JSON.stringify({ ...q, all: 0 })); await p.done();
+});
 test('スマートフォンのシェア: 画像と文をいっしょに渡す', async (b) => {
   const p = await open(b, {}, () => { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files[0], i = await createImageBitmap(f); window.__s = { text: d.text, type: f.type, size: f.size, w: i.width, h: i.height, act: navigator.userActivation.isActive }; }; });
   await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 5400); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.waitForFunction('window.__s');

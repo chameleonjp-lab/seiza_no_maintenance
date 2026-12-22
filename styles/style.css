@@ -1,12 +1,16 @@
-:root{--gold:#ffd76a;--ink:#f4f1e6;--red:#ff6a55;--panel:#121d4cf2;--line:#ffffff24;
+/* 漢字は、同じ文字でも言葉ごとに形が違う。日本語の字は作品に入れ、ほかの言葉は lang で選ぶ（src/ui/fonts.js と同じ順） */
+@font-face{font-family:"Seiza Zen Maru";src:url(../assets/fonts/maru-medium.woff2) format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:"Seiza Zen Maru";src:url(../assets/fonts/maru-bold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{--ja:"Seiza Zen Maru","Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;--gold:#ffd76a;--ink:#f4f1e6;--red:#ff6a55;--panel:#121d4cf2;--line:#ffffff24;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#0a1230;color:var(--ink);overscroll-behavior:none;touch-action:none;
- font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",ui-rounded,"Noto Sans","Noto Sans Thai",sans-serif;
+ font-family:var(--ja);
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
-html:lang(zh-Hans) body{font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-html:lang(zh-Hant) body{font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
-html:lang(ko) body{font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+[lang="ja"]{font-family:var(--ja)}
+html:lang(zh-Hans) body,[lang="zh-Hans"]{font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html:lang(zh-Hant) body,[lang="zh-Hant"]{font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+html:lang(ko) body,[lang="ko"]{font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
 html:lang(th) body{font-family:"Thonburi","Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.35}
 html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)):not(:lang(ko)):not(:lang(th)) body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI","Noto Sans",sans-serif}
 [hidden]{display:none!important}
