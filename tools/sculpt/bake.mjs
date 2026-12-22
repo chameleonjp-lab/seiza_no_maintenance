@@ -21,14 +21,15 @@ function shade(g, size, others = []) {
   // となりどうしで少しならす
   for (let k = 0; k < 2; k++) { const s = ao.slice(), c = new Float32Array(ao.length).fill(1); for (let j = 0; j < g.i.length; j += 3) for (const [a, d] of [[0, 1], [1, 2], [2, 0]]) { const u = g.i[j + a], v = g.i[j + d]; s[u] += ao[v]; c[u]++; s[v] += ao[u]; c[v]++; } for (let i = 0; i < ao.length; i++) ao[i] = s[i] / c[i]; } return ao;
 }
-function encode(parts) {
-  const head = { v: 1, parts: [] }, bufs = []; let at = 0; const push = (u) => { const r = [at, u.length]; const pad = (4 - (u.length % 4)) % 4; bufs.push(Buffer.from(u), Buffer.alloc(pad)); at += u.length + pad; return r; };
+function encode(parts, raw) { // raw: 圧縮しない
+  const enc = (u, n, z, m) => (raw ? u : MeshoptEncoder.encodeGltfBuffer(u, n, z, m));
+  const head = { v: 1, raw: !!raw, parts: [] }, bufs = []; let at = 0; const push = (u) => { const r = [at, u.length]; const pad = (4 - (u.length % 4)) % 4; bufs.push(Buffer.from(u), Buffer.alloc(pad)); at += u.length + pad; return r; };
   for (const { name, g, ao } of parts) {
     let n = g.p.length / 3; const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < n * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], g.p[i]); hi[i % 3] = Math.max(hi[i % 3], g.p[i]); } const sc = Math.max(...hi.map((v, j) => v - lo[j])) / 65535 || 1;
     let vb = new Uint8Array(n * 20); const dv = new DataView(vb.buffer), q = (v, m = 255) => Math.max(0, Math.min(m, Math.round(v * m))); for (let i = 0; i < n; i++) { const o = i * 20; for (let j = 0; j < 3; j++) { dv.setUint16(o + j * 2, Math.round((g.p[i * 3 + j] - lo[j]) / sc), true); dv.setInt8(o + 8 + j, Math.round(g.n[i * 3 + j] * 127)); vb[o + 12 + j] = q(Math.sqrt(Math.max(0, g.c[i * 3 + j]))); } dv.setUint16(o + 6, g.t[i], true); vb[o + 15] = q(ao[i]); vb[o + 16] = q(g.f[i * 4]); vb[o + 17] = q(g.f[i * 4 + 1]); vb[o + 18] = q(g.f[i * 4 + 2] / 0.2); vb[o + 19] = q(g.f[i * 4 + 3] / 0.2); }
     const [remap, unique] = MeshoptEncoder.reorderMesh(Uint32Array.from(g.i), true, true); const idx = Uint32Array.from(g.i); // 並べ替えて小さくする
     const ix = idx.map((i) => remap[i]), nv = new Uint8Array(unique * 20); for (let i = 0; i < n; i++) if (remap[i] !== 0xffffffff) nv.set(vb.subarray(i * 20, i * 20 + 20), remap[i] * 20); const order = ix; vb = nv; n = unique;
-    const wide = n > 65535, ib = wide ? new Uint8Array(order.buffer.slice(0)) : new Uint8Array(Uint16Array.from(order).buffer); head.parts.push({ name, nv: n, ni: order.length, wide, lo, sc, vb: push(MeshoptEncoder.encodeGltfBuffer(vb, n, 20, 'ATTRIBUTES')), ib: push(MeshoptEncoder.encodeGltfBuffer(ib, order.length, wide ? 4 : 2, 'TRIANGLES')) });
+    const wide = n > 65535, ib = wide ? new Uint8Array(order.buffer.slice(0)) : new Uint8Array(Uint16Array.from(order).buffer); head.parts.push({ name, nv: n, ni: order.length, wide, lo, sc, vb: push(enc(vb, n, 20, 'ATTRIBUTES')), ib: push(enc(ib, order.length, wide ? 4 : 2, 'TRIANGLES')) });
   }
   let js = Buffer.from(JSON.stringify(head)); js = Buffer.concat([js, Buffer.alloc((4 - (js.length % 4)) % 4, 32)]); const l = Buffer.alloc(4); l.writeUInt32LE(js.length); return Buffer.concat([l, js, ...bufs]);
 }
@@ -40,7 +41,8 @@ function bake(id) {
   } else { // うさぎなど、動く部品に分かれたもの。near: 影のもとになる、となりの部品
     const made = {}; for (const [n, d] of Object.entries(def)) { const k = new Kit(); d(k); made[n] = tidy(join(k.build())); } parts = Object.entries(made).map(([name, g]) => ({ name, g, ao: shade(g, 0.8) }));
   }
-  const buf = encode(parts); fs.writeFileSync(path.join(OUT, id + '.bin'), buf); const tri = parts.reduce((a, p) => a + p.g.i.length / 3, 0); return `${id} ${tri}面 ${(buf.length / 1024).toFixed(0)}KB ${((Date.now() - t) / 1000).toFixed(1)}秒`;
+  const buf = encode(parts, id === 'rabbit'); // 主人公は、圧縮を戻せない端末でも必ず出す
+  fs.writeFileSync(path.join(OUT, id + '.bin'), buf); const tri = parts.reduce((a, p) => a + p.g.i.length / 3, 0); return `${id} ${tri}面 ${(buf.length / 1024).toFixed(0)}KB ${((Date.now() - t) / 1000).toFixed(1)}秒`;
 }
 if (process.env.WORK) { process.on('message', (id) => { try { process.send(bake(id)); } catch (e) { process.send('失敗 ' + id + ' ' + e.stack.slice(0, 500)); } }); process.send(''); }
 else {

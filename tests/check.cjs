@@ -45,6 +45,9 @@ test('星座のモデルが読めなくても、結果まで進める', async (b
   const p = await open(b); await p.route('**/assets/models/*.bin', (r) => r.fulfill({ status: 404 })); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.sim.launches = ['leo', 'uma']; __g.sim.score = 3000; __g.setLeft(0.05); }); await p.adv(24);
   ok(await p.isEnabled('#retry'), '結果が出ない'); await p.waitForFunction('__g.res.file'); ok((await p.locator('#made svg').count()) === 2, '星図での代わりが出ない'); await p.done();
 });
+test('圧縮を戻す機能がない端末でも始められる', async (b) => {
+  const p = await open(b, {}, () => { delete window.WebAssembly; }); ok(await p.evaluate(() => __g.rabbit.parts.every(([m]) => m.visible && m.geometry.index.count > 300)), 'うさぎが出ない'); await p.click('#start'); await p.adv(2); ok(await p.evaluate(() => __g.mode === 'play'), '始まらない'); await p.done();
+});
 test('取らなかった星は消え、時間がたつとまた降る', async (b) => {
   const p = await open(b); await p.click('#start'); await p.adv(2);
   const r = await p.evaluate(() => { const g = __g.sim, seen = new Map(); let again = 0; for (let i = 0; i < 40 * 30; i++) { g.rocks = []; g.step(1 / 30, { x: 0, y: 0 }); for (const s of g.stars) { const k = s.c + ':' + s.i, o = seen.get(k); if (o === 'gone' && s.st === 'fall') again++; seen.set(k, s.st === 'wait' && (o === 'ground' || o === 'gone') ? 'gone' : s.st); } } g.drainEvents(); return again; });

@@ -7,7 +7,8 @@ const urlOf = (id) => new URL(`../../assets/models/${id}.bin`, import.meta.url).
 function parse(buf) {
   const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n, out = {};
   for (const p of head.parts) {
-    const vb = new Uint8Array(p.nv * 20), ib = new Uint8Array(p.ni * (p.wide ? 4 : 2)); MeshoptDecoder.decodeGltfBuffer(vb, p.nv, 20, new Uint8Array(buf, base + p.vb[0], p.vb[1]), 'ATTRIBUTES'); MeshoptDecoder.decodeGltfBuffer(ib, p.ni, p.wide ? 4 : 2, new Uint8Array(buf, base + p.ib[0], p.ib[1]), 'TRIANGLES');
+    const open = ([at, len], n, size, mode) => { const src = new Uint8Array(buf, base + at, len); if (head.raw) return src.slice(); const out = new Uint8Array(n * size); MeshoptDecoder.decodeGltfBuffer(out, n, size, src, mode); return out; };
+    const vb = open(p.vb, p.nv, 20, 'ATTRIBUTES'), ib = open(p.ib, p.ni, p.wide ? 4 : 2, 'TRIANGLES');
     const u16 = new Uint16Array(vb.buffer), pos = new Float32Array(p.nv * 3), nrm = new Int8Array(p.nv * 4), col = new Uint8Array(p.nv * 4), fx = new Uint8Array(p.nv * 4), kind = new Uint8Array(p.nv * 4);
     for (let i = 0; i < p.nv; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = p.lo[j] + u16[i * 10 + j] * p.sc; kind[i * 4] = u16[i * 10 + 3]; for (let j = 0; j < 4; j++) { nrm[i * 4 + j] = vb[i * 20 + 8 + j]; col[i * 4 + j] = vb[i * 20 + 12 + j]; fx[i * 4 + j] = vb[i * 20 + 16 + j]; } }
     const g = new THREE.BufferGeometry(), a = (k, A, s, q) => g.setAttribute(k, new THREE.BufferAttribute(A, s, q)); a('position', pos, 3); a('normal', nrm, 4, true); a('tint', col, 4, true); a('fx', fx, 4, true); a('kind', kind, 4); g.setIndex(new THREE.BufferAttribute(p.wide ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer), 1)); g.computeBoundingSphere(); out[p.name] = g;
@@ -16,7 +17,7 @@ function parse(buf) {
 }
 // 読み込む。失敗したら少し待って、もう一度だけ試す
 export function load(id) {
-  if (!jobs.has(id)) { const get = () => fetch(urlOf(id)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); jobs.set(id, Promise.all([get().catch(() => new Promise((ok) => setTimeout(ok, 700)).then(get)), MeshoptDecoder.ready]).then(([b]) => { const g = parse(b); done.set(id, g); return g; }).catch(() => { jobs.delete(id); return null; })); }
+  if (!jobs.has(id)) { const get = () => fetch(urlOf(id)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); jobs.set(id, Promise.all([get().catch(() => new Promise((ok) => setTimeout(ok, 700)).then(get)), id !== 'rabbit' && MeshoptDecoder.ready]).then(([b]) => { const g = parse(b); done.set(id, g); return g; }).catch(() => { jobs.delete(id); return null; })); }
   return jobs.get(id);
 }
 export const got = (id) => done.get(id) || null;
