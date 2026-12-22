@@ -45,6 +45,15 @@ rainbow|Bintang pelangi dihitung 3!
 gust|Angin kencang!
 fixed|Selesai diperbaiki!
 plus|+{n} detik
+opSkip|Lewati
+opening|Tonton pembuka
+op1|Wah! Bintang berjatuhan!
+op2|Aku {s}. Terima kasih sudah mengumpulkan bintangku!
+op3|Gravitasi antariksa kacau, jadi aku jatuh ke sini
+op4|Aku ingin pulang ke antariksa…
+op5|Serahkan padaku! Kuantar dengan roket!
+op6|Lho…?
+op7|Akan kupulangkan kalian semua ke langit!
 skip|Ketuk untuk melewati
 hMoveT|Geser layar untuk berlari
 hMoveK|Lari dengan tombol panah atau WASD

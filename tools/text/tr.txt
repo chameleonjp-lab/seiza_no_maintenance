@@ -45,6 +45,15 @@ rainbow|Gökkuşağı yıldızı 3 sayılır!
 gust|Sert rüzgâr!
 fixed|Onarıldı!
 plus|+{n} saniye
+opSkip|Geç
+opening|Açılışı izle
+op1|Aa! Yıldızlar düşüyor!
+op2|Ben {s}. Yıldızlarımı topladığın için sağ ol!
+op3|Uzayın yerçekimi bozuldu, ben de buraya düştüm
+op4|Uzaya geri dönmek istiyorum…
+op5|Bana bırak! Seni roketimle götürürüm!
+op6|Hı…?
+op7|Hepinizi göğe geri göndereceğim!
 skip|Geçmek için dokun
 hMoveT|Koşmak için ekranda kaydır
 hMoveK|Ok tuşları veya WASD ile koş

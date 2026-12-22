@@ -27,13 +27,13 @@ export const loadPoints = (n) => (5 * n * (n + 1)) / 2 + (n >= MAX_TAIL ? TEN_BO
 export const launchPoints = (n, k) => 60 + 25 * n + 20 * (k - 1); // n: 星の数, k: この回で何個目か
 export class Sim {
   // 3つの星座を同時に集める。打ち上げた場所へ次の星座が入る。first: 始まりの季節, book: 図鑑にある星座
-  constructor(first = 0, book = new Set(), rng = Math.random) {
+  constructor(first = 0, book = new Set(), rng = Math.random, lead = '') { // lead: 最初に入れる星座
     this.book = new Set(book); this.used = new Set(); this.first = first; this.rng = rng;
     this.t = 0; this.left = START_TIME; this.over = false; this.score = 0;
     this.cons = [null, null, null]; this.stars = [];
     this.seasonStep = 0; this.seasonT = 0; this.season = SEASONS[first];
     this.launches = []; // 打ち上げた星座の id
-    for (let k = 0; k < 3; k++) this.fill(k);
+    this.lead = lead; for (let k = 0; k < 3; k++) this.fill(k);
     this.tail = [];
     this.player = { x: 0, y: 0, z: 1.2, vx: 0, vy: 0, vz: 0, face: 0, stun: 0, inv: 0, ground: true, spin: 0, spun: false };
     this.jumpBuf = 0; this.rocks = []; this.shocks = []; this.events = []; this.rainbow = null;
@@ -42,8 +42,8 @@ export class Sim {
     this.stats = { stars: 0, hits: 0, near: 0, best: 0, air: 0, lost: 0, pick: 0, load: 0, launch: 0, extra: 0, tens: 0 };
   }
   fill(k) {
-    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), rest = this.stars.filter((s) => s.c !== k && s.st !== 'tank').length, id = pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng, now.length === 2 ? MAX_TAIL - rest : 0), c = { id, n: sizeOf(id), full: false };
-    this.used.add(id); this.cons[k] = c;
+    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), rest = this.stars.filter((s) => s.c !== k && s.st !== 'tank').length, id = this.lead || pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng, now.length === 2 ? MAX_TAIL - rest : 0), c = { id, n: sizeOf(id), full: false };
+    this.lead = ''; this.used.add(id); this.cons[k] = c;
     this.stars = this.stars.filter((s) => s.c !== k);
     for (let i = 0; i < c.n; i++) this.stars.push({ c: k, i, st: 'wait', cool: 0, x: 0, y: 0, z: 0, age: 0, left: 0, seen: 0 });
   }

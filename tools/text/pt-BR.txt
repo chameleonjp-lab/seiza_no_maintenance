@@ -45,6 +45,15 @@ rainbow|A estrela arco-íris vale por 3!
 gust|Vento forte!
 fixed|Consertada!
 plus|+{n} segundos
+opSkip|Pular
+opening|Ver a abertura
+op1|Uau! Estão caindo estrelas!
+op2|Eu sou {s}. Obrigado por juntar minhas estrelas!
+op3|A gravidade do espaço enlouqueceu e eu caí aqui
+op4|Quero voltar para o espaço…
+op5|Deixe comigo! Eu levo você no foguete!
+op6|Hã…?
+op7|Vou levar todos vocês de volta ao céu!
 skip|Toque para pular
 hMoveT|Deslize o dedo para correr
 hMoveK|Corra com as setas ou WASD

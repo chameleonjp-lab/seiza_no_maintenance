@@ -45,6 +45,15 @@ rainbow|A rainbow star counts as 3!
 gust|Strong wind!
 fixed|Repaired!
 plus|+{n} seconds
+opSkip|Skip
+opening|Watch the opening
+op1|Whoa! Stars are falling!
+op2|I'm {s}. Thank you for gathering my stars!
+op3|Gravity in space went wild, and I fell down here
+op4|I want to go home to space…
+op5|Leave it to me! My rocket will take you!
+op6|Huh…?
+op7|I'll send every one of you home!
 skip|Tap to skip
 hMoveT|Drag anywhere to run
 hMoveK|Run with arrow keys or WASD
