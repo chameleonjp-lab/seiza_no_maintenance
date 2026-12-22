@@ -492,6 +492,47 @@ test('音ありのまま出力が切れても、音なし→音ありで曲と�
   ok(await p.evaluate(() => __g.sound.held && __g.sound.track === 'play'), '一時停止中にホームの曲に変わった');
   await p.done();
 });
+for (const [width, height, x, y, touch] of [[390, 844, 86, 500, true], [1280, 720, 238, 617, false]]) {
+  test('ホームで陸地まで歩き、うさぎを押すとジャンプする。カメラは固定 ' + width, async b => {
+    const p = await open(b, { viewport: { width, height }, isMobile: touch, hasTouch: touch });
+    const tap = (a, z) => touch ? p.touchscreen.tap(a, z) : p.mouse.click(a, z);
+    await p.evaluate(() => {
+      __g.renderer.render = (scene, camera) => { window.eye = camera; };
+      __g.tick(1 / 60);
+      __g.rabbit.root.parent.updateMatrixWorld(true);
+    });
+    const read = () => p.evaluate(() => {
+      const g = __g, hero = g.rabbit.root.position;
+      const screen = up => {
+        const v = hero.clone().setY(hero.y + up).project(eye);
+        return [Math.round((1 + v.x) * innerWidth / 2), Math.round((1 - v.y) * innerHeight / 2)];
+      };
+      return { foot: screen(0), face: screen(1), y: hero.y, ground: g.sim.player.ground,
+        view: JSON.stringify([eye.matrixWorld.elements, eye.projectionMatrix.elements]),
+        state: [g.mode, g.sim.t, g.sim.score, g.save.data.plays].join() };
+    });
+    const start = await read();
+    await tap(width - 40, Math.round(height * 0.24)); // 空
+    await p.click('#guide'); await p.click('#guideclose'); await p.adv(0.3);
+    ok(String((await read()).foot) === String(start.foot), '空やボタンで移動した');
+    await tap(x, y); await p.adv(0.2);
+    const mid = await read();
+    ok(mid.foot[0] > x && mid.foot[0] < start.foot[0] && mid.ground, '歩いていない');
+    await p.adv(2);
+    const at = await read();
+    ok(Math.hypot(at.foot[0] - x, at.foot[1] - y) < 6, 'タップ位置に着かない ' + at.foot);
+    await tap(...at.face); await p.adv(0.25);
+    const jump = await read();
+    ok(!jump.ground && jump.y > 0.5, 'うさぎを押しても跳ばない');
+    await tap(...jump.face); await p.adv(0.4);
+    const end = await read();
+    ok(end.ground && end.y === 0 && String(end.foot) === String(at.foot), '着地しない');
+    ok([mid, at, jump, end].every(v => v.view === start.view && v.state === start.state), '画角かゲーム進行が変わった');
+    await p.click('#start');
+    ok(await p.evaluate(() => __g.mode === 'ready' && __g.sim.player.x === 0 && __g.sim.player.ground), '散歩の状態が本編に残った');
+    await p.done();
+  });
+}
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
   const q = list.filter(([n], i) => !only.length || only.includes(String(i)));

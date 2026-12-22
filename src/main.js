@@ -7,6 +7,7 @@ import { SKY } from './core/stars.js';
 import { World, ROCKET, JARS } from './render/world.js';
 import { Rocket } from './render/rocket.js';
 import { Rabbit } from './render/rabbit.js';
+import { HomeRabbit } from './render/home.js';
 import { Cast, want, shape } from './render/cast.js';
 import { Parade } from './render/parade.js';
 import { Opening, WHO } from './render/opening.js';
@@ -43,6 +44,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
 const env = envOf(renderer); renderer.setRenderTarget(null);
 const world = new World(scene), rocket = new Rocket(scene, env, save.data.ship), rabbit = new Rabbit(scene, env, save.data.wear), cast = new Cast(scene, env), parade = new Parade(scene);
+const homeRabbit = new HomeRabbit(camera, world, rabbit, handle);
 const glows = new Glows(scene), ribbons = new Ribbons(scene), marks = new Markers(scene), stars = makeStars(scene), rocks = makeRocks(scene), thorns = makeThorns(scene), VIOLET = [0.62, 0.26, 1];
 const input = new Input($('touch'), $('stick')), book = new Book(save, sound);
 
@@ -163,7 +165,7 @@ function startGame() {
   drawHud(); input.reset(); input.used = { move: false, jump: false }; input.enabled = true; banner(T('ready')); sound.ready(); document.activeElement?.blur?.();
 }
 function toTitle() {
-  token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.hold(false); sound.startMusic('home'); clearView(); hint(''); wait = 0;
+  token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.hold(false); sound.startMusic('home'); clearView(); hint(''); shake = wait = 0;
   if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
   sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
@@ -615,7 +617,11 @@ function cameraGoal() {
   const p = sim.player, d = view.dist, tall = W < H;
   if (cine) {
     if (cine.age < AT.up + 0.25) { wantPos.set(tall ? 1.9 : 2.2, 1.8, tall ? 3.6 : 1.6); wantAt.set(0.1, tall ? 2.6 : 2.2, ROCKET.z); } else if (cine.age < AT.burst) { wantAt.set(0, 2.6 + rocket.y * 0.9, ROCKET.z); } else wantAt.set(0, 22, ROCKET.z - 6);
-  } else if (mode === 'title') { const a = Math.sin(t * 0.16) * 0.1; if (tall) { const k = clamp((820 - H) / 120, 0, 1); wantPos.set(1.2 + a * 6, 2.5 + k * 0.4, 7.6 + k * 3); wantAt.set(0.1, -0.9 - k * 1.5, -7); } else { wantPos.set(1 + a * 6, 1.8, 2.2); wantAt.set(2.2, 1.7, -7); } }
+  } else if (mode === 'title') {
+    // 散歩やジャンプで追従せず、縦横それぞれのホームの構図に固定する。
+    if (tall) { const k = clamp((820 - H) / 120, 0, 1); wantPos.set(1.2, 2.5 + k * 0.4, 7.6 + k * 3); wantAt.set(0.1, -0.9 - k * 1.5, -7); }
+    else { wantPos.set(1, 1.8, 2.2); wantAt.set(2.2, 1.7, -7); }
+  }
   else if (mode === 'end' && endT > 1.1) { wantPos.set(0, 2.6, 15); wantAt.set(0, 9.5, -8); }
   else { const pitch = tall ? 0.86 : 0.8, x = p.x * 0.4, z = p.z * 0.16; wantAt.set(x, 0, z - 0.1 - view.shift * (tall ? 0.8 : 1)); wantPos.set(x, Math.sin(pitch) * d, wantAt.z + Math.cos(pitch) * d); }
 }
@@ -652,10 +658,12 @@ function tick(raw, live) {
   shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (framed) camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
 
   glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin(); thorns.begin(); thorns.mesh.material.uniforms.uT.value = t;
-  const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'closet') { const ship = closet.kind === 'ship'; p.x = ship ? 1.72 : 0; p.z = ship ? ROCKET.z + 1.5 : 1.2; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = ship ? -0.35 : closet.turn; rocket.outer.rotation.y = ship ? closet.turn : 0; }
+  const p = sim.player;
+  if (mode === 'title') homeRabbit.update(p, raw, t, W < H, marks);
+  else if (mode === 'closet') { const ship = closet.kind === 'ship'; p.x = ship ? 1.72 : 0; p.z = ship ? ROCKET.z + 1.5 : 1.2; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = ship ? -0.35 : closet.turn; rocket.outer.rotation.y = ship ? closet.turn : 0; }
   else if (mode === 'result' || mode === 'grand') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
   const stepped = rabbit.update(raw, t, p, mode === 'op' ? film.mode : cine || mode === 'end' ? 'sky' : mode === 'result' || mode === 'grand' || mode === 'closet' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
-  if (stepped && (mode === 'play' || mode === 'op')) { sound.step(); glows.spark({ x: p.x, y: 0.1, z: p.z, vx: -p.vx * 0.12, vy: 0.8, vz: -p.vz * 0.12, size: 0.4, life: 0.35, col: [0.45, 0.55, 0.5], a: 0.6 }); }
+  if (stepped && (mode === 'title' || mode === 'play' || mode === 'op')) { sound.step(); glows.spark({ x: p.x, y: 0.1, z: p.z, vx: -p.vx * 0.12, vy: 0.8, vz: -p.vz * 0.12, size: 0.4, life: 0.35, col: [0.45, 0.55, 0.5], a: 0.6 }); }
   if (mode === 'closet') rabbit.turn = 0;
   if ((mode === 'title' || framed) && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
   if (mode === 'op') { film.draw(t, raw); if (opLine) { film.headOf(opLine[2], v3); bubble($('talk')); } } else if (!framed) drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
@@ -673,6 +681,18 @@ function tick(raw, live) {
 }
 
 // ---- 画面のボタン ----
+let homePress = null;
+$('title').addEventListener('pointerdown', e => {
+  homePress = e.isPrimary && e.button === 0 && e.target === $('title') ? e : null;
+});
+$('title').addEventListener('pointercancel', () => { homePress = null; });
+$('title').addEventListener('pointerup', e => {
+  const down = homePress; homePress = null;
+  if (!down || down.pointerId !== e.pointerId || e.target !== $('title') || mode !== 'title' || book.open || $('start').disabled) return;
+  if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 10) return;
+  const rect = $('view').getBoundingClientRect();
+  homeRabbit.tap(sim.player, (e.clientX - rect.left) * 2 / rect.width - 1, 1 - (e.clientY - rect.top) * 2 / rect.height);
+});
 // ボタンの生成・差し替え前に1度だけ鳴らす。ページ送り・着替えは専用の効果音を使う。
 document.addEventListener('click', e => {
   const control = e.target.closest('button, a[href]');

@@ -113,7 +113,7 @@ export class World {
           c=mix(c,mix(uHor,vec3(.98,.60,.45),uDawn),smoothstep(45.,135.,dist)*.92);
           gl_FragColor=vec4(c,1.); }`,
     });
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(320, 320).rotateX(-Math.PI / 2), m); s.position.y = -0.28; this.scene.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(320, 320).rotateX(-Math.PI / 2), m); s.position.y = -0.28; this.water = s; this.scene.add(s);
   }
 
   island() { // ゆらした三角の網を島の形に切り、面ごとに色を決める
@@ -190,7 +190,7 @@ export class World {
 
   workshop() {
     const L = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
-    const g = new THREE.Group(); this.scene.add(g);
+    const g = new THREE.Group(); this.buildings = g; this.scene.add(g);
     const add = (geo, mat, x, y, z, p = g) => { const m = shade(new THREE.Mesh(geo, mat), true, true); m.position.set(x, y, z); p.add(m); return m; };
     // 発射台
     add(new THREE.CylinderGeometry(1.42, 1.62, 0.55, 12), L(0x78849f, { flatShading: true }), 0, 0.02, ROCKET.z);
