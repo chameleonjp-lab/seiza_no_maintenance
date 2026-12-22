@@ -190,7 +190,7 @@ export class Sim {
     this.schedule(dt); this.updateStars(dt); this.updateRainbow(dt); this.updateRocks(dt); this.updateShocks(dt); this.updateThorns(dt); this.checkPad(dt);
     if (this.over) return;
     const left = Math.ceil(this.left);
-    if (left > 10) this.lastTick = 11;
+    if (left > 10) this.lastTick = 11; else if (left > this.lastTick) this.lastTick = left; // 時間がふえたら、もう一度そこから数える
     else if (left >= 1 && left < this.lastTick) { this.lastTick = left; this.emit('tick', { left }); }
     if (this.left <= 0) { this.left = 0; this.over = true; this.emit('end', { left: this.tail.length }); }
   }

@@ -109,6 +109,7 @@ body:not([data-screen=play]) #hud .round{pointer-events:none}
 @media (orientation:landscape){#title .row .sub{padding-left:12px;padding-right:12px}}
 .time.on{animation:cut .5s}@keyframes cut{0%{transform:scale(1.35) rotate(-4deg);color:#d9a8ff}40%{transform:scale(.94) rotate(3deg);color:#d9a8ff}}
 html:lang(ja) :is(.how b,.how span,p[data-t],#banner,#hint span,#say span,#talk){word-break:keep-all;overflow-wrap:anywhere}
+#alarm{position:fixed;inset:0;pointer-events:none;opacity:0;border:clamp(5px,1.6vmin,10px) solid #ff2f2f;box-shadow:inset 0 0 14vmin 2vmin #ff1f1fb0}#alarm.on{animation:alarm .85s ease-out both}@keyframes alarm{0%{opacity:0}12%{opacity:var(--k,1)}40%{opacity:var(--k,1)}100%{opacity:0}}
 /* オープニング */
 #op{position:fixed;inset:0}#op:before,#op:after{content:"";position:absolute;left:0;right:0;height:calc(var(--st) + 6vh);background:#050a1f;animation:barin .4s both}#op:before{top:0}#op:after{bottom:0;height:calc(var(--sb) + 6vh)}
 #talk{max-width:min(300px,80vw);padding:9px 15px 11px;font-size:16.5px;line-height:1.4;font-weight:700;text-wrap:balance;word-break:auto-phrase}

@@ -184,6 +184,10 @@ test('1ゲームに直せる星座の数に上限がなく、お礼も一覧も�
   const seen = await p.evaluate(async () => { const seen = new Set(), most = []; for (let i = 0; i < 15 * 110 && !(document.querySelector('#result').classList.contains('done')); i++) { __g.tick(1 / 15); const c = __g.cast; most.push(c.list.length); if (c.speaker >= 0) seen.add(c.list[c.speaker].id); if (i % 30 === 0) await new Promise((r) => setTimeout(r)); } return [seen.size, Math.max(...most)]; });
   ok(seen.join() === '33,11', `お礼 ${seen}`); ok((await p.locator('#made button').count()) === 33, '一覧'); await p.done();
 });
+test('残り5秒から、1秒ごとに画面のふちが赤く光り、時間がふえたら止まる', async (b) => {
+  const p = await open(b); await p.click('#start'); await p.adv(2); const run = (from, sec, add) => p.evaluate(([from, sec, add]) => { const e = document.querySelector('#alarm'), at = []; __g.setLeft(from); __g.sim.thornLeft = 0; e.classList.remove('on'); for (let i = 0; i < sec * 30; i++) { __g.tick(1 / 30); if (e.classList.contains('on')) { at.push(Math.ceil(__g.sim.left)); e.classList.remove('on'); if (add && at.length === 2) __g.setLeft(__g.sim.left + 3); } } return at.join(); }, [from, sec, add]);
+  ok((await run(5.6, 4, true)) === '5,4,5', '時間がふえた時'); const r = await run(7.5, 8); ok(r === '5,4,3,2,1', r); await p.evaluate(() => __g.toTitle()); ok(!(await p.evaluate(() => document.querySelector('#alarm').classList.contains('on'))), 'ホームで光る'); await p.done();
+});
 test('10個まとめて運ぶと+300点、ファンファーレは500点ごとに豪華になる', async (b) => {
   const p = await open(b); const q = await p.evaluate(async () => { const [{ loadPoints, TEN_BONUS }, F] = await Promise.all([import('./src/core/sim.js'), import('./src/audio/fanfare.js')]); const lv = [...Array(F.TOP + 1)].map((_, i) => { const s = F.score(i); return [s.list.length, s.len, s.list.reduce((a, n) => a + n.v * n.len, 0)]; });
     return { ten: TEN_BONUS, d: loadPoints(10) - loadPoints(9), d9: loadPoints(9) - loadPoints(8), step: [0, 499, 500, 999, 1000, 7300].map(F.levelOf).join(), bad: lv.map((v, i) => (i && (v[0] <= lv[i - 1][0] || v[1] < lv[i - 1][1] || v[2] <= lv[i - 1][2]) ? i : 0)).filter(Boolean).join() }; });

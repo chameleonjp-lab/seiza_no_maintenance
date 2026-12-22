@@ -401,7 +401,8 @@ function handle(e) {
     case 'gust': banner(T('gust'), '#d6f0ff'); sound.gust(); break;
     case 'rainbow': banner(T('rainbow'), '#ffc9ec'); sound.shower(); break;
     case 'gotRainbow': sound.rainbow(); glows.burst(e.x, e.y, e.z, 30, 6, [1, 0.7, 0.95]); pop(`+${e.pts}`, e.x, e.y + 1.2, e.z, '#ffc4ea', 24); break;
-    case 'tick': sound.tick(e.left); break;
+    case 'tick': sound.tick(e.left); if (e.left <= 5) { $('alarm').style.setProperty('--k', String(0.6 + (5 - e.left) * 0.1)); again($('alarm')); buzz(18); } // 残り5秒から、1秒ごとに画面のふちを赤く光らせる
+      break;
     case 'end': finish(); break;
   }
 }
