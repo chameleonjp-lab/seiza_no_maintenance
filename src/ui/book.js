@@ -24,6 +24,9 @@ export class Book {
     let sx = null; const leaf = $('leaf');
     leaf.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
     leaf.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) this.go(dx < 0 ? 1 : -1); });
+    this.turn = 0.4; this.spin = 0; let fx = null; const fig = $('figure'); // モデルは、指でなぞると回る
+    fig.addEventListener('pointerdown', (e) => { fx = e.clientX; e.stopPropagation(); try { fig.setPointerCapture(e.pointerId); } catch { /* 古い端末 */ } }); fig.addEventListener('pointermove', (e) => { if (fx === null) return; this.turn += (e.clientX - fx) * 0.016; fx = e.clientX; this.spin = -1.6; });
+    for (const n of ['pointerup', 'pointercancel']) fig.addEventListener(n, (e) => { fx = null; e.stopPropagation(); });
     addEventListener('resize', () => { if (!$('page').hidden) this.draw(); });
   }
   get open() { return !$('books').hidden || !$('page').hidden; }
@@ -47,12 +50,14 @@ export class Book {
   }
   show(id, only) { if (only) this.only = only; this.id = id; $('page').hidden = false; this.fresh.delete(id); this.draw(true); }
   go(d) { const L = this.only || BOOK_ORDER, i = L.indexOf(this.id); this.sound.page(); this.show(L[(i + d + L.length) % L.length]); }
+  // いま写すモデル。まだ直していない星座では写さない
+  figure(dt) { if ($('page').hidden || !this.id || !this.save.has(this.id)) return null; this.spin = Math.min(1, this.spin + dt); if (this.spin > 0) this.turn += dt * 0.5 * this.spin; const cv = $('figure'); return { id: this.id, turn: this.turn, w: cv.clientWidth, h: cv.clientHeight, cv }; }
   async draw(top) {
     const id = this.id; if (!id) return;
     const has = this.save.has(id), my = ++this.ticket, S = SKY[id], cv = $('chart'), L = this.only || BOOK_ORDER, rec = this.save.data.book[id];
     $('pageno').textContent = `${L.indexOf(id) + 1} / ${L.length}`; $('names').setAttribute('aria-pressed', String(this.names)); $('names').style.visibility = has ? '' : 'hidden';
     const [t, body] = has ? legend(id) || ['', ''] : ['', ''], o = has ? (id in ORIGIN ? ORIGIN[id] : 'oA') : '';
-    $('pname').textContent = has ? consName(id) : T('unknown'); $('plead').textContent = t; $('plead').hidden = !has;
+    $('figure').hidden = !has; $('figure').setAttribute('aria-label', has ? consName(id) : ''); if (top) this.turn = 0.4; $('pname').textContent = has ? consName(id) : T('unknown'); $('plead').textContent = t; $('plead').hidden = !has;
     $('pbody').textContent = has ? body : id === LAST ? T('unknownLast') : T('unknownD', { s: T(`s${seasonOf(id)}`) }); $('porigin').textContent = o ? T(o) : ''; $('porigin').hidden = !o;
     $('pinfo').replaceChildren(...(has ? [[T('iSee'), T('iSeeV', { m: monthName(S.m) })], [T('iTimes'), N(rec.n)], ...(rec.first ? [[T('iFirst'), dateText(rec.first)]] : [])] : []).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)]));
     cv.setAttribute('aria-label', has ? consName(id) : T('unknown')); if (top) $('leaf').scrollTop = 0;

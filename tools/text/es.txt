@@ -71,6 +71,13 @@ rLoad|Bono por llevarlas juntas
 rLaunch|Constelaciones reparadas: {n}
 rExtra|Esquivadas por poco: {n}
 rNone|Lleva al cohete todas las estrellas de un color para reparar una constelación
+thxT|Las constelaciones que reparaste vienen a darte las gracias
+thx0|¡Gracias, conejo!
+thx1|He vuelto al cielo gracias a ti
+thx2|¡Qué alegría brillar otra vez!
+thx3|Te miraré cada noche desde el cielo
+thx4|¡Nadie repara como tú!
+thx5|Ven a verme otra vez
 pts|pts
 retry|Otra vez
 share|Compartir

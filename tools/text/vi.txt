@@ -71,6 +71,13 @@ rLoad|Thưởng mang nhiều sao
 rLaunch|Chòm sao đã sửa: {n}
 rExtra|Né sát: {n}
 rNone|Mang đủ sao cùng một màu đến tên lửa để sửa một chòm sao
+thxT|Các chòm sao bạn sửa đã đến cảm ơn
+thx0|Cảm ơn thỏ nhé!
+thx1|Nhờ bạn mà tớ đã về lại bầu trời
+thx2|Vui quá, lại được tỏa sáng!
+thx3|Đêm nào tớ cũng nhìn bạn từ trên trời
+thx4|Bạn là thợ sửa giỏi nhất!
+thx5|Lại đến thăm tớ nhé
 pts|điểm
 retry|Chơi lại
 share|Chia sẻ

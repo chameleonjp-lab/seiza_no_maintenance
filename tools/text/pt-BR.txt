@@ -71,6 +71,13 @@ rLoad|Bônus por levar juntas
 rLaunch|Constelações consertadas: {n}
 rExtra|Desvios por pouco: {n}
 rNone|Leve ao foguete todas as estrelas de uma cor para consertar uma constelação
+thxT|As constelações que você consertou vieram agradecer
+thx0|Obrigado, coelho!
+thx1|Voltei ao céu graças a você
+thx2|Que alegria brilhar de novo!
+thx3|Vou olhar por você todas as noites
+thx4|Ninguém conserta como você!
+thx5|Venha me ver de novo
 pts|pts
 retry|Jogar de novo
 share|Compartilhar

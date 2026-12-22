@@ -71,6 +71,13 @@ rLoad|Bonus fürs Zusammentragen
 rLaunch|Reparierte Sternbilder: {n}
 rExtra|Knapp ausgewichen: {n}
 rNone|Bring alle Sterne einer Farbe zur Rakete, um ein Sternbild zu reparieren
+thxT|Die reparierten Sternbilder sagen Danke
+thx0|Danke, Hase!
+thx1|Dank dir bin ich wieder am Himmel
+thx2|Wie schön, wieder zu leuchten!
+thx3|Ich schaue jede Nacht zu dir herab
+thx4|Niemand repariert so gut wie du!
+thx5|Besuch mich bald wieder
 pts|Pkt.
 retry|Noch einmal
 share|Teilen

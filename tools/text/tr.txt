@@ -71,6 +71,13 @@ rLoad|Birlikte taşıma puanı
 rLaunch|Onarılan takımyıldız: {n}
 rExtra|Kıl payı kaçış: {n}
 rNone|Takımyıldızı onarmak için bir rengin bütün yıldızlarını rokete götür
+thxT|Onardığın takımyıldızlar teşekküre geldi
+thx0|Teşekkürler, tavşan!
+thx1|Sayende gökyüzüne döndüm
+thx2|Yeniden parlamak ne güzel!
+thx3|Her gece gökyüzünden sana bakacağım
+thx4|Senden iyi tamirci yok!
+thx5|Yine beni görmeye gel
 pts|puan
 retry|Bir daha
 share|Paylaş

@@ -71,6 +71,13 @@ rLoad|Carrying bonus
 rLaunch|Constellations repaired: {n}
 rExtra|Close calls: {n}
 rNone|Bring a full set of one color to the rocket to repair a constellation
+thxT|The constellations you fixed came to say thanks
+thx0|Thank you, Rabbit!
+thx1|I'm back in the sky because of you
+thx2|So happy to shine again!
+thx3|I'll watch over you every night
+thx4|You're the best repairer ever!
+thx5|Come see me again
 pts|pts
 retry|Play again
 share|Share

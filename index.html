@@ -67,6 +67,8 @@
 </section>
 
 <section id="result" class="screen" hidden>
+  <div id="thanks"><p data-t="thxT"></p><small data-t="skip"></small></div>
+  <div id="say" aria-live="polite"></div>
   <div class="card">
     <em id="newbest"></em>
     <div class="rk"><div id="medal"></div><div><p id="rank"></p><p class="total"><b id="total">0</b><span data-t="pts"></span></p></div></div>
@@ -89,7 +91,7 @@
 </section>
 <section id="page" class="screen book" hidden>
   <header><button id="closepage" class="pill" data-t="back"></button><span id="pageno"></span><button id="names" class="pill" data-t="names" aria-pressed="false"></button></header>
-  <div id="leaf"><canvas id="chart" role="img"></canvas><article><h2 id="pname"></h2><p id="plead"></p><p id="pbody"></p><p id="porigin"></p><dl id="pinfo"></dl></article></div>
+  <div id="leaf"><canvas id="chart" role="img"></canvas><article><div class="who"><canvas id="figure"></canvas><div><h2 id="pname"></h2><p id="plead"></p></div></div><p id="pbody"></p><p id="porigin"></p><dl id="pinfo"></dl></article></div>
   <footer><button id="prev" class="round" data-ta="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" class="round" data-ta="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer>
 </section>
 

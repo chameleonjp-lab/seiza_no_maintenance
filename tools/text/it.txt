@@ -71,6 +71,13 @@ rLoad|Bonus per il trasporto insieme
 rLaunch|Costellazioni riparate: {n}
 rExtra|Schivate per un pelo: {n}
 rNone|Porta al razzo tutte le stelle di un colore per riparare una costellazione
+thxT|Le costellazioni riparate sono venute a ringraziarti
+thx0|Grazie, coniglio!
+thx1|Sono di nuovo in cielo grazie a te
+thx2|Che gioia brillare ancora!
+thx3|Ti guarderò ogni notte dal cielo
+thx4|Nessuno ripara come te!
+thx5|Torna a trovarmi
 pts|pt
 retry|Ancora
 share|Condividi

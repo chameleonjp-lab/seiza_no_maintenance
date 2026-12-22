@@ -148,6 +148,9 @@ export class Sound {
   ready() { this.bell(74, this.now, 0.2); }
   go() { [74, 81, 86].forEach((m, i) => this.bell(m, this.now + i * 0.05, 0.22, 0.7)); }
   end() { const t = this.now; [86, 81, 78, 74, 69, 62].forEach((m, i) => this.bell(m, t + i * 0.13, 0.2, 1.4)); }
+  thanks() { const t = this.now; [62, 69, 74, 78, 81, 86].forEach((m, i) => this.bell(m, t + i * 0.16, 0.13, 1.5)); }
+  arrive(i) { const t = this.now; this.tone(150, t, 0.12, 0.22, { to: 70 }); this.bell([74, 78, 81, 86, 90, 93, 98][i % 7], t + 0.02, 0.17, 0.6); }
+  voice(s) { const t = this.now, b = 330 + (s % 7) * 62; for (let i = 0; i < 4; i++) this.tone(b * [1, 1.26, 1.12, 1.5][(i + s) % 4], t + i * 0.1, 0.085, 0.13, { type: 'triangle', to: b * 1.34, attack: 0.012 }); } // 星座の声
   best() { [74, 78, 81, 86, 90, 93, 98].forEach((m, i) => this.bell(m, this.now + i * 0.08, 0.2, 0.9)); }
   page() { this.hiss(this.now, 0.16, 0.14, 2200, { to: 900 }); }
   ui() { this.bell(81, this.now, 0.14, 0.18); }
