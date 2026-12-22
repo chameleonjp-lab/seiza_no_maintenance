@@ -53,8 +53,18 @@ function lens(w, h, dpr) {
   const top = w < h ? 118 : 26; view.dist = Math.max(4.75 / (tv * camera.aspect), (8 * h) / (tv * (h - top))); view.shift = ((top / h) * tv * view.dist) / 0.76; // 横に島の幅、縦に上の表示を除いた高さへ島の奥行きが入る距離
   const px = (h * dpr) / (2 * tv); glows.mat.uniforms.uScale.value = px; world.starMat.uniforms.uPx.value = dpr; world.fall.uPx.value = px / 700;
 }
-function resize() { W = innerWidth; H = innerHeight; const dpr = Math.min(devicePixelRatio || 1, dprCap); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); lens(W, H, dpr); }
-addEventListener('resize', resize); resize();
+function resize() {
+  // アプリ内ブラウザの上下バーが動いた時も、描画とボタンの高さを合わせる。
+  const viewport = window.visualViewport;
+  W = innerWidth;
+  H = Math.round(viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight);
+  document.documentElement.style.setProperty('--screen-h', H + 'px');
+  const dpr = Math.min(devicePixelRatio || 1, dprCap);
+  renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); lens(W, H, dpr);
+}
+addEventListener('resize', resize);
+window.visualViewport?.addEventListener('resize', resize);
+resize();
 
 // 空に重ねる星座の絵（白黒の絵を光として足す）
 const artTex = new Map(), loader = new THREE.TextureLoader();
@@ -153,11 +163,14 @@ function startGame() {
   drawHud(); input.reset(); input.used = { move: false, jump: false }; input.enabled = true; banner(T('ready')); sound.ready(); document.activeElement?.blur?.();
 }
 function toTitle() {
-  token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.stopMusic(); sound.hold(false); clearView(); hint(''); wait = 0;
+  token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.hold(false); sound.startMusic('home'); clearView(); hint(''); wait = 0;
   if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
   sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
+  const guide = $('guide');
+  if (save.data.plays > 0) document.querySelector('#title .mute').before(guide);
+  else $('start').before(guide);
   $('bookn').textContent = `${save.count}/${TOTAL}`; put($('titlebest'), save.data.best ? T('best', { n: N(save.data.best) }) : '');
   $('opening').hidden = !save.data.opened; $('ending').hidden = !save.data.grand; $('ending').classList.toggle('new', endDue());
   $('dress').classList.toggle('new', ['wear', 'ship', 'tone'].some((k) => closet.fresh(k)));
@@ -260,9 +273,9 @@ function pick(kind, id) {
   save.data[kind] = id; save.store(); if (kind === 'tone') { sound.kind = id; sound.sample(); return; } sound.dress();
   const at = kind === 'wear' ? [sim.player.x, 1.1, sim.player.z, 0.9] : [ROCKET.x, 2.4, ROCKET.z, 1.5]; (kind === 'wear' ? rabbit : rocket).wear(id).then((ok) => { if (!ok) return; if (kind === 'wear') { rabbit.kick(4); rabbit.cheer = 0.7; } else rocket.pop = 0.35; for (let i = 0; i < 44; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5; glows.spark({ x: at[0] + Math.cos(a) * at[3], y: at[1] + (Math.random() - 0.5) * at[3] * 1.8, z: at[2] + Math.sin(a) * at[3], vx: Math.cos(a) * v, vy: 1 + Math.random() * 2, vz: Math.sin(a) * v, g: 3, drag: 1.4, size: 0.3 + Math.random() * 0.4, life: 0.6 + Math.random() * 0.6, col: CONF[i % 5], kind: i % 2 }); } });
 }
-const closet = new Closet(save, { pick, tab: () => { sound.ui(); $('dname').textContent = ''; } });
+const closet = new Closet(save, { pick, tab: () => { $('dname').textContent = ''; } });
 function openCloset() { mode = 'closet'; setScreen('closet'); clearView(); closet.show(); }
-function closeCloset() { sound.ui(); closet.hide(); toTitle(); }
+function closeCloset() { closet.hide(); toTitle(); }
 
 function showResult(grand = false) {
   mode = 'result'; setScreen('result'); document.body.classList.remove('incine');
@@ -318,11 +331,13 @@ function resultText() {
   if (!res) return; const { rank, score, prev, stats: q, made } = res, c = RANK_COLS[res.grand ? 5 : rank];
   $('crown').hidden = !res.grand; put($('crown'), res.grand ? T('grandRank') : '');
   put($('rank'), T(`rank${rank}`)); $('rank').style.backgroundImage = `linear-gradient(90deg,${c.length > 1 ? c.join() : `${c[0]},${c[0]}`})`; $('medal').innerHTML = medal(res.grand ? 5 : rank);
-  put($('nextgoal'), rank < RANKS.length - 1 ? T('rankNext', { n: N(RANKS[rank + 1] - score), r: T(`rank${rank + 1}`) }) : T('rankMax'));
   put($('newbest'), prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest'));
-  if (res.grand) put($('nextgoal'), `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`); else if (!res.isBest && prev) $('nextgoal').append(' ', put(document.createElement('span'), T('best', { n: N(prev) })));
+  const detail = res.grand ? `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`
+    : !res.isBest && prev ? T('best', { n: N(prev) }) : rank === RANKS.length - 1 ? T('rankMax') : '';
+  $('nextgoal').hidden = !detail;
+  put($('nextgoal'), detail);
   $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load - q.tens * TEN_BONUS], ...(q.tens ? [[T('rTen', { n: q.tens }), q.tens * TEN_BONUS]] : []), [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra], ...(q.minus ? [[T('rMinus'), -q.minus]] : [])].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
-  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else { const c = el('canvas'); b.append(c); chartOn(c, id, 150, 105); } b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
+  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else { const c = el('canvas'); b.append(c); chartOn(c, id, 150, 105); } b.append(el('span', '', consName(id))); b.onclick = () => { book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
   castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (cast.done && !cast.next()) openCard(); return; }
@@ -383,44 +398,63 @@ let shareSrc = '';
 function share() {
   if (!res || sharing.open) return;
   releasePreview();
-  sound.ui();
-  const text = Share.shareText(res), file = res.file, native = Share.canSend(file);
-  const img = $('shareimg'), go = $('sharego');
-  img.hidden = $('sharesave').hidden = go.hidden = !file;
+  const text = Share.shareText(res), file = res.file;
+  const img = $('shareimg'), native = $('sharego'), post = $('sharelink'), copy = $('sharecopy');
+  const canCopy = !!file && Share.canCopy();
+  img.hidden = $('sharesave').hidden = !file;
+  native.hidden = !Share.canSend(file, text);
+  copy.hidden = !canCopy;
   if (file) {
     shareSrc = URL.createObjectURL(file);
     img.src = shareSrc; img.alt = text;
   }
-  $('sharelink').href = Share.xLink(text);
-  put($('sharemsg'), T(!file ? 'shareUnavailable' : native ? 'shareNative' : 'shareHow'));
-  put(go, T(native ? 'share' : 'shareGo'));
-  go.disabled = false;
-  go.onclick = async () => {
-    const src = shareSrc;
-    go.disabled = true;
-    try {
-      if (native) {
-        try { await navigator.share({ files: [file], text }); return; }
-        catch (e) { if (e?.name === 'AbortError') return; }
+  Share.configureLink(post, text);
+  const src = shareSrc, current = () => sharing.open && src === shareSrc;
+  const note = key => put($('sharemsg'), T(key));
+  function direct() {
+    post.onclick = null;
+    put(post, T('shareOpen'));
+  }
+  direct();
+  note(!file ? 'shareUnavailable' : canCopy ? 'shareHow' : 'shareNoCopy');
+  native.disabled = copy.disabled = false;
+  native.onclick = async () => {
+    native.disabled = true;
+    try { await navigator.share({ files: [file], text }); }
+    catch (e) {
+      if (current() && e?.name !== 'AbortError') {
+        native.hidden = true;
+        note(canCopy ? 'shareHow' : 'shareNoCopy');
       }
-      if (!sharing.open || src !== shareSrc) return;
-      const copied = await Share.copy(file);
-      if (!sharing.open || src !== shareSrc) return;
-      put($('sharemsg'), T(copied ? 'shareCopied' : 'shareNoCopy'));
-      // ブラウザが別窓を止めても、下のリンクから開き直せる。
-      if (copied) window.open($('sharelink').href, '_blank', 'noopener,noreferrer');
-      go.hidden = true;
-      $('sharelink').focus({ preventScroll: true });
-    } finally {
-      if (src === shareSrc) go.disabled = false;
-    }
+    } finally { if (current()) native.disabled = false; }
   };
+  if (canCopy) {
+    put(post, T('shareGo'));
+    const write = async navigate => {
+      if (copy.disabled) return;
+      copy.disabled = true;
+      const copied = await Share.copy(file);
+      if (!current()) return;
+      copy.disabled = false;
+      direct();
+      note(copied ? 'shareCopied' : 'shareNoCopy');
+      if (!copied || !navigate) return;
+      if (post.target === '_self') location.assign(post.href);
+      else window.open(post.href, '_blank', 'noopener,noreferrer');
+    };
+    copy.onclick = () => write(false);
+    post.onclick = event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      write(true);
+    };
+  }
   sharing.showModal();
   sharing.scrollTop = 0;
 }
 function releasePreview() {
   if (shareSrc) URL.revokeObjectURL(shareSrc);
-  shareSrc = ''; $('shareimg').removeAttribute('src'); $('sharego').onclick = null;
+  shareSrc = ''; $('shareimg').removeAttribute('src'); $('sharego').onclick = $('sharelink').onclick = $('sharecopy').onclick = null;
 }
 sharing.addEventListener('close', () => { if (!sharing.open) releasePreview(); });
 
@@ -639,46 +673,60 @@ function tick(raw, live) {
 }
 
 // ---- 画面のボタン ----
-const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); fn(); });
+// ボタンの生成・差し替え前に1度だけ鳴らす。ページ送り・着替えは専用の効果音を使う。
+document.addEventListener('click', e => {
+  const control = e.target.closest('button, a[href]');
+  if (!control || control.disabled) return;
+  sound.unlock();
+  if (!control.matches('.mute, #prev, #next, #dlist button, #unwear')) sound.ui();
+}, true);
+const on = (id, fn) => $(id).addEventListener('click', fn);
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
-on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', () => { sound.ui(); goHome(); }); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
-on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => sharing.close()); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
+on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', goHome); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
+on('book', () => book.list()); on('book2', () => book.list()); on('share', share); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => sharing.close()); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { giftNext(); });
 on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
 function drawMute() { for (const m of mutes) { put(m, `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`); m.setAttribute('aria-pressed', String(!save.data.muted)); } }
 function toggleMute() { save.data.muted = !save.data.muted; sound.setMuted(save.data.muted); drawMute(); save.store(); }
-mutes.forEach((m) => m.addEventListener('click', () => { if ($('paused').hidden) sound.unlock(); toggleMute(); sound.ui(); }));
+mutes.forEach(m => m.addEventListener('click', () => { toggleMute(); sound.ui(); }));
 
 // ---- 言葉 ----
 function words() { // 言葉だけを置きかえる。遊びの状態には触れない
   document.title = plain(T('title')); for (const e of document.querySelectorAll('[data-t]')) put(e, e.matches('p,.how *') ? phrase(T(e.dataset.t)) : T(e.dataset.t)); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', plain(T(e.dataset.ta))); $('view').setAttribute('aria-label', plain(T('title')));
   for (const e of document.querySelectorAll('[data-control]')) put(e, phrase(T(e.dataset.control + (touchy ? 'T' : 'K'))));
+  Share.configureLink($('homeshare'), Share.shareText());
+  if (lang() === 'ja') put($('homeshare').querySelector('span'), 'にシェア');
   put($('bonus'), phrase(T('hTen', { m: MAX_TAIL, n: TEN_BONUS })));
   drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (closet.open) closet.render(); giftWords(); grandWords(); if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
-  $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', id === 'ja' ? '日本語《にほんご》' : name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
+  $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', id === 'ja' ? '日本語《にほんご》' : name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }
 for (const id of ['guide', 'pauseguide']) on(id, () => {
-  sound.ui(); $('instructions').showModal();
+  $('instructions').showModal();
   document.querySelector('.manual').scrollTop = 0;
 });
 on('guideclose', () => $('instructions').close());
 
-on('lang', () => { sound.ui(); $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
+on('lang', () => { $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
 
 addEventListener('keydown', (e) => {
-  if (e.repeat || $('instructions').open || sharing.open) return; const onButton = document.activeElement?.tagName === 'BUTTON', shown = (id) => !$(id).hidden;
+  if (!e.repeat) sound.unlock();
+  if (e.repeat || $('instructions').open || sharing.open) return; const onButton = document.activeElement?.matches('button, a[href]'), shown = (id) => !$(id).hidden;
   if (e.code === 'KeyM') toggleMute();
   else if (mode === 'op') { if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); opEnd(); } }
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (book.open) book.back(); else if (shown('unlock')) giftNext(); else if (closet.open) closeCloset(); else if (shown('paused')) resume(); else pause(); }
   else if (shown('page') && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) book.go(e.code === 'ArrowLeft' ? -1 : 1);
   else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); play(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if ($('paused').hidden) sound.hold(true); } else if ($('paused').hidden && wait <= 0) sound.hold(false); });
-addEventListener('pagehide', pause); document.addEventListener('pointerup', () => { if ($('paused').hidden) sound.unlock(); }); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  sound.visibility(document.hidden);
+});
+addEventListener('pagehide', pause); document.addEventListener('pointerup', () => sound.unlock()); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, (e) => { if (e.target.id !== 'shareimg') e.preventDefault(); });
 
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
+sound.unlock(); sound.startMusic('home');
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false; if (!save.data.opened) want(WHO);
 const query = new URLSearchParams(location.search); if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用

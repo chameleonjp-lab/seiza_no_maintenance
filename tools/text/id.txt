@@ -55,7 +55,7 @@ op6|Lho…?
 op7|Akan kupulangkan kalian semua ke langit!
 skip|Ketuk untuk melewati
 hMoveT|Geser layar untuk berlari
-hMoveK|Lari dengan tombol panah atau WASD
+hMoveK|Seret mouse atau gunakan tombol panah atau WASD
 hSame|Lengkapi satu warna untuk memperbaiki rasi
 hRocket|Bawa ke roket
 hJumpT|Ketuk untuk melompat
@@ -71,7 +71,6 @@ rank2|Tukang rasi bintang
 rank3|Mekanik langit malam
 rank4|Ahli rasi bintang
 rank5|Tukang agung seluruh langit
-rankNext|{n} lagi menuju “{r}”
 rankMax|Kamu mencapai gelar tertinggi!
 newBest|Rekor baru!
 newBestD|Rekor baru! +{n}
@@ -250,5 +249,7 @@ nor|Penggaris siku pemeriksa sudut|Tukang kayu dan juru gambar memakainya untuk 
 tel|Tabung panjang untuk melihat bintang|Ini teleskop panjang untuk memandang bintang. Dulu rasinya lebih besar, lalu diperkecil, dan beberapa bintang kembali ke rasi tetangga.|Dari jauh pun kamu terlihat
 lep|Kelinci di kaki sang pemburu|Seekor kelinci bersembunyi diam-diam di kaki Orion sang pemburu. Tepat di belakangnya ada anjing besar dengan Sirius yang terang. Carilah tiga bintang sabuk Orion, lalu lihat ke arah kaki sang pemburu. Seekor kelinci kecil berlari di antara bintang, selalu di depan si anjing.|Kita sesama telinga panjang!
 guide|Cara bermain
-shareNative|Pilih X di menu berbagi untuk mengirim gambar dan teks.
 shareUnavailable|Gambar tidak tersedia. Kamu bisa membagikan teks dan tautan.
+moreGames|Game lainnya
+shareCopy|Salin gambar
+shareDevice|Bagikan lewat perangkat

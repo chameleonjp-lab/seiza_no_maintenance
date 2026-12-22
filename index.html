@@ -59,6 +59,16 @@
     </button>
     <button id="start" class="main" disabled data-t="start"></button>
     <div class="row"><button id="book" class="sub"><span data-t="book"></span> <b id="bookn"></b></button><button id="dress" class="sub"><span data-t="dress"></span></button><button id="opening" class="sub" data-ta="opening" hidden>🎬</button><button id="ending" class="sub" data-ta="ending" hidden>🌟</button></div>
+    <div class="homeLinks">
+      <a id="homeshare" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" role="img" aria-label="X"><path d="M3 3h5l13 18h-5zM21 3l-7.6 8.4M10.6 14.6 3 21"/></svg>
+        <span data-t="share"></span>
+      </a>
+      <a id="moregames" href="https://chameleonjp.com/chameleonjp_lab/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8q4 0 5 5l1 6q.4 5-4 2l-3-3H9l-3 3q-4.4 3-4-2l1-6q1-5 5-5zM6 10h4M8 8v4M15 11h.3M18 9h.3"/></svg>
+        <span data-t="moreGames"></span>
+      </a>
+    </div>
     <p id="titlebest"></p>
   </div>
 </section>
@@ -97,8 +107,13 @@
 
 <dialog id="sharing" class="panel wide" aria-labelledby="sharetitle">
   <h2 id="sharetitle" data-t="share"></h2><img id="shareimg" alt=""><p id="sharemsg" class="note" role="status"></p>
-  <button id="sharego" class="main"></button>
-  <a id="sharelink" target="_blank" rel="noopener noreferrer" data-t="shareOpen"></a><div class="row"><button id="sharesave" class="sub" data-t="shareSave"></button><button id="shareclose" class="sub" data-t="close"></button></div>
+  <a id="sharelink" class="main" rel="noopener noreferrer" data-t="shareOpen"></a>
+  <div class="row">
+    <button id="sharecopy" class="sub" data-t="shareCopy"></button>
+    <button id="sharesave" class="sub" data-t="shareSave"></button>
+    <button id="sharego" class="sub" data-t="shareDevice"></button>
+    <button id="shareclose" class="sub" data-t="close"></button>
+  </div>
 </dialog>
 
 <section id="books" class="screen book" hidden>

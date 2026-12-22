@@ -19,7 +19,7 @@ export class Book {
   constructor(save, sound) {
     this.save = save; this.sound = sound; this.names = false; this.id = null; this.fresh = new Set(); this.ticket = 0;
     $('closebook').onclick = () => this.close(); $('closepage').onclick = () => this.closePage();
-    $('names').onclick = () => { this.names = !this.names; sound.ui(); this.draw(); };
+    $('names').onclick = () => { this.names = !this.names; this.draw(); };
     $('prev').onclick = () => this.go(-1); $('next').onclick = () => this.go(1);
     let sx = null; const leaf = $('leaf');
     leaf.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
@@ -32,8 +32,8 @@ export class Book {
   get open() { return !$('books').hidden || !$('page').hidden; }
   // only: 前後送りの範囲（結果画面から開いた時は、その回の星座だけ）
   list() { this.only = null; this.render(); $('books').hidden = false; }
-  close() { this.sound.ui(); $('books').hidden = true; this.fresh.clear(); }
-  closePage() { this.sound.ui(); $('page').hidden = true; this.id = null; if (!$('books').hidden) this.render(); }
+  close() { $('books').hidden = true; this.fresh.clear(); }
+  closePage() { $('page').hidden = true; this.id = null; if (!$('books').hidden) this.render(); }
   back() { if (!$('page').hidden) this.closePage(); else this.close(); }
   render() {
     const top = $('grid').scrollTop; $('bookn2').textContent = `${this.save.count} / ${TOTAL}`;
@@ -42,7 +42,7 @@ export class Book {
       const box = el('div', 'cells');
       for (const id of ids) {
         const has = this.save.has(id), b = el('button', `cell${has ? '' : ' no'}${this.fresh.has(id) ? ' new' : ''}`);
-        if (has) { const c = el('canvas'); b.append(c); chartOn(c, id, 64, 64, 0.42); } else b.append(el('span', 'q', '？')); b.append(el('span', 'nm', has ? consName(id) : '・・・')); b.onclick = () => { this.sound.ui(); this.show(id); }; box.append(b);
+        if (has) { const c = el('canvas'); b.append(c); chartOn(c, id, 64, 64, 0.42); } else b.append(el('span', 'q', '？')); b.append(el('span', 'nm', has ? consName(id) : '・・・')); b.onclick = () => { this.show(id); }; box.append(b);
       }
       return [h, box];
     }), credits());

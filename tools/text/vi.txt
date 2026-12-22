@@ -55,7 +55,7 @@ op6|Ơ…?
 op7|Mình sẽ đưa tất cả các bạn về trời!
 skip|Chạm để bỏ qua
 hMoveT|Vuốt màn hình để chạy
-hMoveK|Chạy bằng phím mũi tên hoặc WASD
+hMoveK|Kéo chuột hoặc dùng phím mũi tên hay WASD để chạy
 hSame|Gom đủ một màu để sửa một chòm sao
 hRocket|Mang sao đến tên lửa
 hJumpT|Chạm để nhảy
@@ -71,7 +71,6 @@ rank2|Thợ sửa chòm sao
 rank3|Kỹ sư trời đêm
 rank4|Bậc thầy chòm sao
 rank5|Đại sư sửa cả bầu trời
-rankNext|Còn {n} điểm để thành “{r}”
 rankMax|Bạn đã đạt danh hiệu cao nhất!
 newBest|Kỷ lục mới!
 newBestD|Kỷ lục mới! +{n}
@@ -250,5 +249,7 @@ nor|Thước kiểm tra góc vuông|Thợ mộc và người vẽ kỹ thuật d
 tel|Ống dài để ngắm sao|Đây là chiếc kính viễn vọng dài để ngắm sao. Trước kia chòm sao này lớn hơn, sau được thu nhỏ và vài ngôi sao trở về chòm láng giềng.|Ở xa mình vẫn thấy bạn
 lep|Chú thỏ dưới chân thợ săn|Một con thỏ lặng lẽ trốn dưới chân thợ săn Orion. Ngay phía sau là con chó lớn với ngôi sao sáng Sirius. Vào một đêm đông, hãy tìm ba ngôi sao trên thắt lưng Orion rồi nhìn xuống dưới. Một chú thỏ nhỏ đang chạy giữa các vì sao, luôn ở trước con chó.|Hội tai dài tụi mình!
 guide|Cách chơi
-shareNative|Chọn X trong menu chia sẻ để gửi ảnh và văn bản.
 shareUnavailable|Không tạo được ảnh. Bạn vẫn có thể chia sẻ văn bản và liên kết.
+moreGames|Trò chơi khác
+shareCopy|Sao chép ảnh
+shareDevice|Chia sẻ qua thiết bị

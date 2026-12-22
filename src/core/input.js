@@ -48,7 +48,7 @@ export class Input {
     const now = performance.now(), dragged = this.active;
     this.id = null; this.active = false; this.stick.classList.remove('on');
     if (dragged) { this.lastX = this.x; this.lastY = this.y; this.lastT = now; this.keepT = 0.05; }
-    if (type === 'pointerup' && now - this.t0 < 260 && this.far < 14) {
+    if (type === 'pointerup' && !(dragged && e.pointerType === 'mouse') && now - this.t0 < 260 && this.far < 14) {
       this.doJump();
       // 走っていた指を離してすぐタップしたら、同じ向きへ跳ぶ
       if (now - this.lastT < 480) { this.x = this.lastX; this.y = this.lastY; this.keepT = 0.42; }

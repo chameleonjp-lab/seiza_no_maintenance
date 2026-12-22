@@ -55,7 +55,7 @@ op6|Hm …?
 op7|Ich bringe euch alle zurück an den Himmel!
 skip|Tippen zum Überspringen
 hMoveT|Wische über den Bildschirm, um zu laufen
-hMoveK|Laufe mit den Pfeiltasten oder WASD
+hMoveK|Ziehe mit der Maus oder nutze Pfeiltasten oder WASD
 hSame|Sammle eine Farbe ganz, um ein Sternbild zu reparieren
 hRocket|Bring sie zur Rakete
 hJumpT|Tippe, um zu springen
@@ -71,7 +71,6 @@ rank2|Sternbild-Reparateur
 rank3|Mechaniker der Nacht
 rank4|Meister der Sternbilder
 rank5|Großer Reparateur des Himmels
-rankNext|Noch {n} bis „{r}“
 rankMax|Höchster Rang erreicht!
 newBest|Neuer Rekord!
 newBestD|Neuer Rekord! +{n}
@@ -250,5 +249,7 @@ nor|Der Winkel, der Ecken prüft|Zimmerleute und Zeichner ziehen damit rechte Wi
 tel|Das lange Rohr für die Sterne|Das ist ein langes Fernrohr zum Betrachten der Sterne. Das Sternbild war früher größer, wurde aber verkleinert, und einige Sterne kehrten zu den Nachbarn zurück.|Ich sehe dich auch von fern
 lep|Der Hase zu Füßen des Jägers|Zu Füßen des Jägers Orion versteckt sich still ein Hase. Gleich hinter ihm steht der große Hund mit dem hellen Sirius. Such in einer Winternacht die drei Gürtelsterne des Orion und schau darunter. Dort läuft ein kleiner Hase, immer dem Hund voraus.|Wir Langohren halten zusammen!
 guide|Spielanleitung
-shareNative|Wähle X im Teilen-Menü, um Bild und Text zu senden.
 shareUnavailable|Bild nicht verfügbar. Du kannst Text und Link teilen.
+moreGames|Weitere Spiele
+shareCopy|Bild kopieren
+shareDevice|Über Gerät teilen

@@ -55,7 +55,7 @@ op6|Eh…?
 op7|Vi riporterò tutti in cielo!
 skip|Tocca per saltare
 hMoveT|Trascina il dito per correre
-hMoveK|Corri con le frecce o WASD
+hMoveK|Trascina il mouse o usa le frecce o WASD
 hSame|Completa un colore per riparare una costellazione
 hRocket|Portale al razzo
 hJumpT|Tocca per saltare
@@ -71,7 +71,6 @@ rank2|Riparatore di costellazioni
 rank3|Meccanico della notte
 rank4|Maestro delle costellazioni
 rank5|Grande riparatore del cielo
-rankNext|Ancora {n} per «{r}»
 rankMax|Hai raggiunto il titolo più alto!
 newBest|Nuovo record!
 newBestD|Nuovo record! +{n}
@@ -250,5 +249,7 @@ nor|La squadra che controlla gli angoli|Falegnami e disegnatori la usano per tra
 tel|Il lungo tubo per vedere le stelle|È un lungo telescopio per guardare le stelle. Un tempo era una costellazione più grande, poi fu ridotta e alcune stelle tornarono alle vicine.|Ti vedo bene anche da lontano
 lep|La lepre ai piedi del cacciatore|Una lepre si nasconde in silenzio ai piedi del cacciatore Orione. Subito dietro c'è il grande cane, con la brillante Sirio. In una notte d'inverno trova le tre stelle della cintura di Orione e guarda sotto. Lì corre una piccola lepre, sempre davanti al cane.|Noi orecchie lunghe siamo amici!
 guide|Come si gioca
-shareNative|Scegli X nel menu per condividere immagine e testo.
 shareUnavailable|Immagine non disponibile. Puoi condividere il testo e il link.
+moreGames|Altri giochi
+shareCopy|Copia immagine
+shareDevice|Condividi dal dispositivo

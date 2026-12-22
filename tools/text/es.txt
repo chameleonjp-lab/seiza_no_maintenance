@@ -55,7 +55,7 @@ op6|¿Eh…?
 op7|¡Voy a devolveros a todos al cielo!
 skip|Toca para saltar
 hMoveT|Desliza el dedo para correr
-hMoveK|Corre con las flechas o WASD
+hMoveK|Arrastra el ratón o usa las flechas o WASD
 hSame|Completa un color para reparar una constelación
 hRocket|Llévalas al cohete
 hJumpT|Toca para saltar
@@ -71,7 +71,6 @@ rank2|Reparador de constelaciones
 rank3|Mecánico de la noche
 rank4|Maestro de constelaciones
 rank5|Gran reparador del cielo
-rankNext|Faltan {n} para «{r}»
 rankMax|¡Llegaste al rango más alto!
 newBest|¡Nuevo récord!
 newBestD|¡Nuevo récord! +{n}
@@ -250,5 +249,7 @@ nor|La escuadra que mide esquinas|Carpinteros y dibujantes la usan para trazar �
 tel|El tubo largo para ver estrellas|Es un telescopio largo para mirar las estrellas. Antes era una constelación mayor, pero la hicieron más pequeña y algunas estrellas volvieron a sus vecinas.|Te veo muy bien desde lejos
 lep|La liebre a los pies del cazador|Una liebre se esconde en silencio a los pies del cazador Orión. Justo detrás está el gran perro, con la brillante Sirio. Una noche de invierno, busca las tres estrellas del cinturón de Orión y mira debajo. Allí corre una pequeña liebre, siempre por delante del perro.|¡Los conejos y liebres, unidos!
 guide|Cómo jugar
-shareNative|Elige X en el menú para compartir la imagen y el texto.
 shareUnavailable|Sin imagen. Puedes compartir el texto y el enlace.
+moreGames|Más juegos
+shareCopy|Copiar imagen
+shareDevice|Compartir en el dispositivo
