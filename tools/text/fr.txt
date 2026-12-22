@@ -55,7 +55,7 @@ op6|Hein… ?
 op7|Je vais tous vous ramener au ciel !
 skip|Touche pour passer
 hMoveT|Glisse le doigt pour courir
-hMoveK|Cours avec les flèches ou WASD
+hMoveK|Fais glisser la souris ou utilise les flèches ou WASD
 hSame|Complète une couleur pour réparer une constellation
 hRocket|Porte-les à la fusée
 hJumpT|Touche pour sauter
@@ -71,7 +71,6 @@ rank2|Réparateur de constellations
 rank3|Mécanicien de la nuit
 rank4|Maître des constellations
 rank5|Grand réparateur du ciel
-rankNext|Encore {n} pour « {r} »
 rankMax|Tu as atteint le plus haut titre !
 newBest|Nouveau record !
 newBestD|Nouveau record ! +{n}
@@ -250,5 +249,7 @@ nor|L'équerre qui vérifie les angles|Les charpentiers et les dessinateurs s'en
 tel|Le long tube pour voir les étoiles|C'est une longue lunette pour regarder les étoiles. La constellation était autrefois plus grande ; on l'a réduite, et des étoiles sont retournées à ses voisines.|Je te vois bien, même de loin
 lep|Le lièvre aux pieds du chasseur|Un lièvre se cache sans bruit aux pieds du chasseur Orion. Juste derrière lui se tient le grand chien, avec la brillante Sirius. Une nuit d'hiver, trouve les trois étoiles de la ceinture d'Orion et regarde en dessous. Un petit lièvre y court, toujours devant le chien.|Entre longues oreilles, on s'aide !
 guide|Comment jouer
-shareNative|Choisis X dans le menu de partage pour envoyer l’image et le texte.
 shareUnavailable|Image indisponible. Tu peux partager le texte et le lien.
+moreGames|Autres jeux
+shareCopy|Copier l’image
+shareDevice|Partager via l’appareil

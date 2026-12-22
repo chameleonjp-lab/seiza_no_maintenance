@@ -55,7 +55,7 @@ op6|Hã…?
 op7|Vou levar todos vocês de volta ao céu!
 skip|Toque para pular
 hMoveT|Deslize o dedo para correr
-hMoveK|Corra com as setas ou WASD
+hMoveK|Arraste o mouse ou use as setas ou WASD
 hSame|Complete uma cor para consertar uma constelação
 hRocket|Leve as estrelas ao foguete
 hJumpT|Toque para pular
@@ -71,7 +71,6 @@ rank2|Reparador de constelações
 rank3|Mecânico da noite
 rank4|Mestre das constelações
 rank5|Grande reparador do céu
-rankNext|Faltam {n} para “{r}”
 rankMax|Você chegou ao título mais alto!
 newBest|Novo recorde!
 newBestD|Novo recorde! +{n}
@@ -250,5 +249,7 @@ nor|O esquadro que confere cantos|Carpinteiros e desenhistas o usam para traçar
 tel|O tubo comprido de ver estrelas|É um telescópio comprido para olhar as estrelas. Já foi uma constelação maior, mas depois ficou menor, e algumas estrelas voltaram para as vizinhas.|Vejo você bem, mesmo de longe
 lep|A lebre aos pés do caçador|Uma lebre se esconde quietinha aos pés do caçador Órion. Logo atrás está o grande cão, com a brilhante Sirius. Procure as três estrelas do cinto de Órion e olhe ao lado delas, na direção oposta a Betelgeuse. Ali corre uma pequena lebre, sempre à frente do cão.|Nós, orelhudos, somos uma turma!
 guide|Como jogar
-shareNative|Escolha X no menu para compartilhar a imagem e o texto.
 shareUnavailable|Imagem indisponível. Compartilhe o texto e o link.
+moreGames|Mais jogos
+shareCopy|Copiar imagem
+shareDevice|Compartilhar pelo aparelho
