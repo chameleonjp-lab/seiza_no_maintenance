@@ -14,9 +14,10 @@ for (const [l] of LANGS) {
   const d = read(l), e = [];
   for (const k in base.ui) if (!d.ui[k]) e.push(`${k} なし`); else if (slots(d.ui[k]) !== slots(base.ui[k])) e.push(`${k} の差しこみが違う`);
   for (const k in d.ui) if (!base.ui[k]) e.push(`${k} は余分`);
-  for (const id of IDS) if (d.leg[id]?.length !== 2 || d.leg[id].some((s) => s.trim().length < 4)) e.push(`伝説 ${id}`);
+  for (const id of IDS) if (d.leg[id]?.length !== 3 || d.leg[id].some((s) => s.trim().length < 4)) e.push(`伝説 ${id}`);
+  const say = IDS.map((id) => d.leg[id]?.[2]); if (new Set(say).size !== IDS.length) e.push(`お礼の言葉が同じ: ${IDS.filter((id, i) => say.indexOf(say[i]) !== i).join()}`); // 星座ごとに、ちがう言葉にする
   if (e.length) { bad++; console.log(l, e.length, e.slice(0, 12).join(' / ')); }
   writeFileSync(new URL(`${l}.js`, root), `export default ${JSON.stringify(d)};\n`);
 }
-console.log(bad ? `直す言語 ${bad}` : `15言語 そろっています（画面の言葉 ${Object.keys(base.ui).length}、伝説 ${IDS.length}）`);
+console.log(bad ? `直す言語 ${bad}` : `15言語 そろっています（画面の言葉 ${Object.keys(base.ui).length}、伝説とお礼 ${IDS.length}）`);
 process.exitCode = bad ? 1 : 0;

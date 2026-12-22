@@ -34,6 +34,8 @@ export class Cast {
   set(ids, tall) { this.clear(); this.ids = ids.slice(-MAX_CAST); this.tall = tall; this.plan = plan(this.ids.length, tall); this.age = this.wait = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; for (const id of this.ids) want(id); }
   clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; for (let i = 0; !memory.all && order.length > KEEP && i < 60; i++) drop(order.shift()); }
   wave(on) { this.mat.userData.wave.value = on ? 1 : 0; } // 手（や、つばさ）をふる
+  get pace() { const n = this.list.length; return this.said >= n ? 2.5 : n > 10 ? 1.55 : n > 6 ? 1.75 : 2.1; } // 1人が話す秒数。2周目からはゆっくり
+  get done() { return this.said >= this.list.length - 1 && this.age > this.nextTalk - 0.15; } // 全員が1回ずつ話し終えた
   get ready() { return this.list.length >= this.ids.length; }
   prepare(dt = 0) {
     const i = this.list.length; if (this.ready) return true; const id = this.ids[i], geo = shape(id);
@@ -54,7 +56,8 @@ export class Cast {
       const q = m.talk > 0 ? 1.9 - m.talk : 0, bow = m.talk > 0 && q > 0.75 ? Math.sin(Math.min(1, (q - 0.75) / 0.85) * Math.PI) : 0, jump = m.talk > 0 && q < 0.7 ? Math.abs(Math.sin((q / 0.7) * Math.PI * 2)) * 0.24 : 0, s = 1 + m.sq + Math.sin(t * 2.4 + i * 1.7) * 0.014;
       m.g.position.set(m.p[0], m.p[1] + y + (m.fly ? Math.sin(t * 1.3 + i) * 0.05 : 0), m.p[2]); m.m.position.y = jump; m.m.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); m.m.rotation.set(bow * 0.5, m.face + Math.sin(t * 0.9 + i * 2) * 0.1 + (1 - k) * 5, Math.sin(t * 1.8 + i) * 0.025);
     });
-    if (this.age > this.arrived && this.age > this.nextTalk) { this.said++; this.speaker = this.said % this.list.length; const m = this.list[this.speaker]; m.talk = 1.9; m.sqV = 3; this.nextTalk = this.age + 2.5; hooks.say(this.speaker, m, this.said); }
+    if (this.age > this.arrived && this.age > this.nextTalk) { // 並んだ順に、1体ずつ話す。人数が多い時は少し早める
+      this.said++; this.speaker = this.said % this.list.length; const m = this.list[this.speaker]; m.talk = 1.9; m.sqV = 3; this.nextTalk = this.age + this.pace; hooks.say(this.speaker, m, this.said); }
     const sp = this.list[this.speaker], look = sp && sp.talk > 0 ? Math.atan2(sp.p[0] - this.plan.hero[0], 2.4 + sp.p[2] - Z0) : 0; this.turn += (Math.max(-0.75, Math.min(0.75, look)) - this.turn) * (1 - Math.exp(-6 * dt));
   }
   // 画面の枠 [左, 上, 幅, 高さ]（画素）に全員が入るカメラ。camera の写す位置をずらして枠の中央に合わせる

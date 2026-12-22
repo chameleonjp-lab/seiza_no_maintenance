@@ -4,11 +4,11 @@ export const UNLOCKS = [
   { at: 50, kind: 'wear', id: 'w3' }, { at: 60, kind: 'ship', id: 'r3' }, { at: 70, kind: 'wear', id: 'w4' }, { at: 80, kind: 'ship', id: 'r4' },
   { at: 88, kind: 'wear', id: 'w5' }, // 星うさぎ
 ];
-export const TONE_AT = 40; // 効果音の音色を選べるようになる数
+export const TONES = [{ at: 20, id: 't1' }, { at: 40, id: 't2' }, { at: 60, id: 't3' }, { at: 80, id: 't4' }]; // 効果音の楽器は20種類ごとに1つ: ピアノ・ギター・バイオリン・マリンバ
 export const ITEMS = {
   wear: [{ at: 0, id: 'w0' }, ...UNLOCKS.filter((u) => u.kind === 'wear')],
   ship: [{ at: 0, id: 'r0' }, ...UNLOCKS.filter((u) => u.kind === 'ship')],
-  tone: [{ at: 0, id: 't0' }, ...['t1', 't2', 't3'].map((id) => ({ at: TONE_AT, id }))], // いつもの音・ピアノ・ギター・バイオリン
+  tone: [{ at: 0, id: 't0' }, ...TONES],
 };
 export const canUse = (kind, id, count) => ITEMS[kind].some((q) => q.id === id && count >= q.at);
 export const nextAt = (count) => UNLOCKS.find((u) => u.at > count)?.at || 0;

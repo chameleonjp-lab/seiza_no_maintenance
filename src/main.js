@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { Sim, MAX_TAIL, TEN_BONUS, PAD, loadPoints } from './core/sim.js';
 import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, IDS, inSeason } from './core/nights.js';
-import { news, TONE_AT } from './core/wardrobe.js';
+import { news, TONES } from './core/wardrobe.js';
 import { levelOf, TOP } from './audio/fanfare.js';
 import { SKY } from './core/stars.js';
 import { World, ROCKET, JARS } from './render/world.js';
@@ -58,12 +58,15 @@ addEventListener('resize', resize); resize();
 const artTex = new Map(), loader = new THREE.TextureLoader();
 function tex(id) {
   if (!SKY[id].a) return null;
-  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../assets/art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); if (artTex.size > 24) { const [k, v] = artTex.entries().next().value; if (k !== id && k !== cine?.id) { v?.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
+  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../assets/art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); if (artTex.size > 24) { const [k, v] = artTex.entries().next().value; if (k !== id && !cine?.items.some((e) => e.id === k)) { v?.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
   return artTex.get(id);
 }
-const artGeo = new THREE.BufferGeometry(); artGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); artGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2)); artGeo.setIndex([0, 1, 2, 0, 2, 3]);
-const artMesh = new THREE.Mesh(artGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
-artMesh.frustumCulled = false; artMesh.renderOrder = -5; artMesh.visible = false; scene.add(artMesh);
+// 星座の絵。一度に3つまで直せるので、3枚用意する
+const arts = [0, 1, 2].map(() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false })); m.frustumCulled = false; m.renderOrder = -5; m.visible = false; scene.add(m); return m;
+});
+const hideArt = () => { for (const m of arts) m.visible = false; };
 
 // ---- 状態 ----
 let sim = new Sim(), t = 0, mode = 'title', shownScore = 0, ready = 0, endT = 0, shake = 0, flash = 0, power = 0, dawn = 0, freeze = 0, zoneHot = 0, wait = 0, slowmo = 0;
@@ -105,7 +108,7 @@ function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text)
 const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catch { /* 振動なし */ } };
 
 // ---- 進行 ----
-function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); artMesh.visible = false; $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
+function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; lifts = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); hideArt(); $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
   sim = new Sim(save.data.season, new Set(Object.keys(save.data.book))); clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
@@ -145,21 +148,29 @@ function finish() {
 // ---- 打ち上げ ----
 // 図鑑に初めて入る星座は、時間を止めて場面を見せる。2回目からは遊びを止めず、奥で打ち上がる。
 const AT = { fire: 0.4, up: 0.85, burst: 1.75, name: 2.45, end: 3.9 };
-function launchStart(e) {
-  const from = [...flying.filter((f) => f.c === e.c && f.to !== 'rocket'), ...jars[e.c]]; flying = flying.filter((f) => f.c !== e.c || f.to === 'rocket'); jars[e.c] = [];
-  for (let i = 0; i < e.n; i++) { const s = from[i] || { x: JARS[e.c][0], y: 0.8, z: JARS[e.c][1] }; flying.push({ x0: s.x, y0: s.y, z0: s.z, x: s.x, y: s.y, z: s.z, c: e.c, to: 'rocket', age: -0.05 - i * 0.03, dur: 0.42 }); }
-  const fresh = save.add(e.id); save.local(); if (fresh) book.fresh.add(e.id);
-  const it = { ...e, fresh, age: 0, speed: save.count > 3 ? 1.22 : 1 };
-  if (fresh) cineQ.push(it); else { liftT = 0; liftTo = null; card = it; sound.launch({ fire: 0.1, up: 0.4, burst: 1.3 }, e.n, false); again($('card')); $('card').style.setProperty('--c', SLOTS[e.c].css); $('card').innerHTML = `${svg(e.id)}<b></b><em></em>`; $('card').querySelector('b').textContent = consName(e.id); $('card').querySelector('em').textContent = T('plus', { n: BONUS_TIME }); addTime(); }
+// 一度に2つ、3つそろった時も、打ち上げは1回にまとめて、いっしょに見せる。
+let lifts = [];
+function launchStart() {
+  const items = lifts; lifts = []; if (!items.length) return; let fresh = false;
+  for (const e of items) {
+    const from = [...flying.filter((f) => f.c === e.c && f.to !== 'rocket'), ...jars[e.c]]; flying = flying.filter((f) => f.c !== e.c || f.to === 'rocket'); jars[e.c] = [];
+    for (let i = 0; i < e.n; i++) { const s = from[i] || { x: JARS[e.c][0], y: 0.8, z: JARS[e.c][1] }; flying.push({ x0: s.x, y0: s.y, z0: s.z, x: s.x, y: s.y, z: s.z, c: e.c, to: 'rocket', age: -0.05 - i * 0.03, dur: 0.42 }); }
+    if (save.add(e.id)) { fresh = true; book.fresh.add(e.id); }
+  }
+  save.local(); const n = items.reduce((a, e) => a + e.n, 0);
+  if (fresh) { cineQ.push({ items, n, age: 0, speed: save.count > 3 ? 1.22 : 1, end: AT.end + (items.length - 1) * 0.8 }); return; }
+  liftT = 0; liftTo = null; sound.launch({ fire: 0.1, up: 0.4, burst: 1.3 }, n, false); const C = $('card'); again(C); C.style.setProperty('--c', SLOTS[items[0].c].css);
+  C.replaceChildren(...items.map((e) => { const q = el('span'); q.innerHTML = svg(e.id); q.append(el('b', '', consName(e.id))); return q; }), el('em', '', T('plus', { n: BONUS_TIME * items.length }))); addTime(items.length);
 }
-function addTime() { $('plus').textContent = `+${BONUS_TIME}`; again($('plus')); sound.bonus(); }
+function addTime(n) { $('plus').textContent = `+${BONUS_TIME * n}`; again($('plus')); sound.bonus(); }
 function cineStart() {
-  cine = cineQ.shift(); liftT = -1; rocket.reset(); rocket.pop = 1; const C = $('cine'); C.className = 'show'; C.style.setProperty('--c', SLOTS[cine.c].css); tex(cine.id); want(cine.id);
-  $('cineTop').textContent = T('fixed'); $('cineName').textContent = consName(cine.id); $('cineLead').textContent = legend(cine.id)?.[0] || ''; $('cinePlus').textContent = T('plus', { n: BONUS_TIME });
-  document.body.classList.add('incine'); hint(''); sound.duck(0.16); const k = 1 / cine.speed; sound.launch({ fire: AT.fire * k, up: AT.up * k, burst: AT.burst * k, name: AT.name * k }, cine.n, true);
+  cine = cineQ.shift(); liftT = -1; rocket.reset(); rocket.pop = 1; const C = $('cine'), L = cine.items; C.className = `show n${L.length}`; C.style.setProperty('--c', SLOTS[L[0].c].css); for (const e of L) { tex(e.id); want(e.id); }
+  $('cineTop').textContent = T('fixed'); $('cinePlus').textContent = T('plus', { n: BONUS_TIME * L.length });
+  $('cineList').replaceChildren(...L.map((e, i) => { const q = el('div'); q.style.setProperty('--c', SLOTS[e.c].css); q.style.setProperty('--i', i); q.append(el('h2', '', consName(e.id)), el('p', '', legend(e.id)?.[0] || '')); return q; }));
+  document.body.classList.add('incine'); hint(''); sound.duck(0.16); const k = 1 / cine.speed; sound.launch({ fire: AT.fire * k, up: AT.up * k, burst: AT.burst * k, name: AT.name * k, gap: 0.3 * k }, cine.n, true, L.length);
 }
 function cineEnd() {
-  addTime(); cine = null; rocket.reset(); artMesh.visible = false; $('cine').className = ''; flying = flying.filter((f) => f.to !== 'rocket');
+  addTime(cine.items.length); cine = null; rocket.reset(); hideArt(); $('cine').className = ''; flying = flying.filter((f) => f.to !== 'rocket');
   if (cineQ.length) { cineStart(); return; }
   document.body.classList.remove('incine'); sound.duck(0.55); slowmo = 0.7; sim.player.inv = Math.max(sim.player.inv, 0.5); input.jump = false; drawHud(true); save.store();
   if (seasonDue) { seasonShow(); }
@@ -172,9 +183,9 @@ function cineFrame(dt) {
   if (a > AT.fire && a < AT.burst) shake = Math.max(shake, 0.16);
   if (hit(AT.burst)) { flash = 1.2; shake = 0.35; buzz([20, 30, 60]); again($('veil')); if (seasonDue) world.setTheme(sim.season.id); C.classList.add('sky'); }
   if (hit(AT.name)) C.classList.add('name');
-  if (a >= AT.end) cineEnd();
+  if (a >= cine.end) cineEnd();
 }
-function skip() { if (cine && cine.age > 0.7 && cine.age < AT.end - 0.35) { sound.skip(); if (seasonDue) world.setTheme(sim.season.id); cine.age = AT.end; } }
+function skip() { if (cine && cine.age > 0.7 && cine.age < cine.end - 0.35) { sound.skip(); if (seasonDue) world.setTheme(sim.season.id); cine.age = cine.end; } }
 
 // ---- 結果 ----
 let resT = 0, res = null, token = 0;
@@ -214,18 +225,17 @@ function grandFrame(raw) {
 // ---- 新しい着替えの知らせ ----
 let gifts = [];
 function giftNext() {
-  const g = gifts.shift(); $('unlock').hidden = !g; if (!g) return; const tone = g.at === TONE_AT; sound.best(); $('unlock').dataset.kind = g.kind; $('unlock').dataset.id = g.id; $('unimg').src = picture(g.id); giftWords(); again($('unlock').querySelector('.panel')); $('unnote').hidden = !tone; $('unwear').focus({ preventScroll: true });
+  const g = gifts.shift(); $('unlock').hidden = !g; if (!g) return; sound.best(); $('unlock').dataset.at = g.at; $('unlock').dataset.kind = g.kind; $('unlock').dataset.id = g.id; $('unimg').src = picture(g.id); giftWords(); again($('unlock').querySelector('.panel')); $('unwear').focus({ preventScroll: true });
 }
-function giftWords() { const { kind, id } = $('unlock').dataset; if (!id) return; $('unT').textContent = T(kind === 'wear' ? 'newWear' : 'newShip'); $('unname').textContent = T(id); $('unnote').textContent = T('newTone'); }
+function giftWords() { const { kind, id, at } = $('unlock').dataset, tone = TONES.find((q) => q.at === +at); if (!id) return; $('unT').textContent = T(kind === 'wear' ? 'newWear' : 'newShip'); $('unname').textContent = T(id); $('unnote').hidden = !tone; $('unnote').textContent = tone ? T('newTone', { s: T(tone.id) }) : ''; }
 function pick(kind, id) {
   save.data[kind] = id; save.store(); if (kind === 'tone') { sound.kind = id; sound.sample(); return; } sound.dress();
   const at = kind === 'wear' ? [sim.player.x, 1.1, sim.player.z, 0.9] : [ROCKET.x, 2.4, ROCKET.z, 1.5]; (kind === 'wear' ? rabbit : rocket).wear(id).then((ok) => { if (!ok) return; if (kind === 'wear') { rabbit.kick(4); rabbit.cheer = 0.7; } else rocket.pop = 0.35; for (let i = 0; i < 44; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5; glows.spark({ x: at[0] + Math.cos(a) * at[3], y: at[1] + (Math.random() - 0.5) * at[3] * 1.8, z: at[2] + Math.sin(a) * at[3], vx: Math.cos(a) * v, vy: 1 + Math.random() * 2, vz: Math.sin(a) * v, g: 3, drag: 1.4, size: 0.3 + Math.random() * 0.4, life: 0.6 + Math.random() * 0.6, col: CONF[i % 5], kind: i % 2 }); } });
 }
 const closet = new Closet(save, { pick, tab: () => { sound.ui(); $('dname').textContent = ''; } });
 function openCloset() { mode = 'closet'; setScreen('closet'); clearView(); closet.show(); }
-function closeCloset() { sound.ui(); toTitle(); }
+function closeCloset() { sound.ui(); closet.hide(); toTitle(); }
 
-const INTRO_TALK = 2.9; // 全員がおりてから、結果の札が出るまでの秒
 function showResult(grand = false) {
   mode = 'result'; setScreen('result'); document.body.classList.remove('incine');
   const s = sim.score, prev = save.data.best, made = [...sim.launches];
@@ -244,7 +254,7 @@ let sayT = 0, sayI = -1, reply = 0;
 function hushSay() { sayT = 0; sayI = -1; reply = 0; $('say').classList.remove('on'); }
 const castHooks = {
   land(i, m) { glows.burst(m.p[0], m.p[1] + 0.1, m.p[2] + 0.2, 14, 3.4, i % 2 ? GOLD : WHITE, { g: 4, size: 0.45 }); if (res?.stage === -1) { sound.arrive(i); shake = Math.max(shake, 0.05); } rabbit.kick(1.2); if (i % 3 === 0) rabbit.cheer = 0.45; },
-  say(i, m, n) { sayT = 2.05; sayI = i; reply = 0.95; $('say').replaceChildren(el('b', '', consName(m.id)), el('span', '', T(`thx${n < 6 ? n : (n * 5 + 1) % 6}`))); again($('say')); if (res?.stage === -1) sound.voice(m.id.charCodeAt(0) + m.id.charCodeAt(1)); },
+  say(i, m) { sayT = 2.05; sayI = i; reply = 0.95; $('say').replaceChildren(el('b', '', consName(m.id)), el('span', '', legend(m.id)?.[2] || '')); again($('say')); if (res?.stage === -1) sound.voice(m.id.charCodeAt(0) + m.id.charCodeAt(1)); },
 };
 function castFrame(raw) {
   cast.update(raw, t, castHooks);
@@ -284,7 +294,7 @@ function resultText() {
   $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
-  castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (res.intro > cast.arrived + INTRO_TALK) openCard(); return; }
+  castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (cast.done) openCard(); return; }
   resT += raw; const k = clamp((resT - 0.35) / 1.25, 0, 1), e = 1 - Math.pow(1 - k, 2.2);
   $('total').textContent = N(Math.round(res.score * e)); const tk = Math.floor(k * 14); if (tk > res.ticks && k < 1) { res.ticks = tk; sound.count(k); }
   if (res.stage === 0 && k >= 1) { // 称号が決まる
@@ -363,7 +373,7 @@ function handle(e) {
       pop(`+${N(e.pts)}`, sim.player.x, sim.player.y + 2.2, sim.player.z, '#ffe28a', 20 + Math.min(12, e.n * 1.5));
       if (e.ten) { sound.ten(); flash = Math.max(flash, 1); shake = Math.max(shake, 0.2); rabbit.cheer = 1.1; buzz([30, 30, 60]); banner(T('ten', { n: N(TEN_BONUS) }), '#ffe28a'); glows.burst(PAD.x, 0.6, PAD.z, 46, 7, GOLD, { size: 0.5, life: 0.9 }); } break;
     }
-    case 'launch': launchStart(e); break;
+    case 'launch': lifts.push(e); break;
     case 'season': seasonDue = e.id; sound.season(SEASONS.findIndex((s) => s.id === e.id)); break;
     case 'slot': tex(e.id); again(slotEls[e.c]); break;
     case 'shower': sound.hot = true; banner(T(e.last ? 'lastShower' : 'shower'), '#ffe28a'); sound.shower(); break;
@@ -458,13 +468,19 @@ function paradeFrame(raw) {
   parade.update(raw, t, [0, top, 1, (wide ? 0.56 : 0.575) - top], camera.aspect, at, (p, w, i, k) => { const c = CONF[i % 5], tw = 0.7 + 0.3 * Math.sin(t * 4 + i); glows.push(p.x, p.y, p.z - 0.6, w * 1.25, c[0] * 0.5, c[1] * 0.5, c[2] * 0.6, 0.5 * tw * k); glows.push(p.x + w * 0.36, p.y + w * 0.36, p.z + 0.3, w * 0.42, 1, 0.95, 0.75, k * Math.max(0, Math.sin(t * 3 + i * 1.7)), 1); });
 }
 const SKY_D = 60;
+// 打ち上げの場面で、星座を空のどこに置くか。縦長の画面では上から、横長では左から並べる
+function cinePlace(n, i, hw, tv, cy) {
+  if (n === 1) return [0, cy, Math.min(hw * 0.86, tv * 0.56)];
+  if (W < H) return n === 2 ? [(i ? 1 : -1) * hw * 0.12, tv * (i ? 0.1 : 0.58), Math.min(hw * 0.72, tv * 0.27)] : [[-0.34, 0.34, -0.3][i] * hw, tv * [0.64, 0.36, 0.06][i], Math.min(hw * 0.58, tv * 0.2)];
+  return [(i - (n - 1) / 2) * ((hw * 1.8) / n), tv * 0.24, Math.min((hw * 0.72) / n, tv * 0.46)];
+}
 // 空に星座を描く。カメラの向きを基準に置く。cx,cy,s は画面の中心を0とした大きさ、age は現れてからの秒
-function skyCons(id, cx, cy, s, age, { useArt = false, from = null, tint = null, seed = 0 } = {}) {
-  const S = SKY[id], f = useArt && S.a ? S.f : [0, 0, 1.05], R = (p) => { const v = v3.set(cx + ((p[0] - f[0]) / f[2]) * s, cy + ((p[1] - f[1]) / f[2]) * s, -SKY_D).applyMatrix4(camera.matrixWorld); return [v.x, v.y, v.z]; };
+function skyCons(id, cx, cy, s, age, { art = null, from = null, tint = null, seed = 0 } = {}) {
+  const S = SKY[id], f = art && S.a ? S.f : [0, 0, 1.05], R = (p) => { const v = v3.set(cx + ((p[0] - f[0]) / f[2]) * s, cy + ((p[1] - f[1]) / f[2]) * s, -SKY_D).applyMatrix4(camera.matrixWorld); return [v.x, v.y, v.z]; };
   const P = S.s.map((q, i) => { const e = R(q); if (!from) return e; const k = clamp((age - i * 0.05) / 0.5, 0, 1), z = 1 - Math.pow(1 - k, 3); return e.map((v, j) => from[j] + (v - from[j]) * z); }), u = Math.max(0.28, s / 10);
   P.forEach((q, i) => { const a = clamp((age - i * 0.05) * 4, 0, 1); if (!a) return; const st = S.s[i], c0 = starCol(st[3]), c = tint ? mix(tint, c0, clamp((age - 0.9) * 1.2, 0, 1)) : c0, m = clamp(1.5 - st[2] * 0.17, 0.55, 1.6), tw = 0.86 + 0.14 * Math.sin(t * 3 + i * 2 + seed); glows.push(...q, (2.3 + (1 - a) * 5) * u * 1.7 * m, ...c, a * tw); glows.push(...q, 1.3 * u * m, 1, 1, 0.96, a); if (m > 1.1) glows.push(...q, 4.4 * u * m, ...c, a * 0.55 * tw, 1); });
   const n = S.e.length; S.e.forEach(([a, b], i) => { const k = clamp((age - 0.62 - (i / n) * 0.45) * 5, 0, 1); if (k > 0) { const A = P[a], B = P[b]; ribbons.push(...A, ...A.map((v, j) => v + (B[j] - v) * k), 0.22 * Math.max(0.6, u), 0.22 * Math.max(0.6, u), WHITE, 0.62, 0.62); } });
-  if (useArt && S.a) { const T0 = tex(id), a = clamp((age - 0.95) * 1.6, 0, 1); artMesh.visible = !!T0 && a > 0; if (artMesh.visible) { S.a.forEach((q, i) => artGeo.attributes.position.setXYZ(i, ...R(q))); artGeo.attributes.position.needsUpdate = true; const m = artMesh.material; if (m.map !== T0) { m.map = T0; m.needsUpdate = true; } m.color.setRGB(0.8 * a, 0.92 * a, 1.25 * a); } }
+  if (art && S.a) { const T0 = tex(id), a = clamp((age - 0.95) * 1.6, 0, 1); art.visible = !!T0 && a > 0; if (art.visible) { S.a.forEach((q, i) => art.geometry.attributes.position.setXYZ(i, ...R(q))); art.geometry.attributes.position.needsUpdate = true; const m = art.material; if (m.map !== T0) { m.map = T0; m.needsUpdate = true; } m.color.setRGB(0.8 * a, 0.92 * a, 1.25 * a); } }
 }
 function cameraGoal() {
   const p = sim.player, d = view.dist, tall = W < H;
@@ -486,7 +502,7 @@ function tick(raw, live) {
   else if (mode === 'play') {
     let dt = raw; if (freeze > 0) { const f = Math.min(freeze, dt); freeze -= f; dt -= f * 0.85; } if (slowmo > 0) { slowmo -= raw; dt *= 1 - 0.85 * clamp(slowmo / 0.7, 0, 1); }
     const inp = input.read(raw), n = Math.max(1, Math.ceil(dt / (1 / 90)));
-    for (let i = 0; i < n && !sim.over && !cineQ.length; i++) { sim.step(dt / n, inp); inp.jump = false; for (const e of sim.drainEvents()) handle(e); }
+    for (let i = 0; i < n && !sim.over && !cineQ.length; i++) { sim.step(dt / n, inp); inp.jump = false; for (const e of sim.drainEvents()) handle(e); launchStart(); }
     if (sim.rocks.some((r) => r.big && !r.warned && (r.warned = true))) { sound.warn(); bigSeen++; }
     if (!sim.shower) sound.hot = sim.left < 12;
     if (seasonDue && !cineQ.length && liftT < 0) { world.setTheme(sim.season.id); again($('veil')); seasonShow(); }
@@ -496,7 +512,7 @@ function tick(raw, live) {
   sound.pump();
   if (mode === 'play' || mode === 'ready' || mode === 'end') {
     if (shownScore !== sim.score) { const g = sim.score - shownScore; shownScore = g < 3 ? sim.score : shownScore + Math.ceil(g * (1 - Math.exp(-9 * raw))); $('score').textContent = N(shownScore); }
-    const left = Math.max(0, Math.ceil(sim.left - (cine ? BONUS_TIME * (1 + cineQ.length) : 0))); if (left !== hudTime) { hudTime = left; $('time').textContent = left; document.querySelector('.time').classList.toggle('last', left <= 10); }
+    const left = Math.max(0, Math.ceil(sim.left - (cine ? BONUS_TIME * [cine, ...cineQ].reduce((a, q) => a + q.items.length, 0) : 0))); if (left !== hudTime) { hudTime = left; $('time').textContent = left; document.querySelector('.time').classList.toggle('last', left <= 10); }
     if (!cine) drawHud(); hints();
   }
   power += (clamp(sim.launches.length / 8, 0, 1) - power) * (1 - Math.exp(-2 * raw)); flash *= Math.exp(-3 * raw);
@@ -515,7 +531,7 @@ function tick(raw, live) {
   if ((mode === 'title' || framed) && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
   if (!framed) drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
   const thrust = rocketFx(cine ? raw * cine.speed : raw); rocket.update(raw, t, charge, (cine && cine.age > AT.fire && cine.age < AT.burst) || liftT > 0 ? 1 : 0); void thrust;
-  if (cine && cine.age >= AT.burst) { const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, hw = tv * camera.aspect, a = cine.age - AT.burst, cy = tv * (W < H ? 0.2 : 0.16), v = v3.set(0, cy, -SKY_D).applyMatrix4(camera.matrixWorld), from = [v.x, v.y, v.z]; if (!cine.bang) { cine.bang = 1; for (let i = 0; i < 60; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 18 + Math.random() * 16; glows.spark({ x: v.x, y: v.y, z: v.z, vx: Math.sin(e) * Math.cos(q) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(q) * s, g: 4, drag: 1.6, size: 2.4, life: 0.9 + Math.random() * 0.6, col: i % 2 ? SLOTS[cine.c].col : WHITE, kind: i % 2 }); } } glows.push(...from, 46 * Math.exp(-a * 4), 1, 0.95, 0.85, 1); skyCons(cine.id, 0, cy, Math.min(hw * 0.86, tv * 0.56), a, { useArt: true, from, tint: SLOTS[cine.c].col }); }
+  if (cine && cine.age >= AT.burst) { const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, hw = tv * camera.aspect, a = cine.age - AT.burst, cy = tv * (W < H ? 0.2 : 0.16), v = v3.set(0, cy, -SKY_D).applyMatrix4(camera.matrixWorld), from = [v.x, v.y, v.z]; if (!cine.bang) { cine.bang = 1; for (let i = 0; i < 60; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 18 + Math.random() * 16; glows.spark({ x: v.x, y: v.y, z: v.z, vx: Math.sin(e) * Math.cos(q) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(q) * s, g: 4, drag: 1.6, size: 2.4, life: 0.9 + Math.random() * 0.6, col: i % 2 ? SLOTS[cine.items[i % cine.items.length].c].col : WHITE, kind: i % 2 }); } } glows.push(...from, 46 * Math.exp(-a * 4), 1, 0.95, 0.85, 1); const L = cine.items; L.forEach((e, i) => { const [x, y, s] = cinePlace(L.length, i, hw, tv, cy); skyCons(e.id, x, y, s, a - i * 0.15, { art: arts[i], from, tint: SLOTS[e.c].col, seed: i * 2 }); }); }
   glows.push(-1.28, 3.92, ROCKET.z - 0.35, 1.6 + flash, 1, 0.8, 0.45, 0.75); glows.push(-2.55, 0.55, -4.7, 1.8, 1, 0.75, 0.4, 0.35);
   for (const f of world.flowers) glows.push(f[0], f[1], f[2], 0.5, 0.55, 0.75, 1, 0.2 + 0.12 * Math.sin(t * 1.4 + f[3]));
   marks.push(3, p.x, 0.045, p.z, 0.55 - Math.min(5, p.y) * 0.06, 0, SHADE, 0.4);
@@ -532,7 +548,7 @@ const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); f
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
 on('start', startGame); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', toTitle); on('home2', () => { sound.ui(); toTitle(); });
 on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
-on('unwear', () => { const { kind, id } = $('unlock').dataset; pick(kind, id); giftNext(); });
+on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
 function drawMute() { for (const m of mutes) { m.textContent = `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`; m.setAttribute('aria-pressed', String(!save.data.muted)); } }

@@ -70,7 +70,7 @@ export class Sound {
   // 高さのある効果音は、すべてここを通る。this.kind で楽器が変わる
   bell(m, t, vol, dur = 0.5, out = this.fx, echo = 0.5) {
     if (!this.ctx) return; const f = hz(m), o = { out, echo };
-    if (this.kind === 't1') this.piano(m, t, vol, dur, out, echo); else if (this.kind === 't2') this.guitar(m - 12, t, vol, dur, out, echo); else if (this.kind === 't3') this.violin(m - 12, t, vol, dur, out, echo);
+    if (this.kind === 't1') this.piano(m, t, vol, dur, out, echo); else if (this.kind === 't2') this.guitar(m - 12, t, vol, dur, out, echo); else if (this.kind === 't3') this.violin(m - 12, t, vol, dur, out, echo); else if (this.kind === 't4') this.marimba(m - 12, t, vol, dur, out, echo);
     else { this.tone(f, t, dur, vol, o); this.tone(f * 2.01, t, dur * 0.5, vol * 0.35, { out }); this.tone(f * 5.4, t, 0.06, vol * 0.18, { out }); }
   }
   // ピアノ: 倍音ごとに消える速さが違う。打った時に、ハンマーの短い音が混ざる
@@ -98,6 +98,12 @@ export class Sound {
     for (const q of [0.9988, 1.0013]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * q * 0.985, t); o.frequency.exponentialRampToValueAtTime(f * q, t + 0.045); va.connect(o.frequency); o.connect(l); o.start(t); o.stop(t + d + 0.1); }
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * 0.5, t + 0.045); g.gain.setValueAtTime(vol * 0.5, t + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.08); l.connect(b1).connect(b2).connect(g).connect(out); this.hiss(t, 0.05, vol * 0.12, 3800, { out, q: 0.7 });
     if (echo) { const e = c.createGain(); e.gain.value = echo; g.connect(e).connect(this.echo); } vib.start(t); vib.stop(t + d + 0.1);
+  }
+  // マリンバ: 木の板は、もとの音の約4倍と約10倍の高さで強く鳴り、高い音ほど早く消える。打った時に、ばちの短い音が混ざる
+  marimba(m, t, vol, dur, out, echo) {
+    const f = hz(m), d = Math.min(1.1, Math.max(0.5, dur * 1.2));
+    this.tone(f, t, d, vol * 1.25, { out, attack: 0.002, echo: echo * 0.6 }); this.tone(f * 3.93, t, d * 0.3, vol * 0.5, { out, attack: 0.001 }); if (f * 9.6 < 15000) this.tone(f * 9.6, t, 0.07, vol * 0.24, { out, attack: 0.001 });
+    this.hiss(t, 0.018, vol * 0.5, 1100, { out, q: 1.2 });
   }
   sample() { if (!this.ctx) return; const t = this.now + 0.03; [74, 78, 81, 86, 81, 90].forEach((m, i) => this.bell(m, t + i * 0.15, 0.24, i === 5 ? 1.1 : 0.4)); } // 着替え画面のためし聞き
 
@@ -139,7 +145,7 @@ export class Sound {
     for (const m of [62, 69, 74, 78]) this.tone(hz(m), t + 0.12 + n * 0.055, 0.9, 0.09, { type: 'triangle', attack: 0.02, echo: 0.5 });
   }
   // 打ち上げ: 点火の地鳴り → 上昇 → 空ではじける音 → 星が並ぶ音 → 完成の和音。at は場面の秒数、n は星の数
-  launch(at, n, full) {
+  launch(at, n, full, more = 1) {
     if (!this.ctx) return;
     const c = this.ctx, t = this.now, bus = (this.bus = c.createGain()); bus.gain.value = 1; bus.connect(this.fx); const o = { out: bus };
     this.tone(1400, t, 0.12, 0.12, { type: 'square', to: 1500, ...o });
@@ -148,7 +154,8 @@ export class Sound {
     this.tone(120, t + at.burst, 0.7, full ? 0.7 : 0.4, { to: 34, ...o }); this.hiss(t + at.burst, 0.9, 0.34, 5200, { type: 'highpass', to: 1800, ...o });
     if (!full) { [74, 81, 86, 90].forEach((m, i) => this.bell(m, t + at.burst + i * 0.07, 0.15, 0.7, bus)); return; }
     for (let i = 0; i < n; i++) { const m = SCALE[i % 12]; this.bell(m, t + at.burst + 0.12 + i * 0.055, 0.15, 0.6, bus, 0.7); }
-    const e = t + at.name; [[62, 0], [69, 0], [74, 0], [78, 0.0], [81, 0.13], [86, 0.26], [90, 0.39]].forEach(([m, d]) => { this.tone(hz(m), e + d, 1.8, 0.15, { type: 'triangle', attack: 0.015, echo: 0.6, ...o }); this.tone(hz(m) * 2, e + d, 0.9, 0.04, o); });
+    // 完成の和音。いっしょに直した星座の数だけ、少しずつ高く重ねる
+    for (let j = 0; j < more; j++) [[62, 0], [69, 0], [74, 0], [78, 0.0], [81, 0.13], [86, 0.26], [90, 0.39]].forEach(([m0, d]) => { const m = m0 + [0, 5, 7][j], e = t + at.name + j * at.gap; this.tone(hz(m), e + d, 1.8, 0.15, { type: 'triangle', attack: 0.015, echo: 0.6, ...o }); this.tone(hz(m) * 2, e + d, 0.9, 0.04, o); });
   }
   skip() { if (this.bus) this.bus.gain.setTargetAtTime(0, this.now, 0.05); }
   bonus() { [88, 93, 100].forEach((m, i) => this.bell(m, this.now + i * 0.06, 0.2, 0.4)); }
