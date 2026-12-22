@@ -45,6 +45,15 @@ rainbow|¡La estrella arcoíris vale por 3!
 gust|¡Viento fuerte!
 fixed|¡Reparada!
 plus|+{n} segundos
+opSkip|Saltar
+opening|Ver la introducción
+op1|¡Hala! ¡Caen estrellas!
+op2|Soy {s}. ¡Gracias por reunir mis estrellas!
+op3|La gravedad del espacio se alteró y me caí aquí
+op4|Quiero volver al espacio…
+op5|¡Déjamelo a mí! ¡Te llevo en mi cohete!
+op6|¿Eh…?
+op7|¡Voy a devolveros a todos al cielo!
 skip|Toca para saltar
 hMoveT|Desliza el dedo para correr
 hMoveK|Corre con las flechas o WASD

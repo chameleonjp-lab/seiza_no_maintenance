@@ -45,6 +45,15 @@ rainbow|L'étoile arc-en-ciel compte pour 3 !
 gust|Vent fort !
 fixed|Réparée !
 plus|+{n} secondes
+opSkip|Passer
+opening|Voir l'introduction
+op1|Oh ! Des étoiles tombent !
+op2|Je suis {s}. Merci d'avoir réuni mes étoiles !
+op3|La gravité de l'espace s'est déréglée et je suis tombé ici
+op4|Je veux rentrer dans l'espace…
+op5|Compte sur moi ! Ma fusée va te ramener !
+op6|Hein… ?
+op7|Je vais tous vous ramener au ciel !
 skip|Touche pour passer
 hMoveT|Glisse le doigt pour courir
 hMoveK|Cours avec les flèches ou WASD

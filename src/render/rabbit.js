@@ -12,6 +12,9 @@ export class Rabbit {
     this.root = new THREE.Group(); scene.add(this.root); this.body = group(this.root, 0, 0, 0); part(this.body, 'body'); part(this.body, 'scarf');
     this.head = group(this.body, 0, 0.8, 0.08); part(this.head, 'head');
     this.eyes = group(this.head, 0, 0.07, 0); this.eyeOpen = group(this.eyes, 0, -0.07, 0); this.eyeShut = group(this.eyes, 0, -0.07, 0); part(this.eyeOpen, 'eyeOpen').castShadow = false; part(this.eyeShut, 'eyeShut').castShadow = false; this.eyeShut.visible = false;
+    // まゆ: 決意の顔の時だけ出す  grit: 決意 0〜1, wide: 目を見開く 0〜1, nod: 頭の上げ下げ
+    this.grit = this.wide = this.nod = 0; const bm = new THREE.MeshBasicMaterial({ color: 0x4a2c36 }), bg = new THREE.CapsuleGeometry(0.0125, 0.07, 4, 10); bg.rotateZ(Math.PI / 2);
+    this.brows = [-1, 1].map((s) => { const m = new THREE.Mesh(bg, bm); m.visible = false; m.userData.s = s; this.head.add(m); return m; });
     this.ears = [-1, 1].map((s) => { const p = group(this.head, s * 0.15, 0.3, -0.04); p.userData.s = s; part(p, 'ear'); return p; });
     this.feet = [-1, 1].map((s) => { const p = group(this.root, s * 0.17, 0.09, 0.1); part(p, 'foot'); return p; });
     this.paws = [-1, 1].map((s) => { const p = group(this.body, s * 0.27, 0.44, 0.17); part(p, 'paw'); return p; });
@@ -79,7 +82,8 @@ export class Rabbit {
     const hs = 1 + this.hd; this.head.scale.set(1 / Math.sqrt(hs), hs, 1 / Math.sqrt(hs));
     const cheer = this.cheer > 0, shut = cheer || p.stun > 0 || bw > 0.25 || this.happy;
     this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 2.6;
-    this.eyeShut.visible = shut; this.eyeOpen.visible = !shut; this.eyes.scale.y = !shut && this.blink < 0 ? Math.max(0.08, Math.abs(this.blink + 0.065) / 0.065) : 1;
+    this.eyeShut.visible = shut; this.eyeOpen.visible = !shut; this.eyes.scale.y = !shut && this.blink < 0 ? Math.max(0.08, Math.abs(this.blink + 0.065) / 0.065) : 1 + this.wide * 0.16 - this.grit * 0.1;
+    for (const b of this.brows) { const s = b.userData.s, g = this.grit; b.visible = g > 0.02; b.position.set(s * 0.15, 0.208 - g * 0.012, 0.325); b.rotation.set(0, s * 0.42, s * 0.3 * g); b.scale.setScalar(Math.max(0.01, g)); }
     for (const e of this.ears) {
       const s = e.userData.s, tw = still ? Math.max(0, Math.sin(t * 0.9 + s) - 0.93) * 4 * s : 0;
       e.rotation.x = -this.ear - 0.08 - (p.stun > 0 ? 0.8 : 0) + bw * 0.5;
@@ -93,7 +97,7 @@ export class Rabbit {
     const up = p.ground ? 0 : 0.2, q = 1 - Math.exp(-20 * dt);
     this.paws.forEach((f, i) => {
       const s = i ? 1 : -1, wv = this.wave > 0 && i === 1; let x = 0.27 + up * 0.4, y = 0.44 + up + Math.sin(this.phase + i * 3) * 0.05 * run, z = 0.17;
-      if (cheer) { x = 0.37; y = 0.86 + Math.sin(t * 13) * 0.04; } else if (wv) { x = 0.4 + Math.sin(t * 12) * 0.055; y = 0.74 + Math.cos(t * 12) * 0.015; z = 0.22; } else if (bw > 0) { x = 0.15; y = 0.42; z = 0.3; }
+      if (cheer) { x = 0.37; y = 0.86 + Math.sin(t * 13) * 0.04; } else if (wv) { x = 0.4 + Math.sin(t * 12) * 0.055; y = 0.74 + Math.cos(t * 12) * 0.015; z = 0.22; } else if (bw > 0) { x = 0.15; y = 0.42; z = 0.3; } else if (this.grit > 0.3) { x = 0.23; y = 0.5 + Math.sin(t * 17) * 0.006; z = 0.33; }
       f.position.x += (s * x - f.position.x) * q; f.position.y += (y - f.position.y) * q; f.position.z += (z - f.position.z) * q;
     });
     this.sc1.rotation.x = -0.9 + run * 0.95 + (p.ground ? 0 : -p.vy * 0.06) + Math.sin(t * 9) * 0.12 * run + Math.sin(t * 2.1) * 0.04;
@@ -101,7 +105,7 @@ export class Rabbit {
     // マント: 走ると後ろへ流れ、跳ぶとふわりと上がる
     if (this.extra.length) { const c = run * 0.62 + (p.ground ? 0 : Math.max(-0.35, Math.min(0.75, -p.vy * 0.075))) + Math.sin(t * 8) * 0.05 * run + Math.sin(t * 1.9) * 0.025 + bw * -0.3; this.capeV += ((c - this.capeA) * 90 - this.capeV * 11) * dt; this.capeA += this.capeV * dt; this.cape.rotation.x = Math.max(-0.04, this.capeA); this.cape.rotation.z = this.lag[0] * 0.8; this.halo.rotation.y = t * 0.9; this.halo.position.y = 1.47 + Math.sin(t * 1.6) * 0.04; }
     this.scarf.rotation.y = -0.18 + Math.sin(t * 1.7) * 0.06;
-    this.head.rotation.x = -run * 0.12 + (mode === 'sky' ? -0.5 : 0) + bw * 0.25 + (cheer ? -0.12 : 0) + this.lag[1];
+    this.head.rotation.x = -run * 0.12 + (mode === 'sky' ? -0.5 : 0) + bw * 0.25 + (cheer ? -0.12 : 0) + this.lag[1] + this.nod;
     this.head.rotation.y = still && mode === 'play' ? Math.sin(t * 0.7) * 0.25 : thanks ? this.turn : 0;
     this.head.rotation.z = (still && mode !== 'sky' ? Math.sin(t * 0.8) * 0.04 : 0) - this.lag[0];
     this.root.visible = !(p.inv > 0 && p.stun <= 0 && Math.sin(t * 34) > 0.35);

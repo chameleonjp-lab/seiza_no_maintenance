@@ -4,10 +4,10 @@ const URL0 = process.env.URL0 || 'http://127.0.0.1:8130/', only = process.argv.s
 const list = []; const test = (n, f) => list.push([n, f]);
 const ok = (v, m) => { if (!v) throw new Error(m); };
 async function open(b, o = {}, init) {
-  const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ja-JP', ...o }), p = await c.newPage(), bad = [];
+  const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ja-JP', ...o }), p = await c.newPage(), bad = []; if (o.miss) await p.route(`**/${o.miss}.bin`, (r) => r.abort());
   p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => bad.push('読めない ' + r.url())); p.on('request', (r) => { if (!r.url().startsWith(URL0) && !/^(blob|data|about):/.test(r.url())) bad.push('外部 ' + r.url()); });
   if (init) await p.addInitScript(init);
-  p.boot = async () => { await p.goto(URL0 + '?test=1'); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
+  p.boot = async () => { await p.goto(URL0 + '?test=1' + (o.op ? '&op=1' : '')); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
   p.models = (ids) => p.evaluate(async (ids) => { const { want } = await import('./src/render/cast.js'); await Promise.all(['cloud', ...ids].map(want)); }, ids); // 遊ぶ時は打ち上げのたびに読む
   p.finish = async (ids, score) => { await p.models(ids); await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(2.6 + Math.min(15, ids.length) * 2.3); await p.adv(4); };
@@ -149,6 +149,17 @@ test('お礼の言葉は88星座で全部ちがい、来た全員が1回ずつ�
     ok(q.said.length === ids.length && new Set(q.said).size === ids.length, `${ids.length}体で${q.said.length}回`); ok(q.t < 32, `長すぎる ${q.t}`); console.log(`  お礼 ${ids.length}体 ${q.t.toFixed(1)}秒`); await p.evaluate(() => __g.toTitle());
   }
   await p.done();
+});
+test('オープニング: 初めての時だけ流れ、7つのセリフのあと、出会った星座から遊びが始まる', async (b) => {
+  const p = await open(b, { op: 1 }); await p.models(['lmi']); await p.click('#start'); ok((await p.evaluate(() => __g.mode)) === 'op', '始まらない');
+  const q = await p.evaluate(() => { const said = []; let t = 0, last = ''; for (; t < 60 && __g.mode === 'op'; t += 1 / 15) { __g.tick(1 / 15); const e = document.querySelector('#talk'), s = e.classList.contains('on') ? e.textContent : last; if (s !== last) { said.push(s); last = s; } } return { said, t, mode: __g.mode, first: __g.sim.cons[0].id, left: __g.sim.left, seen: __g.save.data.opened, hid: document.querySelector('#op').hidden, brow: __g.rabbit.grit, book: __g.save.count }; });
+  ok(q.said.length === 7 && /こじし座/.test(q.said[1]) && /重力/.test(q.said[2]), JSON.stringify(q.said)); ok(q.t > 27 && q.t < 33, `長さ ${q.t}`); ok(q.mode === 'ready' && q.first === 'lmi' && q.left === 60 && q.seen && q.hid && !q.brow && !q.book, JSON.stringify(q));
+  await p.evaluate(() => __g.toTitle()); await p.click('#start'); ok((await p.evaluate(() => __g.mode)) === 'ready', '2回目も流れる'); await p.done();
+});
+test('オープニング: スキップでき、もう一度見られ、モデルが読めなくても遊べる', async (b) => {
+  const p = await open(b, { op: 1 }), mode = () => p.evaluate(() => __g.mode); await p.click('#start'); await p.adv(5); await p.click('#opskip'); ok((await mode()) === 'ready' && !(await p.isVisible('#op')), 'スキップできない');
+  await p.boot(); await p.click('#start'); ok((await mode()) === 'ready', '開き直すと、また流れる'); await p.evaluate(() => __g.toTitle()); await p.models(['lmi']); await p.click('#opening'); ok((await mode()) === 'op', 'もう一度見られない'); await p.adv(6); await p.keyboard.press('Escape'); ok((await mode()) === 'title' && (await p.isVisible('#start')), '見たあと、題の画面にもどらない'); await p.done();
+  const r = await open(b, { op: 1, miss: 'lmi' }); await r.click('#start'); await r.adv(17); ok((await r.evaluate(() => __g.mode)) !== 'op', 'モデルがないと止まる'); await r.context().close();
 });
 test('10個まとめて運ぶと+300点、ファンファーレは500点ごとに豪華になる', async (b) => {
   const p = await open(b); const q = await p.evaluate(async () => { const [{ loadPoints, TEN_BONUS }, F] = await Promise.all([import('./src/core/sim.js'), import('./src/audio/fanfare.js')]); const lv = [...Array(F.TOP + 1)].map((_, i) => { const s = F.score(i); return [s.list.length, s.len, s.list.reduce((a, n) => a + n.v * n.len, 0)]; });
