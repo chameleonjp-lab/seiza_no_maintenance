@@ -54,13 +54,16 @@ export class Rabbit {
     if (stepped) this.sqV -= 1.1;
 
     // ばね: 体の伸び縮みと、耳の遅れ
-    this.sqV += (-this.sq * 250 - this.sqV * 10.5) * dt; this.sq += this.sqV * dt; this.sq = Math.max(-0.32, Math.min(0.32, this.sq));
-    // 柔らかさは動きだけで見せる。頭は体より遅れて弾み、走り出しと急に止まった時は逆へ少しかたむく。止まれば0にもどり、形は丸いまま
-    this.hdV += ((this.sq * 0.75 - this.hd) * 190 - this.hdV * 7) * dt; this.hd = Math.max(-0.2, Math.min(0.2, this.hd + this.hdV * dt));
+    const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; // 描画が遅い端末でも弾みが乱れないよう、細かく刻んで計算する
+    for (let k = 0; k < n; k++) {
+      this.sqV += (-this.sq * 250 - this.sqV * 10.5) * h; this.sq = Math.max(-0.32, Math.min(0.32, this.sq + this.sqV * h));
+      // 柔らかさは動きだけで見せる。頭は体より遅れて弾み、走り出しと急に止まった時は逆へ少しかたむく。止まれば0にもどり、形は丸いまま
+      this.hdV += ((this.sq * 0.75 - this.hd) * 190 - this.hdV * 7) * h; this.hd = Math.max(-0.2, Math.min(0.2, this.hd + this.hdV * h));
+    }
     const cf = Math.cos(this.face), sf = Math.sin(this.face), loc = [p.vx * cf - p.vz * sf, p.vx * sf + p.vz * cf];
-    for (let i = 0; i < 2; i++) { const a = Math.max(-0.7, Math.min(0.7, (loc[i] - this.was[i]) * 0.055)); this.was[i] = loc[i]; this.lagV[i] += -a * 5; this.lagV[i] += (-this.lag[i] * 150 - this.lagV[i] * 8) * dt; this.lag[i] = Math.max(-0.22, Math.min(0.22, this.lag[i] + this.lagV[i] * dt)); }
+    for (let i = 0; i < 2; i++) { const a = Math.max(-0.7, Math.min(0.7, (loc[i] - this.was[i]) * 0.055)); this.was[i] = loc[i]; this.lagV[i] += -a * 5; for (let k = 0; k < n; k++) { this.lagV[i] += (-this.lag[i] * 150 - this.lagV[i] * 8) * h; this.lag[i] = Math.max(-0.22, Math.min(0.22, this.lag[i] + this.lagV[i] * h)); } }
     const earT = p.ground ? run * 0.75 : Math.max(-0.9, Math.min(0.9, p.vy * 0.11));
-    this.earV += ((earT - this.ear) * 170 - this.earV * 13) * dt; this.ear += this.earV * dt;
+    for (let k = 0; k < n; k++) { this.earV += ((earT - this.ear) * 170 - this.earV * 13) * h; this.ear += this.earV * h; }
 
     const stretch = p.ground ? 0 : Math.min(0.16, Math.abs(p.vy) * 0.018), still = sp < 0.4 && p.ground, sy = 1 + this.sq + stretch + (still ? Math.sin(t * 3) * 0.014 : 0);
     this.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));

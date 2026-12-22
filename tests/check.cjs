@@ -128,6 +128,11 @@ test('10個まとめて運ぶと+300点、ファンファーレは500点ごと�
     return { ten: TEN_BONUS, d: loadPoints(10) - loadPoints(9), d9: loadPoints(9) - loadPoints(8), step: [0, 499, 500, 999, 1000, 7300].map(F.levelOf).join(), bad: lv.map((v, i) => (i && (v[0] <= lv[i - 1][0] || v[1] < lv[i - 1][1] || v[2] <= lv[i - 1][2]) ? i : 0)).filter(Boolean).join() }; });
   ok(q.ten === 300 && q.d >= 300 && q.d9 < 300, JSON.stringify(q)); ok(q.step === '0,0,1,1,2,14', q.step); ok(!q.bad, '豪華にならない段: ' + q.bad); await p.done();
 });
+test('描画が遅くても、うさぎと星座の弾みが収まる', async (b) => {
+  const p = await open(b); await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 3000); await p.adv(6);
+  const q = await p.evaluate(() => { const r = __g.renderer, o = r.render, out = []; r.render = () => {}; for (const f of [60, 30, 15, 10, 4]) { const R = __g.rabbit; R.kick(4); R.earV = 6; R.lagV[0] = 2; __g.cast.list.forEach((m) => { m.sqV = 3; }); __g.cast.nextTalk = 1e9; for (let i = 0; i < f * 3; i++) __g.tick(1 / f); out.push([f, Math.max(Math.abs(R.sq), Math.abs(R.hd), Math.abs(R.lag[0]), Math.abs(R.ear), ...__g.cast.list.map((m) => Math.abs(m.sq)))]); } r.render = o; return out; });
+  ok(q.every(([, v]) => v < 0.02), JSON.stringify(q)); await p.done();
+});
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
   const q = list.filter(([n], i) => !only.length || only.includes(String(i)));
