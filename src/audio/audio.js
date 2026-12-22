@@ -13,23 +13,35 @@ const LEAD = [ // 4小節ぶん(8分音符)
 ];
 const SCALE = [74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98, 100];
 
+function newContext() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try { return new AC(); } catch { return null; }
+}
+
 export class Sound {
   constructor(muted) { this.muted = muted; this.ctx = null; this.playing = false; this.shift = 0; this.hot = false; this.kind = 't0'; this.strings = new Map(); }
 
   // 自動再生できない環境では、最初の操作で同じコンテキストを再開する
-  unlock() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      try { this.ctx = new AC(); } catch { return; }
-      const c = this.ctx;
+  unlock(rebuild = false) {
+    const old = this.ctx;
+    const c = rebuild || !old || old.state === 'closed' ? newContext() : null;
+    if (c) {
+      // 作り直せた時だけ古い出力を切る。新しい時計に以前の曲の予約時刻を持ち込まない。
+      if (old && old.state !== 'closed') {
+        this.output.disconnect();
+        old.close().catch(() => {});
+      }
+      this.ctx = c;
+      this.bus = null; this.strings.clear();
+      this.next = c.currentTime + 0.05;
       // 一時停止中もボタン音だけ鳴らせるよう、全体の音量とゲーム音を分ける。
       this.output = c.createGain(); this.output.gain.value = this.muted ? 0 : LEVEL;
       this.master = c.createGain(); this.master.gain.value = this.held ? 0 : 1;
       this.master.connect(this.output);
       const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
       this.output.connect(comp).connect(c.destination);
-      this.music = c.createGain(); this.music.gain.value = 0.55; this.music.connect(this.master);
+      this.music = c.createGain(); this.music.gain.value = this.musicLevel ?? 0.55; this.music.connect(this.master);
       this.fx = c.createGain(); this.fx.gain.value = 0.8; this.fx.connect(this.master);
       const d = c.createDelay(1), fb = c.createGain(), wet = c.createGain(), lp = c.createBiquadFilter();
       d.delayTime.value = 0.375; fb.gain.value = 0.34; wet.gain.value = 0.3; lp.type = 'lowpass'; lp.frequency.value = 2600;
@@ -38,7 +50,7 @@ export class Sound {
       const ch = this.noise.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
       this.waves();
     }
-    if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {});
+    if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed' && !document.hidden) this.ctx.resume().catch(() => {});
   }
   hold(on) {
     this.held = on;
@@ -48,7 +60,22 @@ export class Sound {
     if (hidden) this.ctx?.suspend().catch(() => {});
     else this.unlock();
   }
-  setMuted(m) { this.muted = m; if (this.ctx) this.output.gain.setTargetAtTime(m ? 0 : LEVEL, this.now, 0.015); }
+  get homePlaying() {
+    return this.ctx?.state === 'running' && !this.held && this.playing && this.track === 'home';
+  }
+  setMuted(m, home = false) {
+    this.muted = m;
+    if (!m) {
+      // アプリ復帰時は running のまま無音になることもある。ホームで音を入れた時は
+      // タップの処理中に出力を作り直し、曲と効果音を同じ出力に接続する。
+      this.unlock(home);
+      if (home) {
+        this.hold(false);
+        this.startMusic('home', true);
+      }
+    }
+    if (this.ctx) this.output.gain.setTargetAtTime(m ? 0 : LEVEL, this.now, 0.015);
+  }
 
   waves() {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
@@ -117,10 +144,10 @@ export class Sound {
   }
   sample() { if (!this.ctx) return; const t = this.now + 0.03; [74, 78, 81, 86, 81, 90].forEach((m, i) => this.bell(m, t + i * 0.15, 0.24, i === 5 ? 1.1 : 0.4)); } // 着替え画面のためし聞き
 
-  duck(v) { if (this.ctx) this.music.gain.setTargetAtTime(v, this.now, 0.12); }
+  duck(v) { this.musicLevel = v; if (this.ctx) this.music.gain.setTargetAtTime(v, this.now, 0.12); }
   season(k) { this.shift = SHIFT[k] || 0; }
-  startMusic(track = 'play') {
-    if (this.playing && this.track === track) return;
+  startMusic(track = 'play', restart = false) {
+    if (!restart && this.playing && this.track === track) return;
     this.track = track; this.playing = true; this.i = 0;
     this.duck(track === 'home' ? 0.42 : 0.55);
     this.next = this.now + 0.05;

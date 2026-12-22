@@ -676,9 +676,9 @@ function tick(raw, live) {
 // ボタンの生成・差し替え前に1度だけ鳴らす。ページ送り・着替えは専用の効果音を使う。
 document.addEventListener('click', e => {
   const control = e.target.closest('button, a[href]');
-  if (!control || control.disabled) return;
+  if (!control || control.disabled || control.matches('.mute')) return;
   sound.unlock();
-  if (!control.matches('.mute, #prev, #next, #dlist button, #unwear')) sound.ui();
+  if (!control.matches('#prev, #next, #dlist button, #unwear')) sound.ui();
 }, true);
 const on = (id, fn) => $(id).addEventListener('click', fn);
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
@@ -688,7 +688,13 @@ on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pi
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
 function drawMute() { for (const m of mutes) { put(m, `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`); m.setAttribute('aria-pressed', String(!save.data.muted)); } }
-function toggleMute() { save.data.muted = !save.data.muted; sound.setMuted(save.data.muted); drawMute(); save.store(); }
+function toggleMute() {
+  const home = mode === 'title';
+  // 表示が「音あり」でも音声が中断していれば、最初のひと押しで復旧する。
+  save.data.muted = !save.data.muted && (!home || sound.homePlaying);
+  sound.setMuted(save.data.muted, home);
+  drawMute(); save.store();
+}
 mutes.forEach(m => m.addEventListener('click', () => { toggleMute(); sound.ui(); }));
 
 // ---- 言葉 ----
@@ -710,7 +716,8 @@ on('guideclose', () => $('instructions').close());
 on('lang', () => { $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
 
 addEventListener('keydown', (e) => {
-  if (!e.repeat) sound.unlock();
+  const muteKey = e.code === 'KeyM' || (document.activeElement?.matches('.mute') && ['Enter', 'Space'].includes(e.code));
+  if (!e.repeat && !muteKey) sound.unlock();
   if (e.repeat || $('instructions').open || sharing.open) return; const onButton = document.activeElement?.matches('button, a[href]'), shown = (id) => !$(id).hidden;
   if (e.code === 'KeyM') toggleMute();
   else if (mode === 'op') { if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); opEnd(); } }
@@ -722,7 +729,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
   sound.visibility(document.hidden);
 });
-addEventListener('pagehide', pause); document.addEventListener('pointerup', () => sound.unlock()); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
+addEventListener('pagehide', pause);
+// 音ボタンでは click より先に再開すると、直前の中断を判別できなくなる。
+document.addEventListener('pointerup', e => { if (!e.target.closest('.mute')) sound.unlock(); });
+$('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, (e) => { if (e.target.id !== 'shareimg') e.preventDefault(); });
 
 try { await load(detect(save.data.lang)); } catch { await load('en'); }

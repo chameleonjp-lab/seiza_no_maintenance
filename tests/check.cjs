@@ -362,7 +362,9 @@ test('ホームの曲とボタン音、消音の記憶、プレイ中と一時�
   ok(q.playing && q.track === 'home' && !q.muted, 'ホームの曲がない');
   await p.click('#guide'); await p.click('#guideclose'); await p.click('#dress'); await p.click('#closecloset');
   await p.waitForFunction(() => __g.sound.ctx.state === 'running');
-  await p.waitForTimeout(400); await p.adv(0.1); q = await sound();
+  // 検査中は描画を止めているが音声の時計は進む。次の音符が予約されるまで曲を進める。
+  await p.waitForFunction(() => { __g.tick(1 / 15); return window.notes > 0; }, null, { polling: 40, timeout: 4000 });
+  q = await sound();
   ok(q.notes > 0 && q.clicks === 8, JSON.stringify(q));
   await p.click('nav .mute'); await p.click('#lang'); await p.click('#closelang');
   q = await sound(); ok(q.muted && q.clicks === 8, '消音中にボタン音');
@@ -426,6 +428,68 @@ test('マウスドラッグ中にスペースで跳び、画面を回転して�
     }));
     ok(okSize, '画面からはみ出た ' + width);
   }
+  await p.done();
+});
+test('ホームの音ボタンで中断・終了した音声と止まった曲を復旧できる', async b => {
+  const p = await open(b);
+  await p.click('#guide'); await p.click('#guideclose');
+  const button = p.locator('#title .mute');
+  for (const fault of ['suspend', 'interrupted', 'close', 'music']) {
+    await p.evaluate(async fault => {
+      const s = __g.sound;
+      if (fault === 'music') { s.hold(true); s.stopMusic(); }
+      else if (fault === 'interrupted') {
+        // 通話などで中断した WebKit を模擬。resume が戻らなくても復旧する。
+        await s.ctx.suspend();
+        Object.defineProperty(s.ctx, 'state', { value: 'interrupted' });
+        s.ctx.resume = () => new Promise(() => {});
+      } else await s.ctx[fault]();
+    }, fault);
+    await button.tap();
+    ok(await button.getAttribute('aria-pressed') === 'true', fault + ' の後に消音された');
+    await p.waitForFunction(() => __g.sound.ctx.state === 'running', null, { polling: 50, timeout: 4000 });
+    await p.adv(0.1);
+    ok(await p.evaluate(() => {
+      const s = __g.sound;
+      return !__g.save.data.muted && !s.muted && !s.held && s.playing && s.track === 'home' && s.next > s.now;
+    }), fault + ' の後にホームの曲が始まらない');
+  }
+  await p.done();
+});
+test('音ありのまま出力が切れても、音なし→音ありで曲とボタン音が戻る', async b => {
+  const p = await open(b);
+  await p.click('#guide'); await p.click('#guideclose');
+  const button = p.locator('#title .mute');
+  await p.evaluate(() => {
+    const s = __g.sound;
+    window.oldAudio = s.ctx;
+    s.output.disconnect();
+    s.next = s.now + 300;
+    const tone = s.tone.bind(s);
+    window.confirmed = false;
+    s.tone = (...args) => {
+      if (args[4]?.out === s.output && s.output.context !== oldAudio) window.confirmed = true;
+      tone(...args);
+    };
+  });
+  await button.click();
+  ok(await button.getAttribute('aria-pressed') === 'false', '消音できない');
+  await button.click();
+  ok(await p.evaluate(() => window.confirmed && !__g.save.data.muted), '新しい出力からボタン音が鳴らない');
+  await p.waitForFunction(() => oldAudio.state === 'closed' && __g.sound.ctx.state === 'running', null, { polling: 50, timeout: 4000 });
+  await p.evaluate(() => {
+    const s = __g.sound, a = s.ctx.createAnalyser();
+    s.music.connect(a);
+    const samples = new Float32Array(a.fftSize);
+    window.hasMusic = () => {
+      s.pump(); a.getFloatTimeDomainData(samples);
+      return samples.some(x => Math.abs(x) > 0.001);
+    };
+  });
+  await p.waitForFunction(() => hasMusic(), null, { polling: 40, timeout: 4000 });
+  await p.click('#start'); await p.adv(2); await p.click('#pause');
+  await p.click('#paused .mute'); await p.click('#paused .mute');
+  ok(await p.evaluate(() => __g.sound.held && __g.sound.track === 'play'), '一時停止中にホームの曲に変わった');
   await p.done();
 });
 (async () => {
