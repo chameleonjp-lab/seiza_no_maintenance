@@ -249,3 +249,6 @@ cir|El compás que traza círculos|Esta herramienta dibuja círculos. La pusiero
 nor|La escuadra que mide esquinas|Carpinteros y dibujantes la usan para trazar ángulos rectos y líneas rectas. Está en la Vía Láctea, cerca del Compás y del Triángulo Austral.|Gracias por tu corazón recto
 tel|El tubo largo para ver estrellas|Es un telescopio largo para mirar las estrellas. Antes era una constelación mayor, pero la hicieron más pequeña y algunas estrellas volvieron a sus vecinas.|Te veo muy bien desde lejos
 lep|La liebre a los pies del cazador|Una liebre se esconde en silencio a los pies del cazador Orión. Justo detrás está el gran perro, con la brillante Sirio. Una noche de invierno, busca las tres estrellas del cinturón de Orión y mira debajo. Allí corre una pequeña liebre, siempre por delante del perro.|¡Los conejos y liebres, unidos!
+guide|Cómo jugar
+shareNative|Elige X en el menú para compartir la imagen y el texto.
+shareUnavailable|Sin imagen. Puedes compartir el texto y el enlace.

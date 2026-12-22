@@ -249,3 +249,6 @@ cir|Lo strumento che traccia i cerchi|Questo strumento disegna cerchi. Fu messo 
 nor|La squadra che controlla gli angoli|Falegnami e disegnatori la usano per tracciare angoli retti e linee dritte. È nella Via Lattea, vicino al Compasso e al Triangolo Australe.|Grazie per il tuo cuore retto
 tel|Il lungo tubo per vedere le stelle|È un lungo telescopio per guardare le stelle. Un tempo era una costellazione più grande, poi fu ridotta e alcune stelle tornarono alle vicine.|Ti vedo bene anche da lontano
 lep|La lepre ai piedi del cacciatore|Una lepre si nasconde in silenzio ai piedi del cacciatore Orione. Subito dietro c'è il grande cane, con la brillante Sirio. In una notte d'inverno trova le tre stelle della cintura di Orione e guarda sotto. Lì corre una piccola lepre, sempre davanti al cane.|Noi orecchie lunghe siamo amici!
+guide|Come si gioca
+shareNative|Scegli X nel menu per condividere immagine e testo.
+shareUnavailable|Immagine non disponibile. Puoi condividere il testo e il link.

@@ -249,3 +249,6 @@ cir|Dụng cụ vẽ vòng tròn|Chiếc compa này dùng để vẽ hình tròn
 nor|Thước kiểm tra góc vuông|Thợ mộc và người vẽ kỹ thuật dùng nó để kẻ góc vuông và đường thẳng. Nó nằm trong dải Ngân Hà, gần Compa và Tam Giác Phương Nam.|Cảm ơn tấm lòng ngay thẳng
 tel|Ống dài để ngắm sao|Đây là chiếc kính viễn vọng dài để ngắm sao. Trước kia chòm sao này lớn hơn, sau được thu nhỏ và vài ngôi sao trở về chòm láng giềng.|Ở xa mình vẫn thấy bạn
 lep|Chú thỏ dưới chân thợ săn|Một con thỏ lặng lẽ trốn dưới chân thợ săn Orion. Ngay phía sau là con chó lớn với ngôi sao sáng Sirius. Vào một đêm đông, hãy tìm ba ngôi sao trên thắt lưng Orion rồi nhìn xuống dưới. Một chú thỏ nhỏ đang chạy giữa các vì sao, luôn ở trước con chó.|Hội tai dài tụi mình!
+guide|Cách chơi
+shareNative|Chọn X trong menu chia sẻ để gửi ảnh và văn bản.
+shareUnavailable|Không tạo được ảnh. Bạn vẫn có thể chia sẻ văn bản và liên kết.

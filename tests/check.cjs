@@ -5,7 +5,14 @@ const list = []; const test = (n, f) => list.push([n, f]);
 const ok = (v, m) => { if (!v) throw new Error(m); };
 async function open(b, o = {}, init) {
   const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ja-JP', ...o }), p = await c.newPage(), bad = []; if (o.miss) await p.route(`**/${o.miss}.bin`, (r) => r.abort());
-  p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => bad.push('読めない ' + r.url())); p.on('request', (r) => { if (!r.url().startsWith(URL0) && !/^(blob|data|about):/.test(r.url())) bad.push('外部 ' + r.url()); });
+  p.expectedFailures = new Set();
+  p.missingModels = ids => p.route('**/assets/models/*.bin', route => {
+    const url = route.request().url();
+    if (!ids.includes(url.split('/').pop().slice(0, -4))) return route.continue();
+    p.expectedFailures.add(url);
+    return route.fulfill({ status: 404, body: '' });
+  });
+  p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => { if (!p.expectedFailures.has(r.url())) bad.push('読めない ' + r.url()); }); p.on('request', (r) => { if (!r.url().startsWith(URL0) && !/^(blob|data|about):/.test(r.url())) bad.push('外部 ' + r.url()); });
   if (init) await p.addInitScript(init);
   p.boot = async () => { await p.goto(URL0 + '?test=1' + (o.op ? '&op=1' : '')); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
@@ -42,7 +49,7 @@ test('88星座すべてに、こわれていないモデルがある', async (b)
   ok(!bad.length, bad.join()); await p.done();
 });
 test('星座のモデルが読めなくても、結果まで進める', async (b) => {
-  const p = await open(b); await p.route('**/assets/models/*.bin', (r) => r.fulfill({ status: 404 })); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.sim.launches = ['leo', 'uma']; __g.sim.score = 3000; __g.setLeft(0.05); }); await p.adv(24);
+  const p = await open(b); await p.missingModels(['leo', 'uma', 'cloud']); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.sim.launches = ['leo', 'uma']; __g.sim.score = 3000; __g.setLeft(0.05); }); await p.adv(24);
   ok(await p.isEnabled('#retry'), '結果が出ない'); await p.waitForFunction('__g.res.file'); ok((await p.locator('#made canvas').count()) === 2, '星図での代わりが出ない'); await p.done();
 });
 test('圧縮を戻す機能がない端末でも始められる', async (b) => {
@@ -88,7 +95,7 @@ test('日本語の漢字は、入れてある日本語の字で描く', async (b
 });
 test('スマートフォンのシェア: 画像と文をいっしょに渡す', async (b) => {
   const p = await open(b, {}, () => { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files[0], i = await createImageBitmap(f); window.__s = { text: d.text, type: f.type, size: f.size, w: i.width, h: i.height, act: navigator.userActivation.isActive }; }; });
-  await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 5400); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.waitForFunction('window.__s');
+  await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 5400); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.click('#sharego'); await p.waitForFunction('window.__s');
   const s = await p.evaluate('window.__s'); ok(s.type === 'image/png' && s.w === 1200 && s.h === 630 && s.size > 1e5 && s.act, JSON.stringify(s)); ok(s.text.includes('5,400') && s.text.includes('2'), s.text); await p.done();
 });
 test('パソコンのシェア: 画像を写し、Xの投稿画面を開く', async (b) => {
@@ -143,7 +150,7 @@ test('専用の結果からホームへ戻ると、エンディングが1回だ�
 });
 test('エンディングは、飛ばしても、モデルが読めなくても、兎座が入ってホームへ戻る', async (b) => {
   const p = await open(b); await p.evaluate(give87({ grand: true })); await p.click('#start'); await p.adv(2); await p.click('#pause'); await p.click('#home'); await p.adv(2); await p.click('#opskip'); ok(await p.evaluate(() => __g.mode === 'title' && __g.save.has('lep') && __g.save.data.ended), '飛ばした時'); await p.boot(); ok((await p.textContent('#bookn')) === '88/88' && !(await p.evaluate(() => document.querySelector('#ending').classList.contains('new'))), '読み直し'); await p.done();
-  const c = await open(b, {}); await c.route('**/{cnc,cloud,w5,uma}.bin', (r) => r.fulfill({ status: 404, body: '' })); await c.evaluate(give87({ grand: true })); await c.click('#ending'); await c.adv(60); ok(await c.evaluate(() => __g.ending.hold && __g.save.has('lep')), 'モデルが読めない時'); await c.keyboard.press('Enter'); ok(await c.evaluate(() => __g.mode === 'title'), 'キー'); await c.done();
+  const c = await open(b, {}); await c.missingModels(['cnc','cloud','w5','uma']); await c.evaluate(give87({ grand: true })); await c.click('#ending'); await c.adv(60); ok(await c.evaluate(() => __g.ending.hold && __g.save.has('lep')), 'モデルが読めない時'); await c.keyboard.press('Enter'); ok(await c.evaluate(() => __g.mode === 'title'), 'キー'); await c.done();
 });
 test('新しい星座の枠は点滅し、右上に New! が出る。見たあとは消える', async (b) => {
   const p = await open(b); await p.click('#start'); await p.adv(2); await p.evaluate((f) => { window.__c = 0; new Function('return (' + f + ')()')(); }, carry.toString()); await p.evaluate(async () => { const { PAD } = await import('./src/core/sim.js'), g = __g.sim; g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }); await p.adv(7); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(14);
@@ -236,6 +243,65 @@ test('日本語の画面: 漢字には必ず読みが付き、印がそのまま
   await p.click('#book'); await look('図鑑'); await p.locator('.cell:not(.no)').first().click(); for (let i = 0; i < 45; i++) { await look(`図鑑${i}`); await p.evaluate(() => document.querySelector('#next').click()); } await p.click('#closepage'); await p.click('#closebook');
   await p.click('#start'); await p.adv(2.5); await look('遊び'); await p.click('#pause'); await look('休み'); await p.click('#resume'); await p.finish(['uma', 'ser', 'men'], 9000); await look('結果'); await p.evaluate(() => { document.querySelector('#unlock').hidden = true; }); await p.waitForFunction('__g.res.file'); await p.click('#share'); await look('シェア');
   ok(!bad.length, [...new Set(bad)].slice(0, 8).join(' / ')); await p.done();
+});
+test('遊び方は小画面でも読め、閉じても勝手に再開しない', async b => {
+  const p = await open(b, { viewport: { width: 320, height: 568 } });
+  await p.click('#guide');
+  ok(await p.isVisible('#instructions') && await p.locator('.how li').count() === 3, '遊び方');
+  ok((await p.innerText('.manual')).includes('タップ'), 'タッチ操作');
+  for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+    await p.setViewportSize({ width, height });
+    await p.locator('#bonus').scrollIntoViewIfNeeded();
+    ok(await p.evaluate(() => {
+      const manual = document.querySelector('.manual'), close = document.querySelector('#guideclose').getBoundingClientRect();
+      return manual.scrollWidth <= manual.clientWidth && close.top >= 0 && close.right <= innerWidth &&
+        document.querySelector('#bonus').getBoundingClientRect().bottom <= innerHeight;
+    }), '見切れ ' + width);
+  }
+  await p.keyboard.press('Escape'); await p.click('#start'); await p.adv(3);
+  await p.click('#pause'); await p.click('#pauseguide');
+  const left = await p.evaluate(() => __g.sim.left);
+  await p.keyboard.press('KeyP'); ok(await p.isVisible('#instructions'), 'Pで再開');
+  await p.keyboard.press('Escape'); await p.waitForSelector('#instructions', { state: 'hidden' });
+  ok(await p.isVisible('#paused') && left === await p.evaluate(() => __g.sim.left), '説明中に再開');
+  await p.click('#resume'); await p.done();
+});
+test('端末共有の取消・拒否とコピー拒否でも保存とXへのリンクが残る', async b => {
+  const p = await open(b, {}, () => {
+    navigator.canShare = () => true;
+    navigator.share = async () => { throw new DOMException('', window.denied ? 'NotAllowedError' : 'AbortError'); };
+    navigator.clipboard.write = async () => { throw new Error('denied'); };
+    window.open = () => { window.openedX = true; };
+  });
+  await p.click('#start'); await p.adv(2); await p.finish(['uma'], 3210);
+  await p.click('#share'); await p.click('#sharego');
+  ok(await p.isEnabled('#sharego'), '取り消しで再共有できない');
+  await p.evaluate(() => { window.denied = true; }); await p.click('#sharego');
+  await p.waitForSelector('#sharego', { state: 'hidden' });
+  ok(await p.isVisible('#sharesave') && !await p.evaluate(() => window.openedX), '勝手に投稿画面へ移動');
+  const text = new URL(await p.getAttribute('#sharelink', 'href')).searchParams.get('text');
+  ok(text.includes('3,210') && text.endsWith('https://chameleonjp.com/usagi_no_hoshihiroi/') && !/[《》]/.test(text), text);
+  await p.click('#shareclose'); await p.waitForFunction(() => !document.querySelector('#shareimg').hasAttribute('src'));
+  await p.done();
+});
+test('PNGの生成失敗時は壊れた画像や保存操作を出さない', async b => {
+  const p = await open(b, {}, () => { HTMLCanvasElement.prototype.toBlob = cb => cb(null); });
+  await p.click('#start'); await p.adv(2); await p.finish([], 0); await p.adv(6);
+  await p.click('#share');
+  ok(await p.isVisible('#sharelink') && await p.isHidden('#shareimg') && await p.isHidden('#sharesave') &&
+     await p.isHidden('#sharego') && (await p.textContent('#sharemsg')).includes('れません'), '画像なしの共有');
+  await p.keyboard.press('Escape'); await p.click('#retry'); await p.done();
+});
+test('共有パネルを閉じた後にコピーが終わっても別窓を開かない', async b => {
+  const p = await open(b, {}, () => {
+    navigator.clipboard.write = () => new Promise(resolve => { window.complete = resolve; });
+    window.open = () => { window.openedX = true; };
+  });
+  await p.click('#start'); await p.adv(2); await p.finish(['uma'], 1234);
+  await p.click('#share'); await p.click('#sharego'); await p.click('#shareclose');
+  await p.evaluate(() => window.complete());
+  ok(!await p.evaluate(() => window.openedX), '遅れて開いた');
+  await p.done();
 });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;

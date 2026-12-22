@@ -249,3 +249,6 @@ cir|Çember çizen alet|Bu alet çember çizer. Diğer çizim aletleriyle birlik
 nor|Köşeleri denetleyen gönye|Marangozlar ve çizimciler onunla dik açı ve düz çizgi çizer. Samanyolu’nda, Pergel ile Güney Üçgeni’nin yakınındadır.|Dürüst kalbin için sağ ol
 tel|Yıldızlar için uzun boru|Bu, yıldızlara bakmak için uzun bir teleskoptur. Eskiden daha büyüktü, sonra küçültüldü ve bazı yıldızlar komşularına döndü.|Seni uzaktan bile görüyorum
 lep|Avcının ayağındaki tavşan|Avcı Orion’un ayağının dibinde bir tavşan sessizce saklanır. Hemen arkasında parlak Sirius’uyla büyük köpek vardır. Bir kış gecesi Orion’un kemerindeki üç yıldızı bul ve altına bak. Orada küçük bir tavşan koşar, hep köpeğin önünde.|Biz uzun kulaklılar dostuz!
+guide|Nasıl oynanır
+shareNative|Görseli ve metni göndermek için paylaşım menüsünden X’i seç.
+shareUnavailable|Görsel oluşturulamadı. Metni ve bağlantıyı paylaşabilirsin.

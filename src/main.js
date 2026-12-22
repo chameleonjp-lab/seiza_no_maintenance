@@ -116,11 +116,13 @@ function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text)
 const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catch { /* 振動なし */ } };
 
 // ---- 進行 ----
-function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; lifts = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); hideArt(); $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
+function clearView() {
+  $('sharing').close(); shotDue = 0; res = null;
+  trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; lifts = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); hideArt(); $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
 // ---- オープニングとエンディング ---- オープニングは初めて遊ぶ時、エンディングは87の星座を帰した結果のあとホームへ戻る時に、1回だけ流す。どちらも題の画面から、もう一度見られる
 let opReplay = false, opLine = null, lead = '', film = opening, step = 0;
 function opStart(replay, f = opening) {
-  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); film = f; if (f === ending) { world.setTheme('spring'); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet', 'books', 'page']) $(id).hidden = true; } $('op').hidden = false; $('op').className = ''; $('reg').className = ''; put($('opskip'), T('opSkip')); $('talk').classList.remove('on'); film.start(); document.activeElement?.blur?.();
+  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); film = f; if (f === ending) { world.setTheme('spring'); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet', 'books', 'page']) $(id).hidden = true; } $('op').hidden = false; $('op').className = ''; $('reg').className = ''; put($('opskip'), T('opSkip')); $('talk').classList.remove('on'); film.start(); document.activeElement?.blur?.();
 }
 function opEnd() {
   if (mode !== 'op') return; film.stop(); $('op').hidden = true; opLine = null; $('white').style.opacity = 0; if (film === ending) { enroll(); save.data.ended = true; save.store(); rabbit.wear(save.data.wear); toTitle(); again($('veil')); return; } save.data.opened = true; save.store(); again($('veil')); camSet = false; glows.parts = [];
@@ -145,7 +147,7 @@ function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
   sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; thornSeen = false; hudKey = ''; hudTime = -1; bigSeen = 0;
   power = flash = shake = freeze = wait = slowmo = 0; ready = 1.5; mode = 'ready'; setScreen('play');
-  for (const id of ['result', 'paused', 'books', 'page', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true;
+  for (const id of ['result', 'paused', 'books', 'page', 'unlock', 'grand', 'closet']) $(id).hidden = true;
   world.setTheme(sim.season.id); sound.season(SEASONS.indexOf(sim.season)); sound.hot = false; sim.cons.forEach((c) => tex(c.id));
   $('score').textContent = '0'; $('time').textContent = START_TIME; document.querySelector('.time').classList.remove('last'); hint('');
   drawHud(); input.reset(); input.used = { move: false, jump: false }; input.enabled = true; banner(T('ready')); sound.ready(); document.activeElement?.blur?.();
@@ -153,7 +155,7 @@ function startGame() {
 function toTitle() {
   token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.stopMusic(); sound.hold(false); clearView(); hint(''); wait = 0;
   if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
-  sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
+  sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
   $('bookn').textContent = `${save.count}/${TOTAL}`; put($('titlebest'), save.data.best ? T('best', { n: N(save.data.best) }) : '');
@@ -345,33 +347,82 @@ function makeCard() { shotDue = token; }
 // 立体の場面を、共有画像の大きさで1枚だけ写す
 function takeShot() {
   const my = shotDue; shotDue = 0; const pos = camera.position.clone(), quat = camera.quaternion.clone(), hide = [glows.mesh, ribbons.mesh, ...stars.map((s) => s.mesh)];
+  const visible = hide.map(m => m.visible);
   let shot = null, thumbs = null; const lack = new Set(), copy = () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c; };
   try {
     renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); camera.clearViewOffset(); lens(1200, 630, 1); hide.forEach((m) => (m.visible = false));
     const [x, y] = cast.frame(camera, res.grand ? [30, 100, 540, 385] : [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
     if (res.made.length) { res.made.slice(48).forEach((id) => lack.add(id)); res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95) || lack.add(id)); thumbs = copy(); }
   } catch { shot = null; }
-  hide.forEach((m) => (m.visible = true)); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
+  hide.forEach((m, i) => (m.visible = visible[i])); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
   if (my === token && res) { res.shot = shot; res.thumbs = thumbs; res.lack = lack; resultText(); buildCard(); }
 }
 async function buildCard() { // 言語を変えた時も作り直す。古い結果の画像は使わない
   if (!res) return; const r = res, tag = (r.tag = {}); $('share').disabled = true;
-  const imgs = new Map(await Promise.all((r.grand ? FALLEN : r.made.slice(-8).filter((id) => !r.thumbs || r.lack.has(id))).map(async (id) => [id, await art(id)])));
-  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: FALLEN, imgs }) : Share.drawCard({ imgs, score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
-  if (r !== res || r.tag !== tag) return; r.file = f; $('share').disabled = false;
+  let file = null;
+  try {
+    const ids = r.grand ? FALLEN : r.made.slice(-8).filter(id => !r.thumbs || r.lack.has(id));
+    const imgs = new Map();
+    // 絵の読み込みが止まっても、星図で代用して共有できるようにする。
+    await Promise.race([
+      Promise.all(ids.map(async id => imgs.set(id, await art(id)))),
+      new Promise(resolve => setTimeout(resolve, 2000))
+    ]);
+    if (r !== res || r.tag !== tag) return;
+    const card = r.grand
+      ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids, imgs })
+      : Share.drawCard({ imgs, score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] });
+    file = await Share.toFile(card);
+  } catch { /* 画像を作れないときも投稿用リンクは使える */ }
+  if (r !== res || r.tag !== tag) return;
+  r.file = file; $('share').disabled = false;
 }
-async function share() {
-  if (!res) return; sound.ui(); const text = Share.shareText(res), f = res.file;
-  if (Share.canSend(f)) { try { await navigator.share({ files: [f], text }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-  if (shareSrc) URL.revokeObjectURL(shareSrc); shareSrc = f ? URL.createObjectURL(f) : ''; $('shareimg').src = shareSrc; $('shareimg').alt = text; $('sharesave').hidden = !f; copied = false; shareWords(); $('sharing').hidden = false;
+
+const sharing = $('sharing');
+let shareSrc = '';
+function share() {
+  if (!res || sharing.open) return;
+  releasePreview();
+  sound.ui();
+  const text = Share.shareText(res), file = res.file, native = Share.canSend(file);
+  const img = $('shareimg'), go = $('sharego');
+  img.hidden = $('sharesave').hidden = go.hidden = !file;
+  if (file) {
+    shareSrc = URL.createObjectURL(file);
+    img.src = shareSrc; img.alt = text;
+  }
+  $('sharelink').href = Share.xLink(text);
+  put($('sharemsg'), T(!file ? 'shareUnavailable' : native ? 'shareNative' : 'shareHow'));
+  put(go, T(native ? 'share' : 'shareGo'));
+  go.disabled = false;
+  go.onclick = async () => {
+    const src = shareSrc;
+    go.disabled = true;
+    try {
+      if (native) {
+        try { await navigator.share({ files: [file], text }); return; }
+        catch (e) { if (e?.name === 'AbortError') return; }
+      }
+      if (!sharing.open || src !== shareSrc) return;
+      const copied = await Share.copy(file);
+      if (!sharing.open || src !== shareSrc) return;
+      put($('sharemsg'), T(copied ? 'shareCopied' : 'shareNoCopy'));
+      // ブラウザが別窓を止めても、下のリンクから開き直せる。
+      if (copied) window.open($('sharelink').href, '_blank', 'noopener,noreferrer');
+      go.hidden = true;
+      $('sharelink').focus({ preventScroll: true });
+    } finally {
+      if (src === shareSrc) go.disabled = false;
+    }
+  };
+  sharing.showModal();
+  sharing.scrollTop = 0;
 }
-let shareSrc = '', copied = false;
-function shareWords(msg) { put($('sharemsg'), msg || T('shareHow')); put($('sharego'), T(copied ? 'shareOpen' : 'shareGo')); }
-async function shareGo() {
-  if (!res) return; const link = Share.xLink(Share.shareText(res));
-  if (!copied) { copied = !!res.file && (await Share.copy(res.file)); if (!copied) { shareWords(T('shareNoCopy')); put($('sharego'), T('shareOpen')); copied = true; return; } shareWords(T('shareCopied')); }
-  window.open(link, '_blank', 'noopener');
+function releasePreview() {
+  if (shareSrc) URL.revokeObjectURL(shareSrc);
+  shareSrc = ''; $('shareimg').removeAttribute('src'); $('sharego').onclick = null;
 }
+sharing.addEventListener('close', () => { if (!sharing.open) releasePreview(); });
 
 // ---- 出来事への反応 ----
 function handle(e) {
@@ -591,7 +642,7 @@ function tick(raw, live) {
 const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); fn(); });
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
 on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', () => { sound.ui(); goHome(); }); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
-on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
+on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => sharing.close()); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
 on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
@@ -602,18 +653,26 @@ mutes.forEach((m) => m.addEventListener('click', () => { if ($('paused').hidden)
 // ---- 言葉 ----
 function words() { // 言葉だけを置きかえる。遊びの状態には触れない
   document.title = plain(T('title')); for (const e of document.querySelectorAll('[data-t]')) put(e, e.matches('p,.how *') ? phrase(T(e.dataset.t)) : T(e.dataset.t)); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', plain(T(e.dataset.ta))); $('view').setAttribute('aria-label', plain(T('title')));
+  for (const e of document.querySelectorAll('[data-control]')) put(e, phrase(T(e.dataset.control + (touchy ? 'T' : 'K'))));
+  put($('bonus'), phrase(T('hTen', { m: MAX_TAIL, n: TEN_BONUS })));
   drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (closet.open) closet.render(); giftWords(); grandWords(); if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
   $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', id === 'ja' ? '日本語《にほんご》' : name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }
+for (const id of ['guide', 'pauseguide']) on(id, () => {
+  sound.ui(); $('instructions').showModal();
+  document.querySelector('.manual').scrollTop = 0;
+});
+on('guideclose', () => $('instructions').close());
+
 on('lang', () => { sound.ui(); $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
 
 addEventListener('keydown', (e) => {
-  if (e.repeat) return; const onButton = document.activeElement?.tagName === 'BUTTON', shown = (id) => !$(id).hidden;
+  if (e.repeat || $('instructions').open || sharing.open) return; const onButton = document.activeElement?.tagName === 'BUTTON', shown = (id) => !$(id).hidden;
   if (e.code === 'KeyM') toggleMute();
   else if (mode === 'op') { if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); opEnd(); } }
-  else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (shown('sharing')) $('sharing').hidden = true; else if (book.open) book.back(); else if (shown('unlock')) giftNext(); else if (closet.open) closeCloset(); else if (shown('paused')) resume(); else pause(); }
+  else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (book.open) book.back(); else if (shown('unlock')) giftNext(); else if (closet.open) closeCloset(); else if (shown('paused')) resume(); else pause(); }
   else if (shown('page') && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) book.go(e.code === 'ArrowLeft' ? -1 : 1);
-  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('sharing') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); play(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
+  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); play(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if ($('paused').hidden) sound.hold(true); } else if ($('paused').hidden && wait <= 0) sound.hold(false); });
 addEventListener('pagehide', pause); document.addEventListener('pointerup', () => { if ($('paused').hidden) sound.unlock(); }); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
@@ -622,5 +681,5 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false; if (!save.data.opened) want(WHO);
-const query = new URLSearchParams(location.search); if (query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
+const query = new URLSearchParams(location.search); if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });

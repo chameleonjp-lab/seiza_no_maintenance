@@ -249,3 +249,6 @@ cir|Alat pembuat lingkaran|Jangka ini untuk menggambar lingkaran. Ia ditempatkan
 nor|Penggaris siku pemeriksa sudut|Tukang kayu dan juru gambar memakainya untuk membuat sudut siku dan garis lurus. Letaknya di Bima Sakti, dekat Jangka dan Segitiga Selatan.|Terima kasih atas hati lurusmu
 tel|Tabung panjang untuk melihat bintang|Ini teleskop panjang untuk memandang bintang. Dulu rasinya lebih besar, lalu diperkecil, dan beberapa bintang kembali ke rasi tetangga.|Dari jauh pun kamu terlihat
 lep|Kelinci di kaki sang pemburu|Seekor kelinci bersembunyi diam-diam di kaki Orion sang pemburu. Tepat di belakangnya ada anjing besar dengan Sirius yang terang. Carilah tiga bintang sabuk Orion, lalu lihat ke arah kaki sang pemburu. Seekor kelinci kecil berlari di antara bintang, selalu di depan si anjing.|Kita sesama telinga panjang!
+guide|Cara bermain
+shareNative|Pilih X di menu berbagi untuk mengirim gambar dan teks.
+shareUnavailable|Gambar tidak tersedia. Kamu bisa membagikan teks dan tautan.

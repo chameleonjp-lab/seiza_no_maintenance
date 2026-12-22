@@ -44,11 +44,20 @@ export function drawGrand(d) {
   box(218, 126, T('score'), N(d.score) + T('pts')); box(358, 116, T('tries'), T('triesN', { n: N(d.n) }));
   c.strokeStyle = gold(0, H); c.lineWidth = 10; c.strokeRect(5, 5, W - 10, H - 10); return cv;
 }
-export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'hoshihiroi-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });
+export function toFile(cv) {
+  return new Promise(resolve => {
+    try {
+      cv.toBlob(blob => {
+        try { resolve(blob?.size ? new File([blob], 'hoshihiroi-score.png', { type: 'image/png' }) : null); }
+        catch { resolve(null); }
+      }, 'image/png');
+    } catch { resolve(null); }
+  });
+}
 export const PAGE = 'https://chameleonjp.com/usagi_no_hoshihiroi/'; // 公開先
 export function shareText(d) { return [plain(d.grand ? T('grandShare', { score: N(d.score), n: N(d.tries) }) : T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length })), PAGE].join('\n'); }
 export const xLink = (text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
-export function canSend(file) { try { return !!file && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] }); } catch { return false; } }
+export function canSend(file) { try { return !!file && typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] }); } catch { return false; } }
 export async function copy(blob) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch { return false; } }
 export function saveFile(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
