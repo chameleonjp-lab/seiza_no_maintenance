@@ -50,7 +50,7 @@ export class Cast {
     this.list.forEach((m, i) => {
       const a = (this.age - m.at) / 0.85; m.g.visible = a > 0; if (a <= 0) return;
       const k = Math.min(1, a), y = m.fly ? (1 - back(k)) * 8 : (1 - k * k) * 9; if (k >= 1 && !m.down) { m.down = true; m.sqV = -5; hooks.land(i, m); }
-      m.sqV += (-m.sq * 190 - m.sqV * 7) * dt; m.sq = Math.max(-0.4, Math.min(0.3, m.sq + m.sqV * dt)); m.talk = Math.max(0, m.talk - dt);
+      for (let n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; n > 0; n--) { m.sqV += (-m.sq * 190 - m.sqV * 7) * h; m.sq = Math.max(-0.4, Math.min(0.3, m.sq + m.sqV * h)); } m.talk = Math.max(0, m.talk - dt);
       const q = m.talk > 0 ? 1.9 - m.talk : 0, bow = m.talk > 0 && q > 0.75 ? Math.sin(Math.min(1, (q - 0.75) / 0.85) * Math.PI) : 0, jump = m.talk > 0 && q < 0.7 ? Math.abs(Math.sin((q / 0.7) * Math.PI * 2)) * 0.24 : 0, s = 1 + m.sq + Math.sin(t * 2.4 + i * 1.7) * 0.014;
       m.g.position.set(m.p[0], m.p[1] + y + (m.fly ? Math.sin(t * 1.3 + i) * 0.05 : 0), m.p[2]); m.m.position.y = jump; m.m.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); m.m.rotation.set(bow * 0.5, m.face + Math.sin(t * 0.9 + i * 2) * 0.1 + (1 - k) * 5, Math.sin(t * 1.8 + i) * 0.025);
     });
