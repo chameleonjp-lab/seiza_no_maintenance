@@ -22,10 +22,49 @@ export function clean(d) {
 export class Save {
   constructor() {
     this.data = blank();
-    try { this.data = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch { /* 壊れた記録は使わない */ }
+    this.last = null;
+    this.refresh();
   }
-  local() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* 保存できなくても遊べる */ } }
-  store() { this.local(); }
+  // 古いタブで音や服を変えても、別のタブで見た案内や集めた星座を巻き戻さない。
+  refresh() {
+    let raw;
+    try { raw = localStorage.getItem(KEY); } catch { return false; }
+    if (raw === null || raw === this.last) return true;
+    const d = this.data;
+    let saved;
+    try { saved = clean(JSON.parse(raw)); }
+    catch { d.tutorialSeen = true; return true; }
+    const previous = clean(JSON.parse(this.last || 'null'));
+    for (const k of ['opened', 'tutorialSeen', 'spiked', 'grand', 'ended']) d[k] ||= saved[k];
+    for (const k of ['best', 'most', 'plays', 'told']) d[k] = Math.max(d[k], saved[k]);
+    for (const [id, entry] of Object.entries(saved.book)) {
+      if (!d.book[id] || d.book[id].n < entry.n) d.book[id] = entry;
+    }
+    d.noted = [...new Set([...d.noted, ...saved.noted])];
+    for (const k of ['season', 'muted', 'lang', 'wear', 'ship', 'tone']) {
+      if (d[k] === previous[k]) d[k] = saved[k];
+    }
+    this.last = raw;
+    return true;
+  }
+  local() {
+    if (!this.refresh()) return false;
+    try {
+      const raw = JSON.stringify(this.data);
+      localStorage.setItem(KEY, raw);
+      if (localStorage.getItem(KEY) !== raw) return false;
+      this.last = raw;
+      return true;
+    } catch { return false; }
+  }
+  store() { return this.local(); }
+  // 保存が禁止されている時は、毎回の自動表示を避けて「遊び方」から読めるようにする。
+  takeTutorial() {
+    this.refresh();
+    if (this.data.tutorialSeen || this.data.plays) return false;
+    this.data.tutorialSeen = true;
+    return this.store();
+  }
   add(id) { const b = (this.data.book[id] ||= { n: 0, first: new Date().toLocaleDateString('sv') }); b.n++; return b.n === 1; }
   note(...ids) { for (const id of ids) if (!this.data.noted.includes(id)) this.data.noted.push(id); this.store(); }
   has(id) { return !!this.data.book[id]; }
