@@ -12,7 +12,10 @@
 <meta property="og:image" content="https://chameleonjp.com/usagi_no_hoshihiroi/assets/images/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="うさぎの星拾い">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image:alt" content="うさぎの星拾い。月夜の島でロケットの前に立つ白いうさぎ">
+<meta name="twitter:image:alt" content="うさぎの星拾い。月夜の島でロケットの前に立つ白いうさぎ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="うさぎの星拾い">
 <meta name="twitter:description" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説つき。">
@@ -50,20 +53,32 @@
   <nav><button id="lang" class="pill" aria-haspopup="dialog">🌏Language</button><button class="pill mute"></button></nav>
   <header><p data-t="tagline"></p><h1 data-t="title"></h1></header>
   <div class="sheet">
-    <ol class="how">
-      <li><i class="ic stars"></i><b data-t="how1t"></b><span data-t="how1d"></span></li>
-      <li><i class="ic rocket"></i><b data-t="how2t"></b><span data-t="how2d"></span></li>
-      <li><i class="ic rock"></i><b data-t="how3t"></b><span data-t="how3d"></span></li>
-    </ol>
+    <button id="guide" aria-haspopup="dialog">
+      <span class="controls"><span data-control="hMove"></span><span data-control="hJump"></span></span>
+      <b><span data-t="guide"></span></b>
+    </button>
     <button id="start" class="main" disabled data-t="start"></button>
     <div class="row"><button id="book" class="sub"><span data-t="book"></span> <b id="bookn"></b></button><button id="dress" class="sub"><span data-t="dress"></span></button><button id="opening" class="sub" data-ta="opening" hidden>🎬</button><button id="ending" class="sub" data-ta="ending" hidden>🌟</button></div>
     <p id="titlebest"></p>
   </div>
 </section>
 
+<dialog id="instructions" class="panel" aria-labelledby="guideTitle">
+  <header><h2 id="guideTitle" data-t="guide"></h2><button id="guideclose" class="pill" data-t="close" autofocus></button></header>
+  <div class="manual">
+    <div class="controls"><b data-control="hMove"></b><b data-control="hJump"></b><span data-control="hSpin"></span></div>
+    <ol class="how">
+      <li><i class="ic stars"></i><b data-t="how1t"></b><span data-t="how1d"></span></li>
+      <li><i class="ic rocket"></i><b data-t="how2t"></b><span data-t="how2d"></span></li>
+      <li><i class="ic rock"></i><b data-t="how3t"></b><span data-t="how3d"></span></li>
+    </ol>
+    <p id="bonus"></p>
+  </div>
+</dialog>
+
 <section id="paused" class="screen dim" hidden>
   <div class="panel"><h2 data-t="paused"></h2><button id="resume" class="main" data-t="resume"></button>
-  <div class="row"><button id="again" class="sub" data-t="restart"></button><button id="home" class="sub" data-t="home"></button></div><button class="sub mute"></button></div>
+  <div class="row"><button id="again" class="sub" data-t="restart"></button><button id="home" class="sub" data-t="home"></button></div><button class="sub" id="pauseguide" aria-haspopup="dialog" data-t="guide"></button> <button class="sub mute"></button></div>
 </section>
 
 <section id="result" class="screen" hidden>
@@ -80,10 +95,11 @@
   </div>
 </section>
 
-<section id="sharing" class="screen dim" hidden>
-  <div class="panel wide"><h2 data-t="share"></h2><img id="shareimg" alt=""><p id="sharemsg" class="note" role="status"></p>
-  <button id="sharego" class="main"></button><div class="row"><button id="sharesave" class="sub" data-t="shareSave"></button><button id="shareclose" class="sub" data-t="close"></button></div></div>
-</section>
+<dialog id="sharing" class="panel wide" aria-labelledby="sharetitle">
+  <h2 id="sharetitle" data-t="share"></h2><img id="shareimg" alt=""><p id="sharemsg" class="note" role="status"></p>
+  <button id="sharego" class="main"></button>
+  <a id="sharelink" target="_blank" rel="noopener noreferrer" data-t="shareOpen"></a><div class="row"><button id="sharesave" class="sub" data-t="shareSave"></button><button id="shareclose" class="sub" data-t="close"></button></div>
+</dialog>
 
 <section id="books" class="screen book" hidden>
   <header><button id="closebook" class="pill" data-t="back"></button><h2 data-t="book"></h2><b id="bookn2"></b></header>

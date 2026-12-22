@@ -249,3 +249,6 @@ cir|Das Gerät, das Kreise zieht|Mit diesem Zirkel zeichnet man Kreise. Er steht
 nor|Der Winkel, der Ecken prüft|Zimmerleute und Zeichner ziehen damit rechte Winkel und gerade Linien. Er liegt in der Milchstraße, nahe dem Zirkel und dem Südlichen Dreieck.|Danke für dein ehrliches Herz
 tel|Das lange Rohr für die Sterne|Das ist ein langes Fernrohr zum Betrachten der Sterne. Das Sternbild war früher größer, wurde aber verkleinert, und einige Sterne kehrten zu den Nachbarn zurück.|Ich sehe dich auch von fern
 lep|Der Hase zu Füßen des Jägers|Zu Füßen des Jägers Orion versteckt sich still ein Hase. Gleich hinter ihm steht der große Hund mit dem hellen Sirius. Such in einer Winternacht die drei Gürtelsterne des Orion und schau darunter. Dort läuft ein kleiner Hase, immer dem Hund voraus.|Wir Langohren halten zusammen!
+guide|Spielanleitung
+shareNative|Wähle X im Teilen-Menü, um Bild und Text zu senden.
+shareUnavailable|Bild nicht verfügbar. Du kannst Text und Link teilen.

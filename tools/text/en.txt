@@ -249,3 +249,6 @@ cir|The compass that draws circles|This tool draws circles. It was placed beside
 nor|The square that checks corners|Carpenters and draftsmen use this tool to draw right angles and straight lines. It lies in the Milky Way, near the Compass and the Southern Triangle.|Thank you for your honest heart
 tel|The long tube for seeing stars|This is a long telescope for looking at the stars. It was once a larger constellation, but it was later made smaller and some of its stars went back to its neighbors.|I can see you from far away
 lep|The hare at the hunter's feet|A hare hides quietly at the feet of Orion the hunter. Just behind it is the great dog, with bright Sirius. On a winter night, find the three stars of Orion's belt and look below them. A small hare is running among the stars, keeping ahead of the dog.|We rabbits stick together!
+guide|How to play
+shareNative|Choose X in the share menu to send the image and text.
+shareUnavailable|Image unavailable. You can still share the text and link.

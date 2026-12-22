@@ -249,3 +249,6 @@ cir|L'outil qui trace les cercles|Cet outil dessine des cercles. Il fut placé p
 nor|L'équerre qui vérifie les angles|Les charpentiers et les dessinateurs s'en servent pour tracer des angles droits et des lignes droites. Elle est dans la Voie lactée, près du Compas et du Triangle austral.|Merci pour ton cœur droit
 tel|Le long tube pour voir les étoiles|C'est une longue lunette pour regarder les étoiles. La constellation était autrefois plus grande ; on l'a réduite, et des étoiles sont retournées à ses voisines.|Je te vois bien, même de loin
 lep|Le lièvre aux pieds du chasseur|Un lièvre se cache sans bruit aux pieds du chasseur Orion. Juste derrière lui se tient le grand chien, avec la brillante Sirius. Une nuit d'hiver, trouve les trois étoiles de la ceinture d'Orion et regarde en dessous. Un petit lièvre y court, toujours devant le chien.|Entre longues oreilles, on s'aide !
+guide|Comment jouer
+shareNative|Choisis X dans le menu de partage pour envoyer l’image et le texte.
+shareUnavailable|Image indisponible. Tu peux partager le texte et le lien.

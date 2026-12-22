@@ -249,3 +249,6 @@ cir|O compasso que traça círculos|Esta ferramenta desenha círculos. Foi posta
 nor|O esquadro que confere cantos|Carpinteiros e desenhistas o usam para traçar ângulos retos e linhas retas. Fica na Via Láctea, perto do Compasso e do Triângulo Austral.|Gosto do seu coração correto
 tel|O tubo comprido de ver estrelas|É um telescópio comprido para olhar as estrelas. Já foi uma constelação maior, mas depois ficou menor, e algumas estrelas voltaram para as vizinhas.|Vejo você bem, mesmo de longe
 lep|A lebre aos pés do caçador|Uma lebre se esconde quietinha aos pés do caçador Órion. Logo atrás está o grande cão, com a brilhante Sirius. Procure as três estrelas do cinto de Órion e olhe ao lado delas, na direção oposta a Betelgeuse. Ali corre uma pequena lebre, sempre à frente do cão.|Nós, orelhudos, somos uma turma!
+guide|Como jogar
+shareNative|Escolha X no menu para compartilhar a imagem e o texto.
+shareUnavailable|Imagem indisponível. Compartilhe o texto e o link.
