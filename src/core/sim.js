@@ -263,7 +263,7 @@ export class Sim {
       const d = Math.hypot(s.x - p.x, s.z - p.z);
       if (d >= prev - 0.25 && d <= s.r + 0.1) {
         if (p.y < 0.3) this.hurt(s.x, s.z);
-        else if (!s.jumped && p.inv <= 0) { s.jumped = true; p.inv = 0.3; this.stats.near++; this.add('extra', 20); this.emit('near', { x: p.x, y: p.y, z: p.z, jump: true }); }
+        else if (!s.jumped && p.inv <= 0) { s.jumped = true; this.stats.jumpedRing = true; p.inv = 0.3; this.stats.near++; this.add('extra', 20); this.emit('near', { x: p.x, y: p.y, z: p.z, jump: true }); }
       }
       if (s.r >= s.max) s.dead = true;
     }

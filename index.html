@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>星座のメンテナンス</title>
-<meta name="claude:search" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説、15言語。">
 <meta name="description" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説つき。">
+<link rel="canonical" href="https://chameleonjp.com/seiza_no_maintenance/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chameleonjp.com/seiza_no_maintenance/">
+<meta property="og:title" content="星座のメンテナンス">
+<meta property="og:description" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説つき。">
+<meta property="og:image" content="https://chameleonjp.com/seiza_no_maintenance/assets/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="星座のメンテナンス">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="星座のメンテナンス">
+<meta name="twitter:description" content="落ちてきた星座の星を集め、ロケットで打ち上げて空を直す、うさぎの60秒アクション。88星座の図鑑と伝説つき。">
+<meta name="twitter:image" content="https://chameleonjp.com/seiza_no_maintenance/assets/images/share.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1230">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23172560'/%3E%3Cpath d='M50 12q20 20 16 50H34q-4-30 16-50z' fill='%23fbf3e4'/%3E%3Cpath d='M50 12q9 9 13 21H37q4-12 13-21zM34 50L20 74l16-6zM66 50l14 24-16-6z' fill='%23e2544a'/%3E%3Ccircle cx='50' cy='45' r='7' fill='%236bd0ff'/%3E%3Cpath d='M41 66h18l-9 24z' fill='%23ffd257'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="vendor/three.module.js">
-<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="stylesheet" href="styles/style.css">
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="vendor/three/three.core.js">
 </head>
 <body data-screen="load">
 <canvas id="view" role="img"></canvas>
@@ -89,6 +101,6 @@
 </section>
 <section id="error" class="screen dim" hidden><div class="panel"><p id="errtext"></p></div></section>
 <noscript><p style="position:fixed;inset:40% 1em;color:#fff;text-align:center">JavaScript</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

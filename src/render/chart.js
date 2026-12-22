@@ -1,6 +1,6 @@
 // 星座の図。図鑑・結果・共有画像で使う平面の絵と、星の色。
-import { SKY } from './stars.js';
-import { starName } from './i18n.js';
+import { SKY } from '../core/stars.js';
+import { starName } from '../i18n/i18n.js';
 export const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 // 色指数から見た目の色へ（青白い星〜赤い星）
 export const starCol = (bv) => (bv < 0.3 ? mix([0.68, 0.80, 1], [0.95, 0.97, 1], Math.max(0, (bv + 0.3) / 0.6)) : mix([1, 0.96, 0.84], [1, 0.66, 0.42], Math.min(1, (bv - 0.3) / 1.4)));
@@ -8,7 +8,7 @@ export const css = (c, a = 1) => `rgba(${c.map((v) => Math.round(v * 255)).join(
 const imgs = new Map();
 export function art(id) {
   if (!SKY[id].a) return Promise.resolve(null);
-  if (!imgs.has(id)) imgs.set(id, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { imgs.delete(id); ok(null); }; i.src = new URL(`../art/${id}.webp`, import.meta.url).href; }));
+  if (!imgs.has(id)) imgs.set(id, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { imgs.delete(id); ok(null); }; i.src = new URL(`../../assets/art/${id}.webp`, import.meta.url).href; }));
   return imgs.get(id);
 }
 // 小さい図（線と星だけ）。lit: 光らせる星の番号の集まり。なければ全部

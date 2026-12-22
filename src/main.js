@@ -1,18 +1,18 @@
-import * as THREE from '../vendor/three.module.js';
-import { Sim, MAX_TAIL, PAD, loadPoints } from './sim.js';
-import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, inSeason } from './nights.js';
-import { SKY } from './stars.js';
-import { World, ROCKET, JARS } from './world.js';
-import { Rocket } from './rocket.js';
-import { Rabbit } from './rabbit.js';
-import { Glows, Ribbons, Markers, makeStars, makeRocks } from './fx.js';
-import { Sound } from './audio.js';
-import { Input } from './input.js';
-import { Save } from './save.js';
-import { LANGS, detect, load, lang, T, N, consName, legend } from './i18n.js';
-import { svg, starCol, mix } from './chart.js';
-import { Book } from './book.js';
-import * as Share from './share.js';
+import * as THREE from '../vendor/three/three.module.js';
+import { Sim, MAX_TAIL, PAD, loadPoints } from './core/sim.js';
+import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, inSeason } from './core/nights.js';
+import { SKY } from './core/stars.js';
+import { World, ROCKET, JARS } from './render/world.js';
+import { Rocket } from './render/rocket.js';
+import { Rabbit } from './render/rabbit.js';
+import { Glows, Ribbons, Markers, makeStars, makeRocks } from './render/fx.js';
+import { Sound } from './audio/audio.js';
+import { Input } from './core/input.js';
+import { Save } from './core/save.js';
+import { LANGS, detect, load, lang, T, N, consName, legend } from './i18n/i18n.js';
+import { svg, starCol, mix } from './render/chart.js';
+import { Book } from './ui/book.js';
+import * as Share from './ui/share.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,7 +23,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const WHITE = [1, 0.97, 0.88], RED = [1, 0.3, 0.2], GOLD = [1, 0.82, 0.36], SHADE = [0.01, 0.03, 0.08];
 const RANK_COLS = [['#a9bbe0'], ['#7fe3c0'], ['#74c9ff'], ['#c9a0ff', '#8fb4ff'], ['#ffe08a', '#ffb347'], ['#ff9ab8', '#ffe08a', '#8fe8c8', '#8fc4ff']];
 
-const save = new Save(() => { sound.setMuted(save.data.muted); titleInfo(); drawMute(); });
+const save = new Save();
 const sound = new Sound(save.data.muted);
 
 // ---- 描画の準備 ----
@@ -51,7 +51,7 @@ addEventListener('resize', resize); resize();
 const artTex = new Map(), loader = new THREE.TextureLoader();
 function tex(id) {
   if (!SKY[id].a) return null;
-  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); if (artTex.size > 24) { const [k, v] = artTex.entries().next().value; if (k !== id && k !== cine?.id) { v?.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
+  if (!artTex.has(id)) { artTex.set(id, null); loader.load(new URL(`../assets/art/${id}.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; artTex.set(id, t); if (artTex.size > 24) { const [k, v] = artTex.entries().next().value; if (k !== id && k !== cine?.id) { v?.dispose(); artTex.delete(k); } } }, undefined, () => artTex.delete(id)); }
   return artTex.get(id);
 }
 const artGeo = new THREE.BufferGeometry(); artGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); artGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2)); artGeo.setIndex([0, 1, 2, 0, 2, 3]);
@@ -153,7 +153,7 @@ let endingDue = false;
 function cineEnd() {
   addTime(); cine = null; rocket.reset(); artMesh.visible = false; $('cine').className = ''; flying = flying.filter((f) => f.to !== 'rocket');
   if (cineQ.length) { cineStart(); return; }
-  document.body.classList.remove('incine'); sound.duck(0.55); slowmo = 0.7; sim.player.inv = Math.max(sim.player.inv, 0.5); input.jump = false; drawHud(true); save.push();
+  document.body.classList.remove('incine'); sound.duck(0.55); slowmo = 0.7; sim.player.inv = Math.max(sim.player.inv, 0.5); input.jump = false; drawHud(true); save.store();
   if (seasonDue) { seasonShow(); }
 }
 let seasonDue = null;
@@ -466,5 +466,5 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); $('start').disabled = false;
-if (new URLSearchParams(location.search).has('test')) window.__g = { get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
+if (new URLSearchParams(location.search).has('test')) window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });

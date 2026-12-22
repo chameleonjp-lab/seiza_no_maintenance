@@ -1,5 +1,5 @@
 // 星座を運ぶロケット。発射台に立ち、打ち上げのたびに新しい1機がせり上がる。
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../../vendor/three/three.module.js';
 import { ROCKET } from './world.js';
 export class Rocket {
   constructor(scene) {

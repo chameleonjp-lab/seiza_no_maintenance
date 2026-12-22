@@ -1,5 +1,5 @@
 // まとめて描く光・線・地面の印・星。毎フレーム begin() → push() → end() で組み直す。
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../../vendor/three/three.module.js';
 
 const premul = {
   transparent: true, depthWrite: false,

@@ -1,16 +1,16 @@
-// i18n/src/<言語>.txt から i18n/<言語>.js を作る。数と、{n} などの差しこみ位置が日本語版とそろっているかも調べる。
+// tools/text/<言語>.txt から src/i18n/lang/<言語>.js を作る。数と、{n} などの差しこみ位置が日本語版とそろっているかも調べる。
 // 使い方: node tools/i18n.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { LANGS } from '../js/i18n.js';
-import { IDS } from '../js/nights.js';
-const root = new URL('../i18n/', import.meta.url), read = (l) => {
+import { LANGS } from '../src/i18n/i18n.js';
+import { IDS } from '../src/core/nights.js';
+const root = new URL('../src/i18n/lang/', import.meta.url), read = (l) => {
   const ui = {}, leg = {};
-  for (const line of readFileSync(new URL(`src/${l}.txt`, root), 'utf8').split('\n')) { if (!line.trim() || line.startsWith('#')) continue; const [k, ...v] = line.split('|'); if (IDS.includes(k)) leg[k] = v; else ui[k] = v.join('|'); }
+  for (const line of readFileSync(new URL(`text/${l}.txt`, import.meta.url), 'utf8').split('\n')) { if (!line.trim() || line.startsWith('#')) continue; const [k, ...v] = line.split('|'); if (IDS.includes(k)) leg[k] = v; else ui[k] = v.join('|'); }
   return { ui, leg };
 };
 const base = read('ja'), slots = (s) => (s.match(/\{\w\}/g) || []).sort().join(); let bad = 0;
 for (const [l] of LANGS) {
-  if (!existsSync(new URL(`src/${l}.txt`, root))) { console.log(l, '原稿なし'); bad++; continue; }
+  if (!existsSync(new URL(`text/${l}.txt`, import.meta.url))) { console.log(l, '原稿なし'); bad++; continue; }
   const d = read(l), e = [];
   for (const k in base.ui) if (!d.ui[k]) e.push(`${k} なし`); else if (slots(d.ui[k]) !== slots(base.ui[k])) e.push(`${k} の差しこみが違う`);
   for (const k in d.ui) if (!base.ui[k]) e.push(`${k} は余分`);

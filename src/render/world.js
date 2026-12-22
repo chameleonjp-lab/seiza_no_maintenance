@@ -1,6 +1,6 @@
 // 空・海・島・草木・修理小屋・星のびん。季節(テーマ)で色と木と舞うものが変わる。
-import * as THREE from '../vendor/three.module.js';
-import { WALK_A, WALK_B, edgeScale, islandNorm, PAD } from './sim.js';
+import * as THREE from '../../vendor/three/three.module.js';
+import { WALK_A, WALK_B, edgeScale, islandNorm, PAD } from '../core/sim.js';
 
 export const ROCKET = { x: 0, y: 0.35, z: -7.45 };
 export const JARS = [[2.45, -5.95], [3.12, -4.85], [3.62, -3.6]];

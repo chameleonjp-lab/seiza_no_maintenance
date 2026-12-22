@@ -1,5 +1,5 @@
 // 主人公: 赤いマフラーとつなぎの、星座を直すうさぎ。
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../../vendor/three/three.module.js';
 
 export class Rabbit {
   constructor(scene) {

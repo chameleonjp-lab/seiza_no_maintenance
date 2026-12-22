@@ -1,8 +1,8 @@
 // 星座図鑑。一覧と、1つずつのページ。
-import { SKY } from './stars.js';
-import { BOOK_ORDER, TOTAL, LAST, inSeason, seasonOf } from './nights.js';
-import { T, N, consName, legend, monthName, dateText } from './i18n.js';
-import { svg, art, drawChart } from './chart.js';
+import { SKY } from '../core/stars.js';
+import { BOOK_ORDER, TOTAL, LAST, inSeason, seasonOf } from '../core/nights.js';
+import { T, N, consName, legend, monthName, dateText } from '../i18n/i18n.js';
+import { svg, art, drawChart } from '../render/chart.js';
 import { FONT } from './share.js';
 const $ = (id) => document.getElementById(id);
 const by = (s) => s.split(' ');

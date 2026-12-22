@@ -2,9 +2,9 @@
 // X の投稿用リンクは文とURLだけを受け取るので、画像は次のどちらかで渡す。
 //  1) 端末の共有画面（スマートフォン）: 画像と文をいっしょに X のアプリへ渡す
 //  2) それが使えない端末: 画像を写し、X の投稿画面を開いて貼りつけてもらう
-import { T, N, consName } from './i18n.js';
-import { svg, drawChart } from './chart.js';
-import { SKY } from './stars.js';
+import { T, N, consName } from '../i18n/i18n.js';
+import { svg, drawChart } from '../render/chart.js';
+import { SKY } from '../core/stars.js';
 const FONT = '"Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Noto Sans","Noto Sans Thai",sans-serif';
 function fit(c, text, w, size, weight = 700) { let s = size; do { c.font = `${weight} ${s}px ${FONT}`; if (c.measureText(text).width <= w) break; s -= 2; } while (s > 14); return s; }
 // d: {score, rank, made:[id], best, shot: 立体の場面の canvas, cols: 称号の色}
@@ -25,14 +25,12 @@ export function drawCard(d) {
   return cv;
 }
 export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'seiza-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });
-// 公開ページの住所。作った時の住所がわからない場所（手元・埋めこみ表示）では入れない
-export function pageUrl() { const l = location; return l.protocol === 'https:' && l.hostname.endsWith('.github.io') ? l.origin + l.pathname.replace(/index\.html$/, '') : ''; }
-export function shareText(d) { return [T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length }), pageUrl()].filter(Boolean).join('\n'); }
+export const PAGE = 'https://chameleonjp.com/seiza_no_maintenance/'; // 公開先
+export function shareText(d) { return [T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length }), PAGE].join('\n'); }
 export const xLink = (text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
 export function canSend(file) { try { return !!file && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] }); } catch { return false; } }
 export async function copy(blob) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch { return false; } }
-export async function saveFile(file) {
-  try { const d = await Promise.race([window.claude?.use?.('downloads'), new Promise((r) => setTimeout(r, 1200, null))]); if (d) { await d.save({ filename: file.name, data: file }); return; } } catch { return; }
+export function saveFile(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 export { FONT, svg, SKY };

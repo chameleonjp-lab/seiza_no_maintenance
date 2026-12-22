@@ -90,7 +90,7 @@ for c in sky['constellations']:
             for w in(bb[1]/H,bb[3]/H):
                 p=f(u,w);lo=[min(lo[i],p[i]) for i in(0,1)];hi=[max(hi[i],p[i]) for i in(0,1)]
         if max(img.size)>384:img=img.resize((384,384*img.size[1]//img.size[0]),Image.LANCZOS)
-        img.save(f'art/{k}.webp',quality=80)
+        img.save(f'assets/art/{k}.webp',quality=80)
     st=[]
     for h in ids:
         n=names.get(str(h),{});en=(n.get('name') or '').strip()
@@ -113,7 +113,7 @@ for c in sky['constellations']:
         if l=='ko' and not t.endswith('자리'):t+='자리'
         if l=='th' and not t.startswith('กลุ่มดาว'):t='กลุ่มดาว'+t
         cname[l][k]=t
-open('js/stars.js','w').write('// 88星座。s:[x,y,等級,色指数,名前の番号,記号] e:線 a:絵の四すみ f:全体が入る枠[中心x,中心y,半径] m,q:午後8時ごろ南に来る月と旬 season:季節。tools/data.py で作成\nexport const SKY = {\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in out.items())+'\n};\n')
+open('src/core/stars.js','w').write('// 88星座。s:[x,y,等級,色指数,名前の番号,記号] e:線 a:絵の四すみ f:全体が入る枠[中心x,中心y,半径] m,q:午後8時ごろ南に来る月と旬 season:季節。tools/data.py で作成\nexport const SKY = {\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in out.items())+'\n};\n')
 # 元の訳にない・まぎらわしい星座名を補う
 FIX={'es':'ara Altar,cet Ballena,boo Boyero,car Quilla,col Paloma,cra Corona Austral,del Delfín,nor Escuadra,sge Flecha,ant Máquina Neumática,dor Dorado,hyi Hidra Macho,cru Cruz del Sur,ind Indio',
 'pt-BR':'ara Altar,hya Hidra,leo Leão',
@@ -123,7 +123,7 @@ FIX={'es':'ara Altar,cet Ballena,boo Boyero,car Quilla,col Paloma,cra Corona Aus
 for l,v in FIX.items():
     for q in v.split(','):cname[l][q[:3]]=q[4:]
 cname['th']={k:v.replace('กลุ่มดาว','') for k,v in cname['th'].items()}
-for l in LANG:open(f'i18n/names-{l}.js','w').write('export default '+json.dumps(dict(cons=cname[l],stars=sname[l]),ensure_ascii=False,separators=(',',':'))+';\n')
+for l in LANG:open(f'src/i18n/lang/names-{l}.js','w').write('export default '+json.dumps(dict(cons=cname[l],stars=sname[l]),ensure_ascii=False,separators=(',',':'))+';\n')
 for q in range(5):print(q,[(k,n) for k,n,t in count if t==q])
 if __name__=='__main__':
     for l in LANG:print(l,[cname[l][k] for k in('lep','uma','ant','cma','oct')],[sname[l].get(h) for h in(49669,27989,91262)],'英名のまま',sum(sname[l][h]==sname['en'][h] for h in sname[l]),'/',len(sname[l]))

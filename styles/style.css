@@ -43,11 +43,11 @@ h1,h2,b,span,p,em{text-wrap:balance;word-break:auto-phrase}#pbody{text-wrap:pret
 body:not([data-screen=play]) #hud .round{pointer-events:none}
 #slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px;margin:4px auto 0}
 .slot{display:flex;align-items:center;gap:3px;min-width:0;padding:2px 6px 2px 2px;border-radius:14px;background:#101b48c8;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent)}
-.slot .fig{flex:0 0 44px}.slot .cons{width:44px;height:44px}
+.slot.full em{font-size:10px}.slot .fig{flex:0 0 44px}.slot .cons{width:44px;height:44px}
 .slot .inf{min-width:0;flex:1;line-height:1.15}
 .slot .inf span{display:flex;align-items:center;gap:3px}
 .slot b{font-size:17px;font-variant-numeric:tabular-nums}
-.slot em{display:block;font-style:normal;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.slot em{display:block;letter-spacing:-.02em;font-style:normal;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .ico{width:15px;height:15px;fill:var(--c);flex:none}
 .slot.on{animation:slotin .5s}
 @keyframes slotin{0%{transform:scale(.7);opacity:.2}55%{transform:scale(1.07)}}
@@ -220,7 +220,7 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
  #leaf{flex-direction:row;align-items:flex-start;justify-content:center;gap:24px;padding-bottom:20px}#chart{position:sticky;top:0;width:44%;height:100%}#leaf article{width:46%;padding-bottom:70px}
  #cine{padding-bottom:9vh}#cineName{font-size:40px}}
 @media (max-height:480px) and (orientation:landscape){
- #title{padding-top:calc(var(--st) + 6px);padding-bottom:calc(var(--sb) + 6px)}#title h1,html:not(:lang(ja)) #title h1{font-size:30px}#title header{max-width:46%}.sheet{position:absolute;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 6px)}#title nav{width:46%;align-self:flex-start}.how li{font-size:10.5px}.how b{font-size:12px}.ic{height:20px}.how{margin-bottom:6px}#seasons{margin-bottom:7px}#seasons button{min-height:48px}.main{min-height:44px;font-size:17px}.row{margin-top:7px}.sub{min-height:44px;font-size:13px}#titlebest{min-height:0;margin-top:2px}
+ #title{padding-top:calc(var(--st) + 6px);padding-bottom:calc(var(--sb) + 6px)}#title h1,html:not(:lang(ja)) #title h1{font-size:30px}#title header{max-width:46%}.sheet{position:absolute;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 6px)}#title nav{width:100%}.how li{font-size:10.5px}.how b{font-size:12px}.ic{height:20px}.how{margin-bottom:6px}#seasons{margin-bottom:7px}#seasons button{min-height:48px}.main{min-height:44px;font-size:17px}.row{margin-top:7px}.sub{min-height:44px;font-size:13px}#titlebest{min-height:0;margin-top:2px}
  #break{display:none}#medal,#medal svg{width:66px;height:66px}#medal{flex-basis:66px}.total b{font-size:36px}.card{padding:9px 12px}
  #hud{background:linear-gradient(#0a1230d0,transparent 110px)}.top{max-width:none;grid-template-columns:auto auto 1fr;gap:14px}.score{min-width:78px}#slots{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 62px);display:flex;flex-direction:column;width:132px;margin:0}#tail{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 230px);margin:0;flex-direction:column;align-items:flex-start;gap:4px}#card{top:calc(var(--st) + 12px)}#banner{top:40%}#hint{bottom:calc(var(--sb) + 5%)}
  #cineName{font-size:32px}#cineLead{font-size:13px}#cinePlus{font-size:22px;margin:0}#shareimg{max-height:40vh;object-fit:contain}}
