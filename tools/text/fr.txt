@@ -47,7 +47,7 @@ plus|+{n} secondes
 opSkip|Passer
 opening|Voir l'introduction
 op1|Oh ! Des étoiles tombent !
-op2|Je suis {s}. Merci d'avoir réuni mes étoiles !
+op2|{s}, c'est moi, le crabe ! Merci d'avoir réuni mes étoiles !
 op3|La gravité de l'espace s'est déréglée et je suis tombé ici
 op4|Je veux rentrer dans l'espace…
 op5|Compte sur moi ! Ma fusée va te ramener !

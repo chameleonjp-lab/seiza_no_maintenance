@@ -47,7 +47,7 @@ plus|+{n} Sekunden
 opSkip|Überspringen
 opening|Vorspann ansehen
 op1|Oh! Da fallen Sterne!
-op2|Ich bin {s}. Danke, dass du meine Sterne gesammelt hast!
+op2|Ich bin der {s}. Danke, dass du meine Sterne gesammelt hast!
 op3|Die Schwerkraft im All spielt verrückt, da bin ich gefallen
 op4|Ich will zurück ins All …
 op5|Überlass das mir! Meine Rakete bringt dich heim!

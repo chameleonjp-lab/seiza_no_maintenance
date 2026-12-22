@@ -47,7 +47,7 @@ plus|+{n} segundos
 opSkip|Pular
 opening|Ver a abertura
 op1|Uau! Estão caindo estrelas!
-op2|Eu sou {s}. Obrigado por juntar minhas estrelas!
+op2|Eu sou o {s}. Obrigado por juntar minhas estrelas!
 op3|A gravidade do espaço enlouqueceu e eu caí aqui
 op4|Quero voltar para o espaço…
 op5|Deixe comigo! Eu levo você no foguete!

@@ -47,7 +47,7 @@ plus|+{n} segundos
 opSkip|Saltar
 opening|Ver la introducción
 op1|¡Hala! ¡Caen estrellas!
-op2|Soy {s}. ¡Gracias por reunir mis estrellas!
+op2|Soy el cangrejo de {s}. ¡Gracias por reunir mis estrellas!
 op3|La gravedad del espacio se alteró y me caí aquí
 op4|Quiero volver al espacio…
 op5|¡Déjamelo a mí! ¡Te llevo en mi cohete!

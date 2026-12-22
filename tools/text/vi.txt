@@ -47,7 +47,7 @@ plus|+{n} giây
 opSkip|Bỏ qua
 opening|Xem phần mở đầu
 op1|Ôi! Sao đang rơi kìa!
-op2|Mình là {s}. Cảm ơn bạn đã gom sao cho mình!
+op2|Mình là {s}, chú cua đây. Cảm ơn bạn đã gom sao cho mình!
 op3|Trọng lực vũ trụ bị rối loạn nên mình rơi xuống đây
 op4|Mình muốn về lại vũ trụ…
 op5|Cứ để mình lo! Tên lửa sẽ đưa bạn về!
