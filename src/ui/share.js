@@ -7,7 +7,7 @@ import { svg, drawChart } from '../render/chart.js';
 import { SKY } from '../core/stars.js';
 const FONT = '"Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Noto Sans","Noto Sans Thai",sans-serif';
 function fit(c, text, w, size, weight = 700) { let s = size; do { c.font = `${weight} ${s}px ${FONT}`; if (c.measureText(text).width <= w) break; s -= 2; } while (s > 14); return s; }
-// d: {score, rank, made:[id], best, shot: 立体の場面の canvas, cols: 称号の色}
+// d: {score, rank, made:[id], shot: お礼の場面の canvas, thumbs: 星座のモデルを横8つずつ並べた canvas, cols: 称号の色}
 export function drawCard(d) {
   const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   c.fillStyle = '#0d1640'; c.fillRect(0, 0, W, H);
@@ -21,7 +21,11 @@ export function drawCard(d) {
   const pts = T('pts'), s = N(d.score); c.fillStyle = '#fff'; const z = fit(c, s + pts, w - 20, 150); c.font = `800 ${z}px ${FONT}`; c.fillText(s, x - 4, 296); const sw = c.measureText(s).width; c.font = `700 ${Math.round(z * 0.32)}px ${FONT}`; c.fillText(pts, x + sw + 10, 296);
   c.fillStyle = '#ffe9a8'; const t = T('rLaunch', { n: d.made.length }); fit(c, t, w, 32); c.fillText(t, x, 352); c.shadowBlur = 0;
   const list = d.made.slice(-8), per = 4, cw = w / per; c.textAlign = 'center';
-  list.forEach((id, i) => { const cx = x + cw * (i % per + 0.5), cy = 412 + Math.floor(i / per) * 118; drawChart(c, id, cx, cy, 40, { scale: 0.75 }); c.fillStyle = '#dfe6ff'; fit(c, consName(id), cw - 8, 18, 600); c.fillText(consName(id), cx, cy + 58); });
+  list.forEach((id, i) => {
+    const cx = x + cw * (i % per + 0.5), y = 372 + Math.floor(i / per) * 122, k = d.made.length - list.length + i;
+    if (d.thumbs) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(cx - 63, y, 126, 90, 14) : c.rect(cx - 63, y, 126, 90); c.clip(); c.drawImage(d.thumbs, (k % 8) * 150 + 1, Math.floor(k / 8) * 105, 148, 105, cx - 63.5, y - 0.5, 127, 91); c.restore(); } else drawChart(c, id, cx, y + 44, 38, { scale: 0.75 });
+    c.fillStyle = '#dfe6ff'; fit(c, consName(id), cw - 8, 18, 600); c.fillText(consName(id), cx, y + 109);
+  });
   return cv;
 }
 export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'seiza-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });

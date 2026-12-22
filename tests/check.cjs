@@ -9,7 +9,7 @@ async function open(b, o = {}, init) {
   if (init) await p.addInitScript(init);
   p.boot = async () => { await p.goto(URL0 + '?test=1'); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
-  p.finish = async (ids, score) => { await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(6); };
+  p.finish = async (ids, score) => { await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
   p.done = async () => { ok(!bad.length, bad.join(' / ')); await c.close(); };
   await p.boot(); return p;
 }
@@ -25,6 +25,20 @@ test('修理で3秒ふえ、図鑑に残り、閉じても消えない', async (
   ok(Math.abs(q.left - (r.left - (q.t - r.t) + 3 * q.l.length)) < 0.02, `時間 ${r.left}→${q.left} 進み ${q.t - r.t}`);
   await p.boot(); ok((await p.textContent('#bookn')) === '1/88', '読み直したら消えた');
   await p.click('#book'); await p.click('.cell:not(.no)'); ok((await p.textContent('#pbody')).length > 40, '伝説が出ない'); await p.done();
+});
+test('結果の前に、直した星座がおりてきてうさぎにお礼を言う。押すと先へ進む', async (b) => {
+  const p = await open(b), end = async (ids) => { await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
+  const look = () => p.evaluate(() => ({ wait: document.querySelector('#result').classList.contains('wait'), ids: __g.cast.list.map((m) => m.id).join(), down: __g.cast.list.filter((m) => m.down).length, say: document.querySelector('#say').textContent, on: document.querySelector('#say').classList.contains('on') }));
+  await end(['lyr', 'cet', 'gem']); let q = await look(); ok(q.wait && q.ids === 'lyr,cet,gem', `場面が始まらない ${JSON.stringify(q)}`);
+  await p.adv(2.2); q = await look(); ok(q.down === 3 && q.on && /こと座/.test(q.say) && /ありがとう/.test(q.say), `お礼がない ${JSON.stringify(q)}`);
+  await p.adv(8); q = await look(); ok(!q.wait && (await p.isEnabled('#retry')), '結果の札が出ない'); ok((await p.locator('#made canvas').count()) === 3, '結果に星座のモデルがない');
+  await p.click('#retry'); await p.adv(2); ok((await p.evaluate(() => __g.cast.list.length)) === 0, '次の回に星座が残る'); await p.evaluate(() => __g.toTitle()); await end(['ori']); await p.adv(0.5); await p.locator('#result').dispatchEvent('pointerup'); ok(!(await look()).wait, '押しても先へ進まない');
+  await p.evaluate(() => __g.toTitle()); await end([]); q = await look(); ok(!q.wait && !q.ids, '0個のときは、すぐ結果を出す');
+  await p.evaluate(() => __g.toTitle()); await p.click('#start'); await p.adv(2); await p.finish(Object.keys(await p.evaluate(async () => (await import('./src/core/stars.js')).SKY)).slice(0, 20), 9000); ok((await p.evaluate(() => __g.cast.list.length)) === 15, '多い時に15体へしぼれない'); await p.done();
+});
+test('88星座すべてに、こわれていないモデルがある', async (b) => {
+  const p = await open(b), bad = await p.evaluate(async () => { const { MODELS, modelOf } = await import('./src/render/cast.js'), { SKY } = await import('./src/core/stars.js'), out = Object.keys(MODELS).filter((k) => !SKY[k]); for (const id in SKY) { if (!MODELS[id]) { out.push(`${id} なし`); continue; } const g = modelOf(id), P = g.attributes.position.array, b = g.boundingBox; if (P.some((v) => !Number.isFinite(v)) || P.length < 900) out.push(id); } return out; });
+  ok(!bad.length, bad.join()); await p.done();
 });
 test('取らなかった星は消え、時間がたつとまた降る', async (b) => {
   const p = await open(b); await p.click('#start'); await p.adv(2);
@@ -74,7 +88,7 @@ test('87星座のあとに満月の夜が開き、88個で終わりの画面', a
   await p.click('#seasons .s5'); await p.click('#start'); await p.adv(2);
   ok(await p.evaluate(() => __g.sim.cons.some((c) => c.id === 'lep')), 'うさぎ座が降らない');
   await p.evaluate(async (f) => { const { PAD } = await import('./src/core/sim.js'); const g = __g.sim; window.__c = g.cons.findIndex((c) => c.id === 'lep'); new Function('return (' + f + ')()')(); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }, carry.toString());
-  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(8); ok(await p.isVisible('#ending'), '終わりの画面が出ない');
+  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(12); ok(await p.isVisible('#ending'), '終わりの画面が出ない');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT }); await p.done();
 });
 test('こわれた記録でも始められる', async (b) => {

@@ -71,6 +71,13 @@ rLoad|Bonus membawa sekaligus
 rLaunch|Rasi diperbaiki: {n}
 rExtra|Nyaris kena: {n}
 rNone|Bawa semua bintang satu warna ke roket untuk memperbaiki rasi
+thxT|Rasi bintang yang kamu perbaiki datang berterima kasih
+thx0|Terima kasih, Kelinci!
+thx1|Berkat kamu, aku kembali ke langit
+thx2|Senang bisa bersinar lagi!
+thx3|Aku melihatmu dari langit tiap malam
+thx4|Kamu tukang reparasi terbaik!
+thx5|Datang lagi menemuiku, ya
 pts|poin
 retry|Main lagi
 share|Bagikan

@@ -71,6 +71,13 @@ rLoad|Bonus de transport groupé
 rLaunch|Constellations réparées : {n}
 rExtra|Évitées de justesse : {n}
 rNone|Porte à la fusée toutes les étoiles d'une couleur pour réparer une constellation
+thxT|Les constellations réparées viennent te dire merci
+thx0|Merci, petit lapin !
+thx1|Grâce à toi, je suis de retour au ciel
+thx2|Quelle joie de briller à nouveau !
+thx3|Je te regarderai chaque nuit de là-haut
+thx4|Personne ne répare comme toi !
+thx5|Reviens me voir
 pts|pts
 retry|Rejouer
 share|Partager

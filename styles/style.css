@@ -164,6 +164,7 @@ html:not(:lang(ja)) #title h1{font-size:clamp(28px,8.6vw,52px)}
 #made button{flex:0 0 76px;background:#22316ec0;border-radius:12px;padding:3px 2px 5px;font-size:10.5px;line-height:1.2;border:1.5px solid transparent}
 #made button:first-child{margin-left:auto}#made button:last-child{margin-right:auto}
 #made button.new{border-color:var(--gold)}
+#made canvas{display:block;width:70px;height:49px;margin:0 auto 2px;border-radius:9px}
 #made .cons{width:42px;height:42px;margin:0 auto}
 #made span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #made span,.cell .nm{word-break:keep-all;overflow-wrap:anywhere}
@@ -173,6 +174,16 @@ html:not(:lang(ja)) #title h1{font-size:clamp(28px,8.6vw,52px)}
 .x{display:flex;align-items:center;gap:7px;background:#000;border:1.5px solid #ffffff55}
 .x svg{width:15px;stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none}
 #shareimg{width:100%;border-radius:12px;margin-bottom:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+
+/* お礼の場面 */
+#result .card{transition:transform .5s cubic-bezier(.2,.9,.3,1.12),opacity .3s}
+#result.wait .card{transform:translateY(70px);opacity:0;pointer-events:none}
+#thanks{position:fixed;left:0;right:0;top:calc(var(--st) + 5vh);padding:0 18px;text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 8px #0a1030}
+#thanks.on{animation:rise .5s .15s both}#thanks p{font-size:clamp(17px,4.8vw,24px);line-height:1.4;font-weight:800;color:#fff2c4;text-wrap:balance}#thanks small{font-size:12px;opacity:.85}
+#say{position:fixed;transform:translate(-50%,-100%);width:max-content;max-width:min(250px,72vw);background:#fffdf4;color:#2b2140;border-radius:16px;padding:6px 12px 8px;text-align:center;opacity:0;pointer-events:none;box-shadow:0 4px 14px #0a103080;z-index:1}
+#say:after{content:"";position:absolute;left:calc(50% + var(--tx,0px));bottom:-7px;width:14px;height:14px;margin-left:-7px;background:inherit;rotate:45deg;border-radius:0 0 4px 0}
+#say b{display:block;font-size:10.5px;line-height:1.3;color:#8a5a2a}#say span{display:block;font-size:14px;line-height:1.35;font-weight:700;text-wrap:balance}
+#say.on{animation:sayin .28s cubic-bezier(.2,1.4,.4,1) both}@keyframes sayin{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 
 /* 図鑑 */
 .book{z-index:4;background:radial-gradient(120% 70% at 50% 0,#22337c,#0b1336 70%);padding-left:0;padding-right:0;padding-bottom:0}
@@ -197,9 +208,11 @@ html:not(:lang(ja)) #title h1{font-size:clamp(28px,8.6vw,52px)}
 #leaf{flex:1;width:100%;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:0 calc(var(--sr) + 18px) calc(var(--sb) + 92px) calc(var(--sl) + 18px)}
 #chart{flex:none;width:100%;max-width:440px;height:min(44vh,96vw,420px);border-radius:18px;margin-bottom:12px;border:1.5px solid #ffffff2a}
 #leaf article{width:100%;max-width:440px}
-#pname{font-size:clamp(26px,8vw,34px);line-height:1.25;overflow-wrap:anywhere}
-#plead{color:var(--gold);font-size:15px;line-height:1.5;font-weight:700;margin:2px 0 10px}
+#leaf .who{display:flex;gap:12px;align-items:center;margin-bottom:10px}.who>div{min-width:0;flex:1}#figure{flex:none;width:132px;height:132px;border-radius:18px;background:#1a2866;touch-action:none;cursor:grab}
+#pname{font-size:clamp(23px,6.4vw,30px);line-height:1.25;overflow-wrap:anywhere}
+#plead{color:var(--gold);font-size:15px;line-height:1.5;font-weight:700;margin:2px 0 0}
 #pbody{font-size:16px;line-height:1.95}
+:lang(ja) #pbody,:lang(ja) #porigin,:lang(zh-Hans) #pbody,:lang(zh-Hant) #pbody{word-break:normal}
 html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1.65}
 #porigin{font-size:13px;line-height:1.6;margin-top:12px;padding:9px 12px;border-radius:12px;background:#ffffff12}
 #pinfo{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px;line-height:1.45;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}

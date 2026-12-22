@@ -5,6 +5,7 @@ import { SKY } from './core/stars.js';
 import { World, ROCKET, JARS } from './render/world.js';
 import { Rocket } from './render/rocket.js';
 import { Rabbit } from './render/rabbit.js';
+import { Cast } from './render/cast.js';
 import { Glows, Ribbons, Markers, makeStars, makeRocks } from './render/fx.js';
 import { Sound } from './audio/audio.js';
 import { Input } from './core/input.js';
@@ -33,7 +34,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, p
 }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
-const world = new World(scene), rocket = new Rocket(scene), rabbit = new Rabbit(scene);
+const world = new World(scene), rocket = new Rocket(scene), rabbit = new Rabbit(scene), cast = new Cast(scene);
 const glows = new Glows(scene), ribbons = new Ribbons(scene), marks = new Markers(scene), stars = makeStars(scene), rocks = makeRocks(scene);
 const input = new Input($('touch'), $('stick')), book = new Book(save, sound);
 
@@ -60,7 +61,7 @@ artMesh.frustumCulled = false; artMesh.renderOrder = -5; artMesh.visible = false
 
 // ---- 状態 ----
 let sim = new Sim(), t = 0, mode = 'title', shownScore = 0, ready = 0, endT = 0, shake = 0, flash = 0, power = 0, dawn = 0, freeze = 0, zoneHot = 0, wait = 0, slowmo = 0;
-let trail = [], tailView = [], flying = [], debris = [], skyDraw = [], jars = [[], [], []], charge = 0;
+let trail = [], tailView = [], flying = [], debris = [], jars = [[], [], []], charge = 0;
 let cine = null, cineQ = [], liftT = -1, liftTo = null, smokeAt = 0, card = null, bigSeen = 0;
 const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantAt = new THREE.Vector3(), v3 = new THREE.Vector3();
 let camSet = false;
@@ -98,7 +99,7 @@ function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text)
 const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catch { /* 振動なし */ } };
 
 // ---- 進行 ----
-function clearView() { trail = []; tailView = []; flying = []; debris = []; skyDraw = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; liftT = -1; card = null; rocket.reset(); artMesh.visible = false; $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
+function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; liftT = -1; card = null; cast.clear(); offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); artMesh.visible = false; $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
   sim = new Sim(save.data.season, new Set(Object.keys(save.data.book))); clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
@@ -175,13 +176,39 @@ function medal(rank) {
   const leaf = rank >= 3 ? Array.from({ length: 7 }, (_, i) => [-1, 1].map((s) => { const a = 100 + i * 19, x = 50 + s * Math.sin((a * Math.PI) / 180) * 45, y = 50 - Math.cos((a * Math.PI) / 180) * 45; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7.5" transform="rotate(${s * (a - 62)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('')).join('') : '';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">${c.map((v, i) => `<stop offset="${c.length > 1 ? i / (c.length - 1) : 0}" stop-color="${v}"/>`).join('')}</linearGradient></defs><g fill="url(#mg)" opacity=".85">${leaf}</g><polygon points="${P}" fill="url(#mg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="50" r="17" fill="#17235c"/><path d="M50 37q9 8 7 21H43q-2-13 7-21z" fill="#fbf3e4"/><path d="M50 37q4 4 5.600 9H44.400q1.600-5 5.600-9zM43 53l-5 9 6-2zM57 53l5 9-6-2z" fill="#e2544a"/><circle cx="50" cy="50.500" r="2.800" fill="#6bd0ff"/></svg>`;
 }
+const INTRO_TALK = 2.9; // 全員がおりてから、結果の札が出るまでの秒
 function showResult() {
   mode = 'result'; setScreen('result'); document.body.classList.remove('incine');
   const s = sim.score, prev = save.data.best, made = [...sim.launches];
   save.data.plays++; save.data.best = Math.max(prev, s); save.data.most = Math.max(save.data.most, made.length); save.store();
-  res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, n: ++token, stage: 0, ticks: 0 };
-  $('result').hidden = false; $('result').scrollTop = 0; $('retry').disabled = true; $('share').disabled = true; resT = 0; $('total').textContent = '0'; layoutSky(); resultText();
+  res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, thumbs: null, n: ++token, stage: -1, intro: 0, ticks: 0 };
+  $('result').classList.add('wait'); $('result').hidden = false; $('result').scrollTop = 0; $('retry').disabled = true; $('share').disabled = true; resT = 0; $('total').textContent = '0'; resultText();
   for (const q of ['medal', 'rank', 'newbest', 'nextgoal']) $(q).classList.remove('on'); $('result').dataset.rank = res.rank; $('result').classList.remove('done');
+  if (made.length) { sound.thanks(); again($('thanks')); } else openCard();
+}
+// お礼の場面のあと、結果の札を出す
+function openCard() { if (!res || res.stage !== -1) return; res.stage = 0; resT = 0; $('result').classList.remove('wait'); $('thanks').classList.remove('on'); }
+// お礼の言葉を、話している星座の頭の上に出す
+let sayT = 0, sayI = -1, reply = 0;
+function hushSay() { sayT = 0; sayI = -1; reply = 0; $('say').classList.remove('on'); }
+const castHooks = {
+  land(i, m) { glows.burst(m.p[0], m.p[1] + 0.1, m.p[2] + 0.2, 14, 3.4, i % 2 ? GOLD : WHITE, { g: 4, size: 0.45 }); if (res?.stage === -1) { sound.arrive(i); shake = Math.max(shake, 0.05); } rabbit.kick(1.2); if (i % 3 === 0) rabbit.cheer = 0.45; },
+  say(i, m, n) { sayT = 2.05; sayI = i; reply = 0.95; $('say').replaceChildren(el('b', '', consName(m.id)), el('span', '', T(`thx${n < 6 ? n : (n * 5 + 1) % 6}`))); again($('say')); if (res?.stage === -1) sound.voice(m.id.charCodeAt(0) + m.id.charCodeAt(1)); },
+};
+function castFrame(raw) {
+  cast.update(raw, t, castHooks);
+  if (reply > 0 && (reply -= raw) <= 0) { const k = cast.said % 3; if (k === 0) rabbit.bow = 1.3; else if (k === 1) rabbit.wave = 1.2; else rabbit.cheer = 0.7; }
+  if (sayT > 0 && (sayT -= raw) <= 0) $('say').classList.remove('on');
+  if (sayI >= 0 && sayT > 0 && cast.headOf(sayI, v3)) {
+    v3.project(camera); const b = $('say'), hw = b.offsetWidth / 2, x = (v3.x * 0.5 + 0.5) * W, px = clamp(x, hw + 8, W - hw - 8), py = Math.max(b.offsetHeight + 14, (-v3.y * 0.5 + 0.5) * H - 6);
+    b.style.left = `${px}px`; b.style.top = `${py}px`; b.style.setProperty('--tx', `${clamp(x - px, 14 - hw, hw - 14)}px`);
+  }
+}
+let offX = 0, offY = 0;
+// 札が出る前は画面いっぱい、出た後は空いている所（縦長なら札の上、横長なら札の左）に全員を写す
+function castCamera(raw) {
+  const wide = W > H, b = $('result').querySelector('.card').getBoundingClientRect(), rect = res.stage < 0 ? [W * 0.05, H * (wide ? 0.2 : 0.24), W * 0.9, H * (wide ? 0.72 : 0.56)] : wide ? [14, H * 0.2, b.left - 28, H * 0.74] : [10, 62, W - 20, Math.max(90, b.top - 78)];
+  const [x, y] = cast.frame(camera, rect, W, H, wantPos, wantAt), k = 1 - Math.exp(-3.2 * raw); offX += (x - offX) * k; offY += (y - offY) * k;
 }
 function resultText() {
   if (!res) return; const { rank, score, prev, stats: q, made } = res, c = RANK_COLS[rank];
@@ -190,15 +217,10 @@ function resultText() {
   $('newbest').textContent = prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest');
   if (!res.isBest && prev) $('nextgoal').textContent += `  ${T('best', { n: N(prev) })}`;
   $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load], [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
-  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
-}
-// この回に直した星座を、結果画面の空に並べる
-function layoutSky() {
-  const list = sim.launches.slice(-6), n = list.length; skyDraw = []; if (!n) return;
-  const cols = W > H ? Math.min(3, n) : n === 1 ? 1 : n <= 4 ? 2 : 3, rowsN = Math.ceil(n / cols);
-  list.forEach((id, i) => { const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols; skyDraw.push({ id, u: ((col + 0.5) / inRow) * 2 - 1, v: 1 - ((row + 0.5) / rowsN) * 2, s: n === 1 ? 0.8 : 0.8 / Math.max(cols * 0.85, rowsN * 0.9), i }); });
+  $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
+  castFrame(raw); if (res.stage < 0) { res.intro += raw; if (res.intro > cast.arrived + INTRO_TALK) openCard(); return; }
   resT += raw; const k = clamp((resT - 0.35) / 1.25, 0, 1), e = 1 - Math.pow(1 - k, 2.2);
   $('total').textContent = N(Math.round(res.score * e)); const tk = Math.floor(k * 14); if (tk > res.ticks && k < 1) { res.ticks = tk; sound.count(k); }
   if (res.stage === 0 && k >= 1) { // 称号が決まる
@@ -209,7 +231,7 @@ function resultFrame(raw) {
   if (res.rank >= 3 && resT > 1.8 && resT < 3 + res.rank * 1.6 && Math.random() < raw * (res.rank - 1)) firework();
 }
 const CONF = [[1, 0.82, 0.36], [0.42, 0.82, 1], [1, 0.52, 0.72], [0.55, 0.95, 0.75], [0.8, 0.65, 1]];
-function skyPoint(u, v, d) { const tv = Math.tan((camera.fov * Math.PI) / 360) * d; return v3.set(u * tv * camera.aspect, v * tv, -d).applyMatrix4(camera.matrixWorld); }
+function skyPoint(u, v, d) { const tv = Math.tan((camera.fov * Math.PI) / 360) * d; return v3.set((u - (2 * offX) / W) * tv * camera.aspect, (v + (2 * offY) / H) * tv, -d).applyMatrix4(camera.matrixWorld); }
 function confetti(rank) { if (rank < 1) return; const n = 20 + rank * 26; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, p = skyPoint(s * (1 + Math.random() * 0.15), -0.35 + Math.random() * 0.9, 14), ox = p.x, oy = p.y, oz = p.z; glows.spark({ x: ox, y: oy, z: oz, vx: -s * (2 + Math.random() * 6), vy: 5 + Math.random() * 8, vz: (Math.random() - 0.5) * 3, g: 6, drag: 0.9, size: 0.3 + Math.random() * 0.45, life: 1.8 + Math.random() * 1.4, col: CONF[i % 5], kind: i % 3 ? 1 : 0 }); } }
 function firework() { const p = skyPoint((Math.random() - 0.5) * 1.6, 0.25 + Math.random() * 0.6, 30), q = [p.x, p.y, p.z], c = CONF[Math.floor(Math.random() * 5)]; glows.spark({ x: q[0], y: q[1], z: q[2], size: 9, life: 0.3, col: c }); for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 7 + Math.random() * 2; glows.spark({ x: q[0], y: q[1], z: q[2], vx: Math.sin(e) * Math.cos(a) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(a) * s, g: 3, drag: 1.5, size: 1.1, life: 1.1 + Math.random() * 0.5, col: c, kind: 1 }); } sound.hiss(sound.now, 0.5, 0.12, 900, { to: 200 }); }
 
@@ -218,20 +240,19 @@ let shotDue = 0;
 function makeCard() { shotDue = token; }
 // 立体の場面を、共有画像の大きさで1枚だけ写す
 function takeShot() {
-  const my = shotDue; shotDue = 0; const pos = camera.position.clone(), quat = camera.quaternion.clone(), p = rabbit.root, old = [p.position.clone(), p.rotation.y, p.visible, artMesh.visible];
-  let shot = null;
+  const my = shotDue; shotDue = 0; const pos = camera.position.clone(), quat = camera.quaternion.clone(), hide = [glows.mesh, ribbons.mesh, ...stars.map((s) => s.mesh)];
+  let shot = null, thumbs = null; const copy = () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c; };
   try {
-    renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); lens(1200, 630, 1);
-    p.position.set(-0.1, 0, -4.7); p.rotation.y = 0.5; p.visible = true; artMesh.visible = false; glows.mesh.visible = ribbons.mesh.visible = marks.mesh.visible = false; stars.forEach((s) => (s.mesh.visible = false));
-    camera.position.set(1.9, 1.5, 1.3); camera.lookAt(1.75, 1.95, -6); camera.updateMatrixWorld(); renderer.render(scene, camera);
-    shot = document.createElement('canvas'); shot.width = 1200; shot.height = 630; shot.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); camera.clearViewOffset(); lens(1200, 630, 1); hide.forEach((m) => (m.visible = false));
+    const [x, y] = cast.frame(camera, [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
+    if (res.made.length) { res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95)); thumbs = copy(); }
   } catch { shot = null; }
-  glows.mesh.visible = ribbons.mesh.visible = true; stars.forEach((s) => (s.mesh.visible = true)); p.position.copy(old[0]); p.rotation.y = old[1]; p.visible = old[2]; artMesh.visible = old[3]; camera.position.copy(pos); camera.quaternion.copy(quat); resize();
-  if (my === token && res) { res.shot = shot; buildCard(); }
+  hide.forEach((m) => (m.visible = true)); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
+  if (my === token && res) { res.shot = shot; res.thumbs = thumbs; resultText(); buildCard(); }
 }
 async function buildCard() { // 言語を変えた時も作り直す。古い結果の画像は使わない
   if (!res) return; const r = res, tag = (r.tag = {}); $('share').disabled = true;
-  const f = await Share.toFile(Share.drawCard({ score: r.score, rank: r.rank, made: r.made, shot: r.shot, cols: RANK_COLS[r.rank] }));
+  const f = await Share.toFile(Share.drawCard({ score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, cols: RANK_COLS[r.rank] }));
   if (r !== res || r.tag !== tag) return; r.file = f; $('share').disabled = false;
 }
 async function share() {
@@ -372,18 +393,12 @@ function skyCons(id, cx, cy, s, age, { useArt = false, from = null, tint = null,
   const n = S.e.length; S.e.forEach(([a, b], i) => { const k = clamp((age - 0.62 - (i / n) * 0.45) * 5, 0, 1); if (k > 0) { const A = P[a], B = P[b]; ribbons.push(...A, ...A.map((v, j) => v + (B[j] - v) * k), 0.22 * Math.max(0.6, u), 0.22 * Math.max(0.6, u), WHITE, 0.62, 0.62); } });
   if (useArt && S.a) { const T0 = tex(id), a = clamp((age - 0.95) * 1.6, 0, 1); artMesh.visible = !!T0 && a > 0; if (artMesh.visible) { S.a.forEach((q, i) => artGeo.attributes.position.setXYZ(i, ...R(q))); artGeo.attributes.position.needsUpdate = true; const m = artMesh.material; if (m.map !== T0) { m.map = T0; m.needsUpdate = true; } m.color.setRGB(0.8 * a, 0.92 * a, 1.25 * a); } }
 }
-function drawSky() {
-  if (!skyDraw.length) return;
-  const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, box = $('result').firstElementChild.getBoundingClientRect(), side = W > H; // 縦長なら札の上、横長なら札の左が空いている
-  const top = 1 - (2 * 22) / H, bottom = side ? -0.5 : 1 - (2 * box.top) / H + 0.02, right = side ? (2 * box.left) / W - 1 : 1, hh = Math.max(0.08, (top - bottom) / 2) * tv, cy = ((top + bottom) / 2) * tv, hw = Math.min(((right + 1) / 2) * tv * camera.aspect * 0.95, hh * 2.6), ox = ((right - 1) / 2) * tv * camera.aspect;
-  for (const d of skyDraw) { const age = resT - 0.3 - d.i * 0.22; if (age > 0) skyCons(d.id, ox + d.u * hw * (skyDraw.length > 1 ? 0.92 : 1), cy + d.v * hh * 0.92, Math.min(hw, hh) * d.s, age, { seed: d.i }); }
-}
 function cameraGoal() {
   const p = sim.player, d = view.dist, tall = W < H;
   if (cine) {
     if (cine.age < AT.up + 0.25) { wantPos.set(tall ? 1.9 : 2.2, 1.8, tall ? 3.6 : 1.6); wantAt.set(0.1, tall ? 2.6 : 2.2, ROCKET.z); } else if (cine.age < AT.burst) { wantAt.set(0, 2.6 + rocket.y * 0.9, ROCKET.z); } else wantAt.set(0, 22, ROCKET.z - 6);
   } else if (mode === 'title') { const a = Math.sin(t * 0.16) * 0.1; if (tall) { const k = clamp((820 - H) / 120, 0, 1); wantPos.set(1.2 + a * 6, 2.5 + k * 0.4, 7.6 + k * 3); wantAt.set(0.1, -0.9 - k * 1.5, -7); } else { wantPos.set(1 + a * 6, 1.8, 2.2); wantAt.set(2.2, 1.7, -7); } }
-  else if (mode === 'result' || (mode === 'end' && endT > 1.1)) { wantPos.set(0, 2.6, 15); wantAt.set(0, 11.5, -8); }
+  else if (mode === 'end' && endT > 1.1) { wantPos.set(0, 2.6, 15); wantAt.set(0, 9.5, -8); }
   else { const pitch = tall ? 0.86 : 0.8, x = p.x * 0.4, z = p.z * 0.16; wantAt.set(x, 0, z - 0.1 - view.shift * (tall ? 0.8 : 1)); wantPos.set(x, Math.sin(pitch) * d, wantAt.z + Math.cos(pitch) * d); }
 }
 
@@ -403,7 +418,7 @@ function tick(raw, live) {
     if (!sim.shower) sound.hot = sim.left < 12;
     if (seasonDue && !cineQ.length && liftT < 0) { world.setTheme(sim.season.id); again($('veil')); seasonShow(); }
     if (cineQ.length) cineStart();
-  } else if (mode === 'end') { endT += raw; const p = sim.player; p.vx *= 0.8; p.vz *= 0.8; p.inv = p.stun = p.spin = 0; if (p.y > 0) p.y = Math.max(0, p.y - raw * 4); if (p.y === 0) p.ground = true; p.face = Math.PI; if (endT > 1.9) showResult(); }
+  } else if (mode === 'end') { if (!endT) cast.set(sim.launches, W < H); else cast.prepare(); endT += raw; const p = sim.player; p.vx *= 0.8; p.vz *= 0.8; p.inv = p.stun = p.spin = 0; if (p.y > 0) p.y = Math.max(0, p.y - raw * 4); if (p.y === 0) p.ground = true; p.face = Math.PI; if (endT > 1.9) showResult(); }
   else if (mode === 'result') resultFrame(raw);
   sound.pump();
   if (mode === 'play' || mode === 'ready' || mode === 'end') {
@@ -414,30 +429,32 @@ function tick(raw, live) {
   power += (clamp(sim.launches.length / 8, 0, 1) - power) * (1 - Math.exp(-2 * raw)); flash *= Math.exp(-3 * raw);
   const dawnGoal = cine ? 0 : mode === 'end' ? 0.7 : mode === 'play' ? clamp((14 - sim.left) / 14, 0, 1) * 0.6 : mode === 'result' ? 0.2 : 0; dawn += (dawnGoal - dawn) * (1 - Math.exp(-1.5 * raw));
 
-  cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
+  if (mode === 'result') castCamera(raw); else cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
   const ck = 1 - Math.exp(-(cine ? (cine.age < AT.up ? 7 : 9) : mode === 'play' ? 5 : mode === 'ready' ? 4.6 : 2.2) * raw); camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck); camera.position.copy(camPos); camera.lookAt(camAt);
-  shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } camera.updateMatrixWorld();
+  shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (mode === 'result') camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
 
   glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin();
-  const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; }
-  const stepped = rabbit.update(raw, t, p, cine || mode === 'end' || mode === 'result' ? 'sky' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
+  const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'result') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
+  const stepped = rabbit.update(raw, t, p, cine || mode === 'end' ? 'sky' : mode === 'result' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
   if (stepped && mode === 'play') { sound.step(); glows.spark({ x: p.x, y: 0.1, z: p.z, vx: -p.vx * 0.12, vy: 0.8, vz: -p.vz * 0.12, size: 0.4, life: 0.35, col: [0.45, 0.55, 0.5], a: 0.6 }); }
   if ((mode === 'title' || mode === 'result') && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
-  drawPlay(cine ? raw * cine.speed : raw);
+  if (mode !== 'result') drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
   const thrust = rocketFx(cine ? raw * cine.speed : raw); rocket.update(raw, t, charge, (cine && cine.age > AT.fire && cine.age < AT.burst) || liftT > 0 ? 1 : 0); void thrust;
   if (cine && cine.age >= AT.burst) { const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, hw = tv * camera.aspect, a = cine.age - AT.burst, cy = tv * (W < H ? 0.2 : 0.16), v = v3.set(0, cy, -SKY_D).applyMatrix4(camera.matrixWorld), from = [v.x, v.y, v.z]; if (!cine.bang) { cine.bang = 1; for (let i = 0; i < 60; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 18 + Math.random() * 16; glows.spark({ x: v.x, y: v.y, z: v.z, vx: Math.sin(e) * Math.cos(q) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(q) * s, g: 4, drag: 1.6, size: 2.4, life: 0.9 + Math.random() * 0.6, col: i % 2 ? SLOTS[cine.c].col : WHITE, kind: i % 2 }); } } glows.push(...from, 46 * Math.exp(-a * 4), 1, 0.95, 0.85, 1); skyCons(cine.id, 0, cy, Math.min(hw * 0.86, tv * 0.56), a, { useArt: true, from, tint: SLOTS[cine.c].col }); }
   glows.push(-1.28, 3.92, ROCKET.z - 0.35, 1.6 + flash, 1, 0.8, 0.45, 0.75); glows.push(-2.55, 0.55, -4.7, 1.8, 1, 0.75, 0.4, 0.35);
   for (const f of world.flowers) glows.push(f[0], f[1], f[2], 0.5, 0.55, 0.75, 1, 0.2 + 0.12 * Math.sin(t * 1.4 + f[3]));
-  if (mode === 'result') drawSky();
   marks.push(3, p.x, 0.045, p.z, 0.55 - Math.min(5, p.y) * 0.06, 0, SHADE, 0.4);
   glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end();
   world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
   if (shotDue && resT > 1.7) takeShot();
-  renderer.render(scene, camera);
+  if (!book.open) { renderer.render(scene, camera); return; } // 図鑑の間は島が見えないので、星座のモデルだけを写す
+  const f = book.figure(raw); if (!f) return; const r = renderer.getPixelRatio(), w = Math.min(f.w, W), h = Math.min(f.h, H), q = f.cv; cast.shoot(renderer, f.id, f.turn, 0, 0, w, h); renderer.setViewport(0, 0, W, H);
+  const cw = Math.floor(w * r), ch = Math.floor(h * r); if (q.width !== cw || q.height !== ch) { q.width = cw; q.height = ch; } q.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - ch, cw, ch, 0, 0, cw, ch);
 }
 
 // ---- 画面のボタン ----
 const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); fn(); });
+$('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
 on('start', startGame); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', toTitle); on('home2', () => { sound.ui(); toTitle(); });
 on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('closeend', () => { $('ending').hidden = true; });
 const mutes = [...document.querySelectorAll('.mute')];
@@ -458,7 +475,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (shown('sharing')) $('sharing').hidden = true; else if (book.open) book.back(); else if (shown('paused')) resume(); else pause(); }
   else if (shown('page') && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) book.go(e.code === 'ArrowLeft' ? -1 : 1);
-  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('sharing') && !shown('ending')) { if (mode === 'title' && !$('start').disabled) { e.preventDefault(); startGame(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
+  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('sharing') && !shown('ending')) { if (mode === 'title' && !$('start').disabled) { e.preventDefault(); startGame(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if ($('paused').hidden) sound.hold(true); } else if ($('paused').hidden && wait <= 0) sound.hold(false); });
 addEventListener('pagehide', pause); document.addEventListener('pointerup', () => { if ($('paused').hidden) sound.unlock(); }); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
@@ -466,5 +483,5 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); $('start').disabled = false;
-if (new URLSearchParams(location.search).has('test')) window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
+if (new URLSearchParams(location.search).has('test')) window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });
