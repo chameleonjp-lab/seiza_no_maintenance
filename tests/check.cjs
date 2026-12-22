@@ -362,7 +362,9 @@ test('ホームの曲とボタン音、消音の記憶、プレイ中と一時�
   ok(q.playing && q.track === 'home' && !q.muted, 'ホームの曲がない');
   await p.click('#guide'); await p.click('#guideclose'); await p.click('#dress'); await p.click('#closecloset');
   await p.waitForFunction(() => __g.sound.ctx.state === 'running');
-  await p.waitForTimeout(400); await p.adv(0.1); q = await sound();
+  // 検査中は描画を止めているが音声の時計は進む。次の音符が予約されるまで曲を進める。
+  await p.waitForFunction(() => { __g.tick(1 / 15); return window.notes > 0; }, null, { polling: 40, timeout: 4000 });
+  q = await sound();
   ok(q.notes > 0 && q.clicks === 8, JSON.stringify(q));
   await p.click('nav .mute'); await p.click('#lang'); await p.click('#closelang');
   q = await sound(); ok(q.muted && q.clicks === 8, '消音中にボタン音');
@@ -426,6 +428,182 @@ test('マウスドラッグ中にスペースで跳び、画面を回転して�
     }));
     ok(okSize, '画面からはみ出た ' + width);
   }
+  await p.done();
+});
+test('ホームの音ボタンで中断・終了した音声と止まった曲を復旧できる', async b => {
+  const p = await open(b);
+  await p.click('#guide'); await p.click('#guideclose');
+  const button = p.locator('#title .mute');
+  for (const fault of ['suspend', 'interrupted', 'close', 'music']) {
+    await p.evaluate(async fault => {
+      const s = __g.sound;
+      if (fault === 'music') { s.hold(true); s.stopMusic(); }
+      else if (fault === 'interrupted') {
+        // 通話などで中断した WebKit を模擬。resume が戻らなくても復旧する。
+        await s.ctx.suspend();
+        Object.defineProperty(s.ctx, 'state', { value: 'interrupted' });
+        s.ctx.resume = () => new Promise(() => {});
+      } else await s.ctx[fault]();
+    }, fault);
+    await button.tap();
+    ok(await button.getAttribute('aria-pressed') === 'true', fault + ' の後に消音された');
+    await p.waitForFunction(() => __g.sound.ctx.state === 'running', null, { polling: 50, timeout: 4000 });
+    await p.adv(0.1);
+    ok(await p.evaluate(() => {
+      const s = __g.sound;
+      return !__g.save.data.muted && !s.muted && !s.held && s.playing && s.track === 'home' && s.next > s.now;
+    }), fault + ' の後にホームの曲が始まらない');
+  }
+  await p.done();
+});
+test('音ありのまま出力が切れても、音なし→音ありで曲とボタン音が戻る', async b => {
+  const p = await open(b);
+  await p.click('#guide'); await p.click('#guideclose');
+  const button = p.locator('#title .mute');
+  await p.evaluate(() => {
+    const s = __g.sound;
+    window.oldAudio = s.ctx;
+    s.output.disconnect();
+    s.next = s.now + 300;
+    const tone = s.tone.bind(s);
+    window.confirmed = false;
+    s.tone = (...args) => {
+      if (args[4]?.out === s.output && s.output.context !== oldAudio) window.confirmed = true;
+      tone(...args);
+    };
+  });
+  await button.click();
+  ok(await button.getAttribute('aria-pressed') === 'false', '消音できない');
+  await button.click();
+  ok(await p.evaluate(() => window.confirmed && !__g.save.data.muted), '新しい出力からボタン音が鳴らない');
+  await p.waitForFunction(() => oldAudio.state === 'closed' && __g.sound.ctx.state === 'running', null, { polling: 50, timeout: 4000 });
+  await p.evaluate(() => {
+    const s = __g.sound, a = s.ctx.createAnalyser();
+    s.music.connect(a);
+    const samples = new Float32Array(a.fftSize);
+    window.hasMusic = () => {
+      s.pump(); a.getFloatTimeDomainData(samples);
+      return samples.some(x => Math.abs(x) > 0.001);
+    };
+  });
+  await p.waitForFunction(() => hasMusic(), null, { polling: 40, timeout: 4000 });
+  await p.click('#start'); await p.adv(2); await p.click('#pause');
+  await p.click('#paused .mute'); await p.click('#paused .mute');
+  ok(await p.evaluate(() => __g.sound.held && __g.sound.track === 'play'), '一時停止中にホームの曲に変わった');
+  await p.done();
+});
+for (const [width, height, x, y, touch] of [[390, 844, 86, 500, true], [1280, 720, 238, 617, false]]) {
+  test('ホームで陸地まで歩き、うさぎを押すとジャンプする。カメラは固定 ' + width, async b => {
+    const p = await open(b, { viewport: { width, height }, isMobile: touch, hasTouch: touch });
+    const tap = (a, z) => touch ? p.touchscreen.tap(a, z) : p.mouse.click(a, z);
+    await p.evaluate(() => {
+      __g.renderer.render = (scene, camera) => { window.eye = camera; };
+      __g.tick(1 / 60);
+      __g.rabbit.root.parent.updateMatrixWorld(true);
+    });
+    const read = () => p.evaluate(() => {
+      const g = __g, hero = g.rabbit.root.position;
+      const screen = up => {
+        const v = hero.clone().setY(hero.y + up).project(eye);
+        return [Math.round((1 + v.x) * innerWidth / 2), Math.round((1 - v.y) * innerHeight / 2)];
+      };
+      return { foot: screen(0), face: screen(1), y: hero.y, ground: g.sim.player.ground,
+        view: JSON.stringify([eye.matrixWorld.elements, eye.projectionMatrix.elements]),
+        state: [g.mode, g.sim.t, g.sim.score, g.save.data.plays].join() };
+    });
+    const start = await read();
+    await tap(width - 40, Math.round(height * 0.24)); // 空
+    await p.click('#guide'); await p.click('#guideclose'); await p.adv(0.3);
+    ok(String((await read()).foot) === String(start.foot), '空やボタンで移動した');
+    await tap(x, y); await p.adv(0.2);
+    const mid = await read();
+    ok(mid.foot[0] > x && mid.foot[0] < start.foot[0] && mid.ground, '歩いていない');
+    await p.adv(2);
+    const at = await read();
+    ok(Math.hypot(at.foot[0] - x, at.foot[1] - y) < 6, 'タップ位置に着かない ' + at.foot);
+    await tap(...at.face); await p.adv(0.25);
+    const jump = await read();
+    ok(!jump.ground && jump.y > 0.5, 'うさぎを押しても跳ばない');
+    await tap(...jump.face); await p.adv(0.4);
+    const end = await read();
+    ok(end.ground && end.y === 0 && String(end.foot) === String(at.foot), '着地しない');
+    ok([mid, at, jump, end].every(v => v.view === start.view && v.state === start.state), '画角かゲーム進行が変わった');
+    await p.click('#start');
+    ok(await p.evaluate(() => __g.mode === 'ready' && __g.sim.player.x === 0 && __g.sim.player.ground), '散歩の状態が本編に残った');
+    await p.done();
+  });
+}
+// 自動の操作案内だけを調べる。出現時刻や隕石の有無を固定し、各条件を同じプレイで通す。
+async function visibleHints(p) {
+  return p.evaluate(() => {
+    const { sim, input, tick } = __g, box = document.querySelector('#hint'), seen = [];
+    const sample = (t, count = 0, load = 0, ring = false) => {
+      sim.t = t; input.used.move = t !== 1; sim.stats.load = load;
+      sim.tail = Array.from({ length: count }, () => ({ c: 0 }));
+      sim.shocks = ring ? [{ x: 0, z: 0, r: 1, max: 4, wait: 1 }] : [];
+      tick(0);
+      if (box.classList.contains('on')) seen.push(box.dataset.x);
+    };
+    const step = sim.step, time = sim.t, tail = sim.tail, shocks = sim.shocks, load = sim.stats.load, moved = input.used.move;
+    sim.step = () => {};
+    try {
+      for (const t of [1, 4, 10, 20, 31]) sample(t);
+      sample(8, 5); sample(8, 6, 1); sample(8, 0, 0, true);
+    } finally {
+      Object.assign(sim, { step, t: time, tail, shocks }); sim.stats.load = load; input.used.move = moved;
+    }
+    return seen;
+  });
+}
+test('操作案内は最初のプレイだけ。結果から再挑戦しても、着替え・音の変更や再読込後も出ない', async b => {
+  const p = await open(b, { op: true });
+  await p.click('#start'); await p.click('#opskip'); await p.adv(2);
+  const first = await visibleHints(p);
+  ok(first.length === 8 && first[4].includes('引《ひ》き寄'), '初回の案内 ' + first.join());
+  await p.finish([], 1220); await p.click('#retry'); await p.adv(2);
+  const retry = await visibleHints(p);
+  ok(!retry.length, '再挑戦で再表示 ' + retry.join());
+  await p.click('#pause'); await p.click('#home');
+  await p.evaluate(async () => {
+    const { IDS } = await import('./src/core/nights.js');
+    for (const id of IDS.slice(0, 20)) __g.save.add(id);
+    __g.save.store();
+  });
+  await p.click('#dress');
+  for (const tab of [0, 2]) {
+    await p.locator('#dtabs button').nth(tab).click();
+    await p.locator('#dlist button').nth(1).click();
+  }
+  await p.click('#closecloset'); await p.boot();
+  ok(await p.evaluate(() => {
+    const d = __g.save.data;
+    return d.plays === 1 && d.wear === 'w1' && d.tone === 't1' && d.best === 1220;
+  }), '着替えか音の変更で記録が変わった');
+  await p.click('#start'); await p.adv(2);
+  ok(!(await visibleHints(p)).length, '着替え・音の変更後に再表示');
+  await p.evaluate(() => { __g.sim.spawnThorn(); __g.tick(1 / 15); });
+  ok(!(await p.textContent('#banner')).includes('トゲ'), 'トゲの説明が再表示された');
+  await p.click('#pause'); await p.click('#pauseguide');
+  ok(await p.isVisible('#instructions') && (await p.innerText('.manual')).includes('トゲ'), '手動の遊び方');
+  await p.done();
+});
+test('プレイを中断してやり直しても、ページを開き直しても操作案内は再表示しない', async b => {
+  const p = await open(b, { op: true });
+  await p.click('#start'); await p.click('#opskip'); await p.adv(2.5);
+  ok(await p.isVisible('#hint.on'), '初回の移動案内がない');
+  await p.click('#pause'); await p.click('#again'); await p.adv(2.5);
+  ok(!(await visibleHints(p)).length, 'やり直しで再表示');
+  await p.boot(); await p.click('#start'); await p.adv(2.5);
+  ok(!(await visibleHints(p)).length, '再読込で再表示');
+  await p.done();
+});
+test('旧版のプレイ記録があれば更新後も案内を出さない', async b => {
+  const p = await open(b, { op: true, isMobile: false, hasTouch: false }, () => {
+    localStorage.setItem('seiza-maintenance-v1', JSON.stringify({ v: 1, plays: 1, best: 1220 }));
+  });
+  await p.click('#start'); await p.adv(2.5);
+  ok(await p.evaluate(() => __g.mode === 'play' && __g.save.data.best === 1220), '旧版の記録が消えた');
+  ok(!(await visibleHints(p)).length, '旧版のプレイ記録で再表示');
   await p.done();
 });
 (async () => {
