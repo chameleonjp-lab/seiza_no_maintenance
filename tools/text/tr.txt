@@ -53,6 +53,8 @@ op4|Uzaya geri dönmek istiyorum…
 op5|Bana bırak! Seni roketimle götürürüm!
 op6|Hı…?
 op7|Hepinizi göğe geri göndereceğim!
+sp1|Kara bir yıldız mı…?
+sp2|Buna dokunmamak gerek!
 skip|Geçmek için dokun
 hMoveT|Koşmak için ekranda kaydır
 hMoveK|Fareyi sürükle veya yön tuşlarını ya da WASD kullan

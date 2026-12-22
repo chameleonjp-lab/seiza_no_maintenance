@@ -15,6 +15,7 @@ export function clean(d) {
   o.tutorialSeen = d.tutorialSeen === true || o.opened || o.best > 0 || o.most > 0 || n > 0;
   o.told = Math.min(n, num(d.told)); for (const k in ITEMS) if (canUse(k, d[k], n)) o[k] = d[k]; // まだ解放していないものは着せない
   const old = num(d.seen); for (const k in ITEMS) for (const q of ITEMS[k]) if (q.at && q.at <= n && (Array.isArray(d.noted) ? d.noted.includes(q.id) : q.at <= old)) o.noted.push(q.id); // seen は前の版の記録
+  o.spiked = d.spiked === true; // 黒いトゲが初めて出る場面を見た
   o.lang = typeof d.lang === 'string' ? d.lang : ''; o.season = Math.min(5, num(d.season));
   return o;
 }

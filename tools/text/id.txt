@@ -53,6 +53,8 @@ op4|Aku ingin pulang ke antariksa…
 op5|Serahkan padaku! Kuantar dengan roket!
 op6|Lho…?
 op7|Akan kupulangkan kalian semua ke langit!
+sp1|Bintang hitam…?
+sp2|Ini tidak boleh disentuh!
 skip|Ketuk untuk melewati
 hMoveT|Geser layar untuk berlari
 hMoveK|Seret mouse atau gunakan tombol panah atau WASD

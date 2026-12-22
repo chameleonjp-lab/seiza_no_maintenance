@@ -53,6 +53,8 @@ op4|Quero voltar para o espaço…
 op5|Deixe comigo! Eu levo você no foguete!
 op6|Hã…?
 op7|Vou levar todos vocês de volta ao céu!
+sp1|Uma estrela negra…?
+sp2|Isto é algo que não se deve tocar!
 skip|Toque para pular
 hMoveT|Deslize o dedo para correr
 hMoveK|Arraste o mouse ou use as setas ou WASD

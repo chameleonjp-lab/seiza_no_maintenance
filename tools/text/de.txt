@@ -53,6 +53,8 @@ op4|Ich will zurück ins All …
 op5|Überlass das mir! Meine Rakete bringt dich heim!
 op6|Hm …?
 op7|Ich bringe euch alle zurück an den Himmel!
+sp1|Ein schwarzer Stern …?
+sp2|Das darf man nicht anfassen!
 skip|Tippen zum Überspringen
 hMoveT|Wische über den Bildschirm, um zu laufen
 hMoveK|Ziehe mit der Maus oder nutze Pfeiltasten oder WASD
