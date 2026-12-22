@@ -53,6 +53,8 @@ op4|Mình muốn về lại vũ trụ…
 op5|Cứ để mình lo! Tên lửa sẽ đưa bạn về!
 op6|Ơ…?
 op7|Mình sẽ đưa tất cả các bạn về trời!
+sp1|Ngôi sao đen…?
+sp2|Thứ này không được chạm vào!
 skip|Chạm để bỏ qua
 hMoveT|Vuốt màn hình để chạy
 hMoveK|Kéo chuột hoặc dùng phím mũi tên hay WASD để chạy

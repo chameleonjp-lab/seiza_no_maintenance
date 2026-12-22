@@ -53,6 +53,8 @@ op4|Je veux rentrer dans l'espace…
 op5|Compte sur moi ! Ma fusée va te ramener !
 op6|Hein… ?
 op7|Je vais tous vous ramener au ciel !
+sp1|Une étoile noire… ?
+sp2|Ça, il ne faut pas y toucher !
 skip|Touche pour passer
 hMoveT|Glisse le doigt pour courir
 hMoveK|Fais glisser la souris ou utilise les flèches ou WASD

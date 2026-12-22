@@ -191,6 +191,21 @@ test('オープニング: スキップでき、もう一度見られ、モデル
   await p.boot(); await p.click('#start'); ok((await mode()) === 'ready', '開き直すと、また流れる'); await p.evaluate(() => __g.toTitle()); await p.models(['cnc']); await p.click('#opening'); ok((await mode()) === 'op', 'もう一度見られない'); await p.adv(6); await p.keyboard.press('Escape'); ok((await mode()) === 'title' && (await p.isVisible('#start')), '見たあと、題の画面にもどらない'); await p.done();
   const r = await open(b, { op: 1, miss: 'cnc' }); await r.click('#start'); await r.adv(17); ok((await r.evaluate(() => __g.mode)) !== 'op', 'モデルがないと止まる'); await r.context().close();
 });
+const give = (n, d = {}) => `(async () => { const { BOOK_ORDER } = await import('./src/core/nights.js'); for (const id of BOOK_ORDER.slice(0, ${n})) __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; Object.assign(__g.save.data, { told: ${n}, spiked: false }, ${JSON.stringify(d)}); __g.save.store(); __g.toTitle(); })()`;
+test('黒いトゲが初めて出る回だけ、始まる前に場面が流れ、星を2つ落としてから遊びが始まる', async (b) => {
+  const p = await open(b), mode = () => p.evaluate(() => __g.mode); await p.evaluate(give(19)); await p.click('#start'); ok((await mode()) === 'ready', '19種類で流れる'); await p.evaluate(give(20, { wear: 'w1' })); await p.evaluate(() => __g.rabbit.wear('w1')); await p.click('#start'); ok((await mode()) === 'op', '20種類で流れない');
+  const q = await p.evaluate(() => { const said = [], n = {}; let t = 0, last = '', most = 0, red = 0, tilt = 0; for (; t < 40 && __g.mode === 'op'; t += 1 / 15) { const s = __g.spikes, o = s.star.bind(s); let c = 0; s.star = (x, y, z, size, spin, i, g) => { if (g === undefined && size > 0.05) c++; o(x, y, z, size, spin, i, g); }; __g.tick(1 / 15); delete s.star; most = Math.max(most, c); tilt = Math.max(tilt, -__g.rabbit.root.rotation.x); red += document.querySelector('#op').classList.contains('dread'); if (__g.mode === 'op') n.end = c; const e = document.querySelector('#talk'), w = e.classList.contains('on') ? e.textContent : last; if (w !== last) { said.push(w); last = w; } }
+    const R = __g.rabbit; return { said, t, most, end: n.end, tilt, red, mode: __g.mode, left: __g.sim.left, tail: __g.sim.tail.length, thorns: __g.sim.thornLeft, face: [R.grit, R.wide, R.nod, R.turn].join(), shut: R.happy, x: R.root.rotation.x, order: R.root.rotation.order, seen: __g.save.data.spiked, wear: R.asked, count: __g.save.count }; });
+  ok(q.said.length === 3 && /黒/.test(q.said[0]) && /っちゃいけない\u200b?モノだ/.test(q.said[2]), JSON.stringify(q.said)); ok(q.t > 12 && q.t < 16 && q.most === 4 && q.end === 2 && q.tilt > 1.3 && !q.red, JSON.stringify(q));
+  ok(q.mode === 'ready' && q.left === 60 && !q.tail && q.thorns === 6 && q.face === '0,0,0,0' && !q.shut && !q.x && q.order === 'XYZ' && q.seen && q.wear === 'w1' && q.count === 20, JSON.stringify(q));
+  await p.evaluate(() => __g.toTitle()); await p.click('#start'); ok((await mode()) === 'ready', '2回流れる'); await p.done();
+});
+test('黒いトゲの場面: もう一度・Enterからも流れ、飛ばせて、開き直しても1回だけ', async (b) => {
+  const p = await open(b, { op: 1 }), mode = () => p.evaluate(() => __g.mode); await p.evaluate(give(19, { opened: true })); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.save.add('lep'); }); await p.finish(['lep'], 900); await p.evaluate(() => { document.querySelector('#unlock').hidden = true; });
+  await p.click('#retry'); ok((await mode()) === 'op' && !(await p.isVisible('#result')), 'もう一度の時'); ok((await p.evaluate(() => __g.save.data.spiked)) === false, '見る前に見たことになる'); await p.adv(8.4); await p.click('#opskip'); ok((await mode()) === 'ready' && !(await p.isVisible('#op')) && (await p.evaluate(() => __g.rabbit.root.rotation.order === 'XYZ' && !__g.rabbit.happy)), '飛ばした時');
+  await p.adv(3); ok((await mode()) === 'play' && Math.abs(await p.evaluate(() => __g.rabbit.root.rotation.x)) < 1e-6, '倒れたまま始まる'); await p.boot(); await p.click('#start'); ok((await mode()) === 'ready', '開き直すと、また流れる');
+  await p.evaluate(give(40)); await p.keyboard.press('Enter'); ok((await mode()) === 'op', 'Enterの時'); await p.keyboard.press('Escape'); ok((await mode()) === 'ready', 'キーで飛ばせない'); await p.done();
+});
 test('黒いトゲ: 図鑑の数で決まった数だけ降り、3秒か隕石で消え、さわると星2個・1秒・30点が減る', async (b) => {
   const p = await open(b), r = await p.evaluate(async () => {
     const { Sim } = await import('./src/core/sim.js'), { BOOK_ORDER } = await import('./src/core/nights.js'), out = { n: [], bad: [] }, book = (n) => new Set(BOOK_ORDER.slice(0, n));
@@ -579,7 +594,7 @@ test('操作案内は最初のプレイだけ。結果から再挑戦しても�
     const d = __g.save.data;
     return d.plays === 1 && d.wear === 'w1' && d.tone === 't1' && d.best === 1220;
   }), '着替えか音の変更で記録が変わった');
-  await p.click('#start'); await p.adv(2);
+  await p.click('#start'); await p.click('#opskip'); await p.adv(2); // 20種類なので、黒いトゲの場面が先に流れる
   ok(!(await visibleHints(p)).length, '着替え・音の変更後に再表示');
   await p.evaluate(() => { __g.sim.spawnThorn(); __g.tick(1 / 15); });
   ok(!(await p.textContent('#banner')).includes('トゲ'), 'トゲの説明が再表示された');

@@ -12,6 +12,7 @@ import { Cast, want, shape } from './render/cast.js';
 import { Parade } from './render/parade.js';
 import { Opening, WHO } from './render/opening.js';
 import { Ending } from './render/ending.js';
+import { Spikes, spikesDue } from './render/spikes.js';
 import { envOf } from './models/load.js';
 import { Glows, Ribbons, Markers, makeStars, makeRocks, makeThorns } from './render/fx.js';
 import { Sound } from './audio/audio.js';
@@ -82,8 +83,8 @@ const arts = [0, 1, 2].map(() => {
 });
 const hideArt = () => { for (const m of arts) m.visible = false; };
 
-const stage = { rabbit, glows, ribbons, stars, rocks, marks, parade, sound, shake: (v) => { shake = Math.max(shake, v); }, flash: (v) => { flash = Math.max(flash, v); }, veil: () => again($('veil')), size: () => [W, H], fov: () => camera.fov };
-const opening = new Opening(scene, env, stage), ending = new Ending(scene, env, { ...stage, firework: () => firework(), confetti: (n) => confetti(n), eye: () => camera, book: (n) => register(n),
+const stage = { rabbit, glows, ribbons, stars, rocks, thorns, marks, parade, sound, shake: (v) => { shake = Math.max(shake, v); }, flash: (v) => { flash = Math.max(flash, v); }, veil: () => again($('veil')), size: () => [W, H], fov: () => camera.fov };
+const opening = new Opening(scene, env, stage), spikes = new Spikes(stage), ending = new Ending(scene, env, { ...stage, firework: () => firework(), confetti: (n) => confetti(n), eye: () => camera, book: (n) => register(n),
   cast: () => { parade.prepare([...FRONT, ...FALLEN.filter((id) => !FRONT.includes(id))]); tex(LAST); art(LAST); }, wear: (id) => rabbit.wear(id), cons: (id, x, y, s, age, o) => skyCons(id, x, y, s, age, { art: arts[0], ...o }),
   rays: (x, y, z, a) => { const m = parade.rays; m.visible = a > 0; m.material.uniforms.uA.value = a; m.scale.setScalar(11); m.position.set(x, y, z); m.quaternion.copy(camera.quaternion); },
   crowd: (key, open, k) => { const q = new THREE.Vector3(), at = (u, v, d) => q.copy(skyPoint(u, v, d)); at.h = (d) => 2 * Math.tan((camera.fov * Math.PI) / 360) * d; parade.crowd(step, t, key, open, W, H, at, (p, w, i, a) => { const c = CONF[i % 5]; glows.push(p.x, p.y, p.z - 0.6, w * 1.2, c[0] * 0.5, c[1] * 0.5, c[2] * 0.6, 0.42 * a); glows.push(p.x + w * 0.36, p.y + w * 0.36, p.z + 0.3, w * 0.4, 1, 0.95, 0.75, a * Math.max(0, Math.sin(t * 2.4 + i * 1.7)), 1); }, k); } });
@@ -134,10 +135,10 @@ function clearView() {
 // ---- オープニングとエンディング ---- オープニングは初めて遊ぶ時、エンディングは87の星座を帰した結果のあとホームへ戻る時に、1回だけ流す。どちらも題の画面から、もう一度見られる
 let opReplay = false, opLine = null, lead = '', film = opening, step = 0;
 function opStart(replay, f = opening) {
-  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); film = f; if (f === ending) { world.setTheme('spring'); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet', 'books', 'page']) $(id).hidden = true; } $('op').hidden = false; $('op').className = ''; $('reg').className = ''; put($('opskip'), T('opSkip')); $('talk').classList.remove('on'); film.start(); document.activeElement?.blur?.();
+  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); film = f; if (f !== opening) { world.setTheme(f === ending ? 'spring' : SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'unlock', 'grand', 'closet', 'books', 'page']) $(id).hidden = true; } $('op').hidden = false; $('op').className = ''; $('reg').className = ''; put($('opskip'), T('opSkip')); $('talk').classList.remove('on'); film.start(); document.activeElement?.blur?.();
 }
 function opEnd() {
-  if (mode !== 'op') return; film.stop(); $('op').hidden = true; opLine = null; $('white').style.opacity = 0; if (film === ending) { enroll(); save.data.ended = true; save.store(); rabbit.wear(save.data.wear); toTitle(); again($('veil')); return; } save.data.opened = true; save.store(); again($('veil')); camSet = false; glows.parts = [];
+  if (mode !== 'op') return; film.stop(); $('op').hidden = true; opLine = null; $('white').style.opacity = 0; if (film === ending) { enroll(); save.data.ended = true; save.store(); rabbit.wear(save.data.wear); toTitle(); again($('veil')); return; } if (film === spikes) { save.data.spiked = true; save.store(); again($('veil')); camSet = false; glows.parts = []; startGame(); return; } save.data.opened = true; save.store(); again($('veil')); camSet = false; glows.parts = [];
   if (opReplay) toTitle(); else { lead = save.has(WHO) ? '' : WHO; startGame(); } // 出会った星座を、1回目のゲームの最初の星座にする
 }
 // 兎座を図鑑に入れる。途中で飛ばした時も入る
@@ -147,6 +148,7 @@ function register(n) { // 1: 図鑑を開く, 2: 兎座が入る, 3: 完成, 4: 
   if (n === 2) { enroll(); $('regn').textContent = `${TOTAL} / ${TOTAL}`; put($('regname'), consName(LAST)); } e.className = ['', 'on', 'on in', 'on in done', 'in done'][n];
 }
 const endDue = () => save.data.grand && !save.data.ended;
+const begin = () => (spikesDue(save.count) && !save.data.spiked ? opStart(false, spikes) : play()); // 黒いトゲが初めて降る回の前に、1回だけ場面を流す
 const goHome = () => (endDue() ? opStart(false, ending) : toTitle());
 function opFrame(raw) {
   step = raw; if (film === ending) parade.bake(renderer, cast);
@@ -706,7 +708,7 @@ document.addEventListener('click', e => {
 }, true);
 const on = (id, fn) => $(id).addEventListener('click', fn);
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
-on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', goHome); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
+on('start', begin); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', begin); on('again', begin); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', goHome); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
 on('book', () => book.list()); on('book2', () => book.list()); on('share', share); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => sharing.close()); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { giftNext(); });
 on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
@@ -749,7 +751,7 @@ addEventListener('keydown', (e) => {
   else if (mode === 'op') { if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); opEnd(); } }
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (book.open) book.back(); else if (shown('unlock')) giftNext(); else if (closet.open) closeCloset(); else if (shown('paused')) resume(); else pause(); }
   else if (shown('page') && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) book.go(e.code === 'ArrowLeft' ? -1 : 1);
-  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); play(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
+  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); begin(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); begin(); } }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
@@ -765,5 +767,5 @@ try { await load(detect(save.data.lang)); } catch { await load('en'); }
 sound.unlock(); sound.startMusic('home');
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false; if (!save.data.opened) want(WHO);
-const query = new URLSearchParams(location.search); if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
+const query = new URLSearchParams(location.search); if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && query.has('test')) { if (!query.has('op')) { save.data.opened = save.data.spiked = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, spikes, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });

@@ -53,6 +53,8 @@ op4|Quiero volver al espacio…
 op5|¡Déjamelo a mí! ¡Te llevo en mi cohete!
 op6|¿Eh…?
 op7|¡Voy a devolveros a todos al cielo!
+sp1|¿Una estrella negra…?
+sp2|¡Esto no se debe tocar!
 skip|Toca para saltar
 hMoveT|Desliza el dedo para correr
 hMoveK|Arrastra el ratón o usa las flechas o WASD

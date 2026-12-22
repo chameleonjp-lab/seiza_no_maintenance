@@ -53,6 +53,8 @@ op4|Voglio tornare nello spazio…
 op5|Ci penso io! Ti riporto su col razzo!
 op6|Eh…?
 op7|Vi riporterò tutti in cielo!
+sp1|Una stella nera…?
+sp2|Questa cosa non si deve toccare!
 skip|Tocca per saltare
 hMoveT|Trascina il dito per correre
 hMoveK|Trascina il mouse o usa le frecce o WASD
