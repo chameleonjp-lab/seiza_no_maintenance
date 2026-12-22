@@ -9,7 +9,8 @@ async function open(b, o = {}, init) {
   if (init) await p.addInitScript(init);
   p.boot = async () => { await p.goto(URL0 + '?test=1'); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
-  p.finish = async (ids, score) => { await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
+  p.models = (ids) => p.evaluate(async (ids) => { const { want } = await import('./src/render/cast.js'); await Promise.all(['cloud', ...ids].map(want)); }, ids); // 遊ぶ時は打ち上げのたびに読む
+  p.finish = async (ids, score) => { await p.models(ids); await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
   p.done = async () => { ok(!bad.length, bad.join(' / ')); await c.close(); };
   await p.boot(); return p;
 }
@@ -27,7 +28,7 @@ test('修理で3秒ふえ、図鑑に残り、閉じても消えない', async (
   await p.click('#book'); await p.click('.cell:not(.no)'); ok((await p.textContent('#pbody')).length > 40, '伝説が出ない'); await p.done();
 });
 test('結果の前に、直した星座がおりてきてうさぎにお礼を言う。押すと先へ進む', async (b) => {
-  const p = await open(b), end = async (ids) => { await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
+  const p = await open(b), end = async (ids) => { await p.models(ids); await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
   const look = () => p.evaluate(() => ({ wait: document.querySelector('#result').classList.contains('wait'), ids: __g.cast.list.map((m) => m.id).join(), down: __g.cast.list.filter((m) => m.down).length, say: document.querySelector('#say').textContent, on: document.querySelector('#say').classList.contains('on') }));
   await end(['lyr', 'cet', 'gem']); let q = await look(); ok(q.wait && q.ids === 'lyr,cet,gem', `場面が始まらない ${JSON.stringify(q)}`);
   await p.adv(2.2); q = await look(); ok(q.down === 3 && q.on && /こと座/.test(q.say) && /ありがとう/.test(q.say), `お礼がない ${JSON.stringify(q)}`);
@@ -37,8 +38,12 @@ test('結果の前に、直した星座がおりてきてうさぎにお礼を�
   await p.evaluate(() => __g.toTitle()); await p.click('#start'); await p.adv(2); await p.finish(Object.keys(await p.evaluate(async () => (await import('./src/core/stars.js')).SKY)).slice(0, 20), 9000); ok((await p.evaluate(() => __g.cast.list.length)) === 15, '多い時に15体へしぼれない'); await p.done();
 });
 test('88星座すべてに、こわれていないモデルがある', async (b) => {
-  const p = await open(b), bad = await p.evaluate(async () => { const { MODELS, modelOf } = await import('./src/render/cast.js'), { SKY } = await import('./src/core/stars.js'), out = Object.keys(MODELS).filter((k) => !SKY[k]); for (const id in SKY) { if (!MODELS[id]) { out.push(`${id} なし`); continue; } const g = modelOf(id), P = g.attributes.position.array, b = g.boundingBox; if (P.some((v) => !Number.isFinite(v)) || P.length < 900) out.push(id); } return out; });
+  const p = await open(b), bad = await p.evaluate(async () => { const { load } = await import('./src/models/load.js'), { SKY } = await import('./src/core/stars.js'), out = []; for (const id in SKY) { const g = await load(id); if (!g) { out.push(`${id} なし`); continue; } const G = Object.values(g)[0], P = G.attributes.position.array; G.computeBoundingBox(); const B = G.boundingBox; if (P.some((v) => !Number.isFinite(v)) || P.length < 900 || B.max.y > 1.4 || B.min.y < -0.2 || B.max.x - B.min.x > 1.5) out.push(id); } return out; });
   ok(!bad.length, bad.join()); await p.done();
+});
+test('星座のモデルが読めなくても、結果まで進める', async (b) => {
+  const p = await open(b); await p.route('**/assets/models/*.bin', (r) => r.fulfill({ status: 404 })); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.sim.launches = ['leo', 'uma']; __g.sim.score = 3000; __g.setLeft(0.05); }); await p.adv(24);
+  ok(await p.isEnabled('#retry'), '結果が出ない'); await p.waitForFunction('__g.res.file'); ok((await p.locator('#made svg').count()) === 2, '星図での代わりが出ない'); await p.done();
 });
 test('取らなかった星は消え、時間がたつとまた降る', async (b) => {
   const p = await open(b); await p.click('#start'); await p.adv(2);

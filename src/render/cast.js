@@ -1,16 +1,11 @@
 // 結果の場面: 直した星座が空からおりてきて、うさぎにお礼を言う。
 import * as THREE from '../../vendor/three/three.module.js';
-import { Kit, clay, uT } from '../models/kit.js';
-import { ANIMALS } from '../models/animals.js';
-import { PEOPLE } from '../models/people.js';
-import { THINGS } from '../models/things.js';
-export const MODELS = { ...ANIMALS, ...PEOPLE, ...THINGS };
+import { load, got, drop, skin, uT } from '../models/load.js';
 export const MAX_CAST = 15;
-const cache = new Map();
-export function modelOf(id) {
-  if (!cache.has(id)) { const k = new Kit(); MODELS[id](k); cache.set(id, k.geometry([1.2, 1.08])); if (cache.size > 40) { const [o, g] = cache.entries().next().value; g.dispose(); cache.delete(o); } } else { const g = cache.get(id); cache.delete(id); cache.set(id, g); }
-  return cache.get(id);
-}
+const KEEP = 60, order = [];
+// 先に読んでおく。使った順に60体まで残し、古いものから手放す
+export function want(id) { const i = order.indexOf(id); if (i >= 0) order.splice(i, 1); order.push(id); return load(id); }
+export const shape = (id) => { const g = got(id); return g && Object.values(g)[0]; };
 // 段の分け方 [うさぎの横, 中段, 上段]。うさぎの耳にかくれないよう、横は左右に分ける
 const ROWS = { 1: [1, 0, 0], 2: [2, 0, 0], 3: [2, 0, 1], 4: [4, 0, 0], 5: [4, 0, 1], 6: [4, 2, 0], 7: [4, 2, 1], 8: [4, 4, 0], 9: [4, 4, 1], 10: [4, 4, 2], 11: [4, 4, 3], 12: [4, 4, 4], 13: [4, 4, 5], 14: [4, 6, 4], 15: [4, 6, 5] };
 const TALL = { 4: [2, 2, 0], 5: [2, 2, 1], 6: [2, 2, 2], 7: [2, 2, 3], 8: [2, 4, 2], 9: [2, 4, 3], 10: [2, 4, 4] }; // 縦長の画面では、横に並べる数を減らして大きく写す
@@ -28,27 +23,28 @@ export function plan(n, tall) {
 const back = (k) => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
 
 export class Cast {
-  constructor(scene) {
-    this.scene = scene; this.mat = clay({ rim: 0.6, base: 0.3 }); this.root = new THREE.Group(); this.root.visible = false; scene.add(this.root); this.list = []; this.pool = []; this.plan = plan(0);
-    const k = new Kit(); for (const [x, y, z, r] of [[0, 0, 0, 0.3], [-0.3, -0.02, 0.03, 0.22], [0.3, -0.02, 0.02, 0.23], [-0.14, -0.03, 0.18, 0.2], [0.16, -0.03, 0.18, 0.21], [0.02, -0.02, -0.18, 0.23], [-0.5, -0.05, 0, 0.13], [0.51, -0.05, 0, 0.14]]) k.ball(r, 0xdfe6ff, { p: [x, y, z], s: [1.1, 0.62, 1], top: 0xffffff, glow: 0.2, gloss: 0.1, q: 16 });
-    this.cloud = k.geometry();
-    this.studio = new THREE.Scene(); this.studio.add(new THREE.HemisphereLight(0xc8d6ff, 0x4a4a78, 1.7)); const d = new THREE.DirectionalLight(0xfff2dc, 2.4); d.position.set(-2.5, 4, 4); this.studio.add(d);
-    this.studioCam = new THREE.PerspectiveCamera(26, 1, 0.1, 30); this.model = new THREE.Mesh(this.cloud, clay({ rim: 0.55, base: 0.24 })); // 場面ごとに光の数が違うので、素材も分ける
+  constructor(scene, env = null) {
+    this.scene = scene; this.mat = skin({ rim: 0.5, base: 0.2, env }); this.root = new THREE.Group(); this.root.visible = false; scene.add(this.root); this.list = []; this.ids = []; this.plan = plan(0); this.wait = 0; this.age = 0; load('cloud');
+    this.studio = new THREE.Scene(); this.studio.add(new THREE.HemisphereLight(0xc4d4ff, 0x5a4a6a, 1.15)); const d = new THREE.DirectionalLight(0xfff0d8, 2.6); d.position.set(-2.4, 3.6, 4); this.studio.add(d);
+    this.studioCam = new THREE.PerspectiveCamera(26, 1, 0.1, 30); this.model = new THREE.Mesh(new THREE.BufferGeometry(), skin({ env })); // 場面ごとに光の数が違うので、素材も分ける
     this.studio.add(this.model);
   }
-  // 出る星座を決める。形は1こまに1つずつ用意し、止まって見えないようにする
-  set(ids, tall) { this.clear(); this.ids = ids.slice(-MAX_CAST); this.plan = plan(this.ids.length, tall); this.age = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; this.root.visible = false; }
-  clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; }
-  prepare() {
-    const i = this.list.length; if (i >= this.ids.length) return true;
-    const id = this.ids[i], p = this.plan.at[i], g = new THREE.Group(), m = new THREE.Mesh(modelOf(id), this.mat), fly = p[1] > 0; m.castShadow = !fly; g.add(m);
-    if (fly) { const c = new THREE.Mesh(this.cloud, this.mat); c.position.y = -0.08; g.add(c); } g.visible = false; this.root.add(g);
-    this.list.push({ id, g, m, p, fly, at: 0.35 + i * Math.min(0.24, 2 / this.ids.length), sq: 0, sqV: 0, down: false, talk: 0, face: -p[0] * 0.16 }); return this.list.length >= this.ids.length;
+  // 出る星座を決める。形がそろうまで待ち、並べるのは1こまに1つずつにして、止まって見えないようにする
+  set(ids, tall) { this.clear(); this.ids = ids.slice(-MAX_CAST); this.tall = tall; this.plan = plan(this.ids.length, tall); this.age = this.wait = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; for (const id of this.ids) want(id); }
+  clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; for (let i = 0; order.length > KEEP && i < 60; i++) drop(order.shift()); }
+  get ready() { return this.list.length >= this.ids.length; }
+  prepare(dt = 0) {
+    const i = this.list.length; if (this.ready) return true; const id = this.ids[i], geo = shape(id);
+    // 通信が切れている時は、読めた星座だけで場面を始める
+    if (!geo) { if ((this.wait += dt) < 5) return false; const some = this.ids.filter(shape); for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = some; this.plan = plan(some.length, this.tall); return this.ready; }
+    const p = this.plan.at[i], g = new THREE.Group(), m = new THREE.Mesh(geo, this.mat), fly = p[1] > 0, cloud = shape('cloud'); m.castShadow = !fly; g.add(m);
+    if (fly && cloud) { const c = new THREE.Mesh(cloud, this.mat); c.position.y = -0.08; g.add(c); } g.visible = false; this.root.add(g);
+    this.list.push({ id, g, m, p, fly, at: 0.35 + i * Math.min(0.24, 2 / this.ids.length), sq: 0, sqV: 0, down: false, talk: 0, face: -p[0] * 0.16 }); return this.ready;
   }
   get arrived() { return this.ids.length ? 0.35 + (this.ids.length - 1) * Math.min(0.24, 2 / this.ids.length) + 0.85 : 0.3; }
   // hooks: land(何番目), say(番号) を知らせる
   update(dt, t, hooks) {
-    uT.value = t; if (!this.ids.length) return; while (!this.prepare()); this.root.visible = true; this.age += dt;
+    uT.value = t; if (!this.ids.length) return; if (!this.ready) { this.prepare(dt); return; } this.root.visible = true; this.age += dt;
     this.list.forEach((m, i) => {
       const a = (this.age - m.at) / 0.85; m.g.visible = a > 0; if (a <= 0) return;
       const k = Math.min(1, a), y = m.fly ? (1 - back(k)) * 8 : (1 - k * k) * 9; if (k >= 1 && !m.down) { m.down = true; m.sqV = -5; hooks.land(i, m); }
@@ -65,10 +61,11 @@ export class Cast {
     at.set(0, cy, Z0 - 0.5); pos.set(0, cy + Math.sin(tilt) * d, Z0 - 0.5 + Math.cos(tilt) * d); return [rect[0] + rect[2] / 2 - W / 2, rect[1] + rect[3] / 2 - H / 2];
   }
   headOf(i, v) { const m = this.list[i]; return m ? v.set(m.p[0], m.g.position.y + 1.2, m.p[2]) : null; }
-  // 1体だけを、図鑑や共有画像のために写す
-  shoot(renderer, id, turn, x, y, w, h, near = 3.55, bg = 0x1a2866) {
+  // 1体だけを、図鑑や共有画像のために写す。形がまだ読めていなければ false
+  shoot(renderer, id, turn, x, y, w, h, near = 3.1, bg = 0x1a2866) {
+    const geo = shape(id); if (!geo) return false;
     this.studioCam.position.set(0, 0.53 + near * 0.16, near); this.studioCam.lookAt(0, 0.53, 0);
-    this.model.geometry = modelOf(id); this.model.rotation.y = turn; this.studioCam.aspect = w / h; this.studioCam.fov = w < h ? 26 * Math.min(1.5, h / w) : 26; this.studioCam.updateProjectionMatrix();
-    const a = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(bg); renderer.setScissorTest(true); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(this.studio, this.studioCam); renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = a;
+    this.model.geometry = geo; this.model.rotation.y = turn; this.studioCam.aspect = w / h; this.studioCam.fov = w < h ? 26 * Math.min(1.5, h / w) : 26; this.studioCam.updateProjectionMatrix();
+    const a = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(bg); renderer.setScissorTest(true); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(this.studio, this.studioCam); renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = a; return true;
   }
 }

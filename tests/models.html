@@ -1,12 +1,13 @@
 <!doctype html><meta charset="utf-8"><title>星座のモデル一覧（確認用）</title><style>body{margin:0;background:#1b2150}canvas{display:block}</style><body><script type="module">
 // ?ids=ari,tau&cols=6&size=220&turn=0.35 のように開く。遊ぶときには読まない
 import * as THREE from '../vendor/three/three.module.js';
-import { clay, Kit } from '../src/models/kit.js';
-const q = new URLSearchParams(location.search), mods = await Promise.all((q.get('mod') || 'animals').split(',').map((m) => import(`../src/models/${m}.js`)));
-const all = Object.assign({}, ...mods.map((m) => m.ANIMALS || m.PEOPLE || m.THINGS || {})), ids = q.get('ids') ? q.get('ids').split(',') : Object.keys(all), cols = +(q.get('cols') || 8), S = +(q.get('size') || 200), rows = Math.ceil(ids.length / cols);
+import { load, skin, envOf } from '../src/models/load.js';
+const q = new URLSearchParams(location.search); let ids = q.get('ids')?.split(','); if (!ids) ids = (await import('../src/core/nights.js')).IDS;
+const cols = +(q.get('cols') || 11), S = +(q.get('size') || 180), rows = Math.ceil(ids.length / cols), turns = (q.get('turn') || '0.45').split(',').map(Number);
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(cols * S, rows * S); r.setScissorTest(true); r.setClearColor(0x2a3270); document.body.append(r.domElement);
-const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 50), m = clay(); cam.position.set(0, 1.15, 3.9); cam.lookAt(0, 0.56, 0);
-sc.add(new THREE.HemisphereLight(0xbfd0ff, 0x4a4a78, 1.7)); const d = new THREE.DirectionalLight(0xfff2dc, 2.4); d.position.set(-2.5, 4, 4); sc.add(d);
-ids.forEach((id, i) => { const k = new Kit(); all[id](k); const o = new THREE.Mesh(k.geometry([1.4, 1.2]), m); o.rotation.y = +(q.get('turn') || 0.45); sc.add(o); const x = (i % cols) * S, y = (rows - 1 - Math.floor(i / cols)) * S; r.setViewport(x, y, S, S); r.setScissor(x, y, S, S); r.render(sc, cam); sc.remove(o); });
+const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 0.1, 50), z = +(q.get('zoom') || 1); cam.position.set(0, 0.95, 3.4 / z); cam.lookAt(0, +(q.get('y') || 0.52), 0);
+sc.add(new THREE.HemisphereLight(0xc4d4ff, 0x5a4a6a, 1.15)); const d = new THREE.DirectionalLight(0xfff0d8, 2.6); d.position.set(-2.4, 3.6, 4); sc.add(d); const m = skin({ env: envOf(r) }); r.setRenderTarget(null);
+const all = await Promise.all(ids.map(load)); window.__miss = ids.filter((_, i) => !all[i]);
+all.forEach((g, i) => { if (!g) return; const o = new THREE.Mesh(Object.values(g)[0], m); o.rotation.y = turns[i % turns.length]; sc.add(o); const x = (i % cols) * S, y = (rows - 1 - Math.floor(i / cols)) * S; r.setViewport(x, y, S, S); r.setScissor(x, y, S, S); r.render(sc, cam); sc.remove(o); });
 window.__ok = 1;
 </script>

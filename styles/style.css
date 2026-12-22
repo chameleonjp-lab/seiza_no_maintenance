@@ -206,9 +206,9 @@ html:not(:lang(ja)) #title h1{font-size:clamp(28px,8.6vw,52px)}
 #pageno{font-size:14px;font-variant-numeric:tabular-nums}
 #names[aria-pressed=true]{background:var(--gold);color:#2b2140}
 #leaf{flex:1;width:100%;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:0 calc(var(--sr) + 18px) calc(var(--sb) + 92px) calc(var(--sl) + 18px)}
-#chart{flex:none;width:100%;max-width:440px;height:min(44vh,96vw,420px);border-radius:18px;margin-bottom:12px;border:1.5px solid #ffffff2a}
+#chart{flex:none;width:100%;max-width:440px;height:min(35vh,96vw,420px);border-radius:18px;margin-bottom:12px;border:1.5px solid #ffffff2a}
 #leaf article{width:100%;max-width:440px}
-#leaf .who{display:flex;gap:12px;align-items:center;margin-bottom:10px}.who>div{min-width:0;flex:1}#figure{flex:none;width:132px;height:132px;border-radius:18px;background:#1a2866;touch-action:none;cursor:grab}
+#leaf .who{margin-bottom:10px}#figure{display:block;width:100%;height:clamp(170px,25vh,250px);margin-bottom:10px;border-radius:18px;background:#1a2866;touch-action:none;cursor:grab}
 #pname{font-size:clamp(23px,6.4vw,30px);line-height:1.25;overflow-wrap:anywhere}
 #plead{color:var(--gold);font-size:15px;line-height:1.5;font-weight:700;margin:2px 0 0}
 #pbody{font-size:16px;line-height:1.95}
@@ -238,3 +238,4 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
  #hud{background:linear-gradient(#0a1230d0,transparent 110px)}.top{max-width:none;grid-template-columns:auto auto 1fr;gap:14px}.score{min-width:78px}#slots{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 62px);display:flex;flex-direction:column;width:132px;margin:0}#tail{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 230px);margin:0;flex-direction:column;align-items:flex-start;gap:4px}#card{top:calc(var(--st) + 12px)}#banner{top:40%}#hint{bottom:calc(var(--sb) + 5%)}
  #cineName{font-size:32px}#cineLead{font-size:13px}#cinePlus{font-size:22px;margin:0}#shareimg{max-height:40vh;object-fit:contain}}
 @media (prefers-reduced-motion:reduce){.time.last b,.slot.full em,#medal:before,#endart .cons{animation:none!important}#veil.on{animation-duration:.2s}}
+@media (orientation:landscape) and (max-height:480px){#figure{height:118px}}

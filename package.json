@@ -6,6 +6,7 @@
     "dev": "python3 tests/serve.py 8130",
     "text": "node tools/i18n.mjs",
     "balance": "node tests/bot.mjs 60",
+    "models": "cd tools/sculpt && node bake.mjs",
     "check": "node tests/check.cjs"
   }
 }

@@ -23,7 +23,7 @@ export function drawCard(d) {
   const list = d.made.slice(-8), per = 4, cw = w / per; c.textAlign = 'center';
   list.forEach((id, i) => {
     const cx = x + cw * (i % per + 0.5), y = 372 + Math.floor(i / per) * 122, k = d.made.length - list.length + i;
-    if (d.thumbs) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(cx - 63, y, 126, 90, 14) : c.rect(cx - 63, y, 126, 90); c.clip(); c.drawImage(d.thumbs, (k % 8) * 150 + 1, Math.floor(k / 8) * 105, 148, 105, cx - 63.5, y - 0.5, 127, 91); c.restore(); } else drawChart(c, id, cx, y + 44, 38, { scale: 0.75 });
+    if (d.thumbs && !d.lack?.has(id)) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(cx - 63, y, 126, 90, 14) : c.rect(cx - 63, y, 126, 90); c.clip(); c.drawImage(d.thumbs, (k % 8) * 150 + 1, Math.floor(k / 8) * 105, 148, 105, cx - 63.5, y - 0.5, 127, 91); c.restore(); } else drawChart(c, id, cx, y + 44, 38, { scale: 0.75 });
     c.fillStyle = '#dfe6ff'; fit(c, consName(id), cw - 8, 18, 600); c.fillText(consName(id), cx, y + 109);
   });
   return cv;
