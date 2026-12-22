@@ -14,7 +14,7 @@ export class Rabbit {
     this.feet = [-1, 1].map((s) => { const p = group(this.root, s * 0.17, 0.09, 0.1); part(p, 'foot'); return p; });
     this.paws = [-1, 1].map((s) => { const p = group(this.body, s * 0.27, 0.44, 0.17); part(p, 'paw'); return p; });
     this.scarf = group(this.body, 0.14, 0.6, -0.2); this.sc1 = group(this.scarf, 0, 0, 0); part(this.sc1, 'sc1'); this.sc2 = group(this.sc1, 0, 0, -0.33); part(this.sc2, 'sc2');
-    this.phase = 0; this.ear = 0; this.earV = 0; this.sq = 0; this.sqV = 0; this.face = 0; this.blink = 2; this.cheer = 0; this.flip = 0; this.bow = 0; this.wave = 0; this.idleT = 0; this.turn = 0;
+    this.phase = 0; this.ear = 0; this.earV = 0; this.sq = 0; this.sqV = 0; this.hd = 0; this.hdV = 0; this.lag = [0, 0]; this.lagV = [0, 0]; this.was = [0, 0, 0]; this.face = 0; this.blink = 2; this.cheer = 0; this.flip = 0; this.bow = 0; this.wave = 0; this.idleT = 0; this.turn = 0;
     this.root.scale.setScalar(1.24);
     this.parts = parts; this.fetch();
   }
@@ -39,7 +39,11 @@ export class Rabbit {
     if (stepped) this.sqV -= 1.1;
 
     // ばね: 体の伸び縮みと、耳の遅れ
-    this.sqV += (-this.sq * 260 - this.sqV * 15) * dt; this.sq += this.sqV * dt; this.sq = Math.max(-0.35, Math.min(0.35, this.sq));
+    this.sqV += (-this.sq * 250 - this.sqV * 10.5) * dt; this.sq += this.sqV * dt; this.sq = Math.max(-0.32, Math.min(0.32, this.sq));
+    // 柔らかさは動きだけで見せる。頭は体より遅れて弾み、走り出しと急に止まった時は逆へ少しかたむく。止まれば0にもどり、形は丸いまま
+    this.hdV += ((this.sq * 0.75 - this.hd) * 190 - this.hdV * 7) * dt; this.hd = Math.max(-0.2, Math.min(0.2, this.hd + this.hdV * dt));
+    const cf = Math.cos(this.face), sf = Math.sin(this.face), loc = [p.vx * cf - p.vz * sf, p.vx * sf + p.vz * cf];
+    for (let i = 0; i < 2; i++) { const a = Math.max(-0.7, Math.min(0.7, (loc[i] - this.was[i]) * 0.055)); this.was[i] = loc[i]; this.lagV[i] += -a * 5; this.lagV[i] += (-this.lag[i] * 150 - this.lagV[i] * 8) * dt; this.lag[i] = Math.max(-0.22, Math.min(0.22, this.lag[i] + this.lagV[i] * dt)); }
     const earT = p.ground ? run * 0.75 : Math.max(-0.9, Math.min(0.9, p.vy * 0.11));
     this.earV += ((earT - this.ear) * 170 - this.earV * 13) * dt; this.ear += this.earV * dt;
 
@@ -54,6 +58,7 @@ export class Rabbit {
     if (p.spin > 0) this.root.rotation.y += (1 - p.spin / 0.5) * Math.PI * 4; // ほしよせ
     if (p.stun > 0) { this.root.rotation.y += p.stun * 16; this.body.rotation.z = Math.sin(t * 22) * 0.18; this.body.position.y -= 0.05; }
 
+    const hs = 1 + this.hd; this.head.scale.set(1 / Math.sqrt(hs), hs, 1 / Math.sqrt(hs));
     const cheer = this.cheer > 0, shut = cheer || p.stun > 0 || bw > 0.25 || this.happy;
     this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 2.6;
     this.eyeShut.visible = shut; this.eyeOpen.visible = !shut; this.eyes.scale.y = !shut && this.blink < 0 ? Math.max(0.08, Math.abs(this.blink + 0.065) / 0.065) : 1;
@@ -76,9 +81,9 @@ export class Rabbit {
     this.sc1.rotation.x = -0.9 + run * 0.95 + (p.ground ? 0 : -p.vy * 0.06) + Math.sin(t * 9) * 0.12 * run + Math.sin(t * 2.1) * 0.04;
     this.sc2.rotation.x = -0.25 + run * 0.2 + Math.sin(t * 9 - 1.2) * 0.3 * (0.2 + run);
     this.scarf.rotation.y = -0.18 + Math.sin(t * 1.7) * 0.06;
-    this.head.rotation.x = -run * 0.12 + (mode === 'sky' ? -0.5 : 0) + bw * 0.25 + (cheer ? -0.12 : 0);
+    this.head.rotation.x = -run * 0.12 + (mode === 'sky' ? -0.5 : 0) + bw * 0.25 + (cheer ? -0.12 : 0) + this.lag[1];
     this.head.rotation.y = still && mode === 'play' ? Math.sin(t * 0.7) * 0.25 : thanks ? this.turn : 0;
-    this.head.rotation.z = still && mode !== 'sky' ? Math.sin(t * 0.8) * 0.04 : 0;
+    this.head.rotation.z = (still && mode !== 'sky' ? Math.sin(t * 0.8) * 0.04 : 0) - this.lag[0];
     this.root.visible = !(p.inv > 0 && p.stun <= 0 && Math.sin(t * 34) > 0.35);
     return stepped;
   }

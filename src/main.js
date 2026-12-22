@@ -450,7 +450,7 @@ function tick(raw, live) {
   world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
   if (shotDue && resT > 1.7 && (resT > 7 || res.made.slice(0, 48).every((id) => shape(id)))) takeShot();
   if (!book.open) { renderer.render(scene, camera); return; } // 図鑑の間は島が見えないので、星座のモデルだけを写す
-  const f = book.figure(raw); if (!f) return; if (!shape(f.id)) { want(f.id); f.cv.width = f.cv.height = 1; return; } const r = renderer.getPixelRatio(), w = Math.min(f.w, W), h = Math.min(f.h, H), q = f.cv; cast.shoot(renderer, f.id, f.turn, 0, 0, w, h); renderer.setViewport(0, 0, W, H);
+  const f = book.figure(raw); if (!f) return; if (!shape(f.id)) { want(f.id); f.cv.width = f.cv.height = 1; return; } const r = renderer.getPixelRatio(), w = Math.min(f.w, W), h = Math.min(f.h, H), q = f.cv; cast.shoot(renderer, f.id, f.turn, 0, 0, w, h, undefined, undefined, f.sq); renderer.setViewport(0, 0, W, H);
   const cw = Math.floor(w * r), ch = Math.floor(h * r); if (q.width !== cw || q.height !== ch) { q.width = cw; q.height = ch; } q.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - ch, cw, ch, 0, 0, cw, ch);
 }
 

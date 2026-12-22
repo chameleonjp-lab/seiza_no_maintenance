@@ -37,7 +37,7 @@ function beast(k, o) {
   if (T === 'bushy') { k.limb([[0, bp[0] - 0.03, bp[1] + 0.08], [0.16, bp[0] - 0.03, bp[1] - 0.1], [0.34, bp[0] + 0.09, bp[1] - 0.07], [0.36, bp[0] + 0.33, bp[1] - 0.02]], [0.05, 0.1, 0.13, 0.03], c, { k: 0.03 }); k.paint(() => k.ball(0.17, o.tip || b, { p: [0.36, bp[0] + 0.32, bp[1] - 0.02], s: [1, 0.95, 1] }), 0.012); }
   // 頭
   h.R = R; h.mz = o.mz ?? 0.3; k.at({ p: [0, h.y, h.z] }, () => {
-    k.ball(R, o.hc || c, { s: [1.07, 0.93, 0.97], k: 0.045, top: o.hc ? undefined : c2 }); k.both((s) => k.ball(R * 0.45, o.jowl || c, { p: [s * R * 0.55, -R * 0.33, R * 0.32], k: 0.08, sharp: 0.2 }));
+    k.ball(R, o.hc || c, { s: [1.07, 0.93, 0.97], k: 0.045, top: o.hc ? undefined : c2 }); k.both((s) => k.ball(R * 0.42, o.jowl || c, { p: [s * R * 0.5, -R * 0.14, R * 0.36], k: 0.08, sharp: 0.2 }));
     if (o.fluff) k.both((s) => { for (const [a, l] of [[1.95, 0.52], [2.35, 0.46]]) k.at({ p: [s * R * 0.75, -R * 0.12 - (a - 1.95) * R * 0.75, R * 0.12], r: [0, 0, -s * a] }, () => k.leaf(R * l, R * 0.23, R * 0.16, o.fluff, { k: 0.03, fat: [0.8, 0.9, 0.1] })); });
     ear(k, o.ear, R, o.earC || c, inn); if (o.mask) o.mask(k, R);
     const m = o.muz || [0.4, 0.28], mc = o.mc || b; k.ball(R * m[0], mc, { p: [0, -R * 0.27, R * (0.66 + m[1] * 0.45)], s: [1.16, 0.8, 0.75 + m[1] * 0.75], k: 0.04, sharp: 0.25 }); if (o.chin) k.ball(R * 0.2, mc, { p: [0, -R * 0.52, R * 0.72], k: 0.03 });
