@@ -87,11 +87,7 @@ pts|pts
 retry|Rejouer
 share|Partager
 shareText|J'ai renvoyé au ciel {n} constellations tombées. {score} points, « {rank} » ! #LapinCueilleurDEtoiles
-shareHow|L'image est copiée et X s'ouvre. Colle l'image dans ton message.
-shareGo|Copier l'image et ouvrir X
-shareCopied|Image copiée. Colle-la dans ton message sur X.
-shareNoCopy|Impossible de copier l'image. Enregistre-la, puis joins-la sur X.
-shareOpen|Ouvrir X
+shareX|Partager sur X
 shareSave|Enregistrer
 close|Fermer
 back|Retour
@@ -251,7 +247,4 @@ nor|L'équerre qui vérifie les angles|Les charpentiers et les dessinateurs s'en
 tel|Le long tube pour voir les étoiles|C'est une longue lunette pour regarder les étoiles. La constellation était autrefois plus grande ; on l'a réduite, et des étoiles sont retournées à ses voisines.|Je te vois bien, même de loin
 lep|Le lièvre aux pieds du chasseur|Un lièvre se cache sans bruit aux pieds du chasseur Orion. Juste derrière lui se tient le grand chien, avec la brillante Sirius. Une nuit d'hiver, trouve les trois étoiles de la ceinture d'Orion et regarde en dessous. Un petit lièvre y court, toujours devant le chien.|Entre longues oreilles, on s'aide !
 guide|Comment jouer
-shareUnavailable|Image indisponible. Tu peux partager le texte et le lien.
 moreGames|Autres jeux
-shareCopy|Copier l’image
-shareDevice|Partager via l’appareil

@@ -410,62 +410,37 @@ function share() {
   if (!res || sharing.open) return;
   releasePreview();
   const text = Share.shareText(res), file = res.file;
-  const img = $('shareimg'), native = $('sharego'), post = $('sharelink'), copy = $('sharecopy');
-  const canCopy = !!file && Share.canCopy();
+  const img = $('shareimg'), go = $('sharego');
   img.hidden = $('sharesave').hidden = !file;
-  native.hidden = !Share.canSend(file, text);
-  copy.hidden = !canCopy;
   if (file) {
     shareSrc = URL.createObjectURL(file);
     img.src = shareSrc; img.alt = text;
   }
-  Share.configureLink(post, text);
-  const src = shareSrc, current = () => sharing.open && src === shareSrc;
-  const note = key => put($('sharemsg'), T(key));
-  function direct() {
-    post.onclick = null;
-    put(post, T('shareOpen'));
-  }
-  direct();
-  note(!file ? 'shareUnavailable' : canCopy ? 'shareHow' : 'shareNoCopy');
-  native.disabled = copy.disabled = false;
-  native.onclick = async () => {
-    native.disabled = true;
+  let native = Share.canSend(file, text);
+  go.disabled = false;
+  go.onclick = async () => {
+    if (!native) {
+      const url = Share.xLink(text);
+      if (Share.xTarget() === '_self') location.assign(url);
+      else window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const src = shareSrc;
+    go.disabled = true;
     try { await navigator.share({ files: [file], text }); }
     catch (e) {
-      if (current() && e?.name !== 'AbortError') {
-        native.hidden = true;
-        note(canCopy ? 'shareHow' : 'shareNoCopy');
-      }
-    } finally { if (current()) native.disabled = false; }
+      // 取り消しなら再試行できる。共有が拒否されたら、次のタップでXを開く。
+      if (e?.name !== 'AbortError') native = false;
+    } finally {
+      if (sharing.open && src === shareSrc) go.disabled = false;
+    }
   };
-  if (canCopy) {
-    put(post, T('shareGo'));
-    const write = async navigate => {
-      if (copy.disabled) return;
-      copy.disabled = true;
-      const copied = await Share.copy(file);
-      if (!current()) return;
-      copy.disabled = false;
-      direct();
-      note(copied ? 'shareCopied' : 'shareNoCopy');
-      if (!copied || !navigate) return;
-      if (post.target === '_self') location.assign(post.href);
-      else window.open(post.href, '_blank', 'noopener,noreferrer');
-    };
-    copy.onclick = () => write(false);
-    post.onclick = event => {
-      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      write(true);
-    };
-  }
   sharing.showModal();
   sharing.scrollTop = 0;
 }
 function releasePreview() {
   if (shareSrc) URL.revokeObjectURL(shareSrc);
-  shareSrc = ''; $('shareimg').removeAttribute('src'); $('sharego').onclick = $('sharelink').onclick = $('sharecopy').onclick = null;
+  shareSrc = ''; $('shareimg').removeAttribute('src'); $('sharego').onclick = null;
 }
 sharing.addEventListener('close', () => { if (!sharing.open) releasePreview(); });
 

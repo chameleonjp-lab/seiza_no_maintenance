@@ -87,11 +87,7 @@ pts|pt
 retry|Ancora
 share|Condividi
 shareText|Ho riportato in cielo {n} costellazioni cadute. {score} punti, «{rank}»! #ConiglioRaccoglistelle
-shareHow|L'immagine viene copiata e si apre X. Incolla l'immagine nel tuo post.
-shareGo|Copia immagine e apri X
-shareCopied|Immagine copiata. Incollala nel tuo post su X.
-shareNoCopy|Impossibile copiare l'immagine. Salvala e allegala su X.
-shareOpen|Apri X
+shareX|Condividi su X
 shareSave|Salva immagine
 close|Chiudi
 back|Indietro
@@ -251,7 +247,4 @@ nor|La squadra che controlla gli angoli|Falegnami e disegnatori la usano per tra
 tel|Il lungo tubo per vedere le stelle|È un lungo telescopio per guardare le stelle. Un tempo era una costellazione più grande, poi fu ridotta e alcune stelle tornarono alle vicine.|Ti vedo bene anche da lontano
 lep|La lepre ai piedi del cacciatore|Una lepre si nasconde in silenzio ai piedi del cacciatore Orione. Subito dietro c'è il grande cane, con la brillante Sirio. In una notte d'inverno trova le tre stelle della cintura di Orione e guarda sotto. Lì corre una piccola lepre, sempre davanti al cane.|Noi orecchie lunghe siamo amici!
 guide|Come si gioca
-shareUnavailable|Immagine non disponibile. Puoi condividere il testo e il link.
 moreGames|Altri giochi
-shareCopy|Copia immagine
-shareDevice|Condividi dal dispositivo

@@ -87,11 +87,7 @@ pts|pts
 retry|Jogar de novo
 share|Compartilhar
 shareText|Levei de volta ao céu {n} constelações que caíram. {score} pontos, “{rank}”! #CoelhoCatadorDeEstrelas
-shareHow|A imagem é copiada e o X se abre. Cole a imagem na sua publicação.
-shareGo|Copiar imagem e abrir o X
-shareCopied|Imagem copiada. Cole na sua publicação no X.
-shareNoCopy|Não foi possível copiar a imagem. Salve e anexe no X.
-shareOpen|Abrir o X
+shareX|Compartilhar no X
 shareSave|Salvar imagem
 close|Fechar
 back|Voltar
@@ -251,7 +247,4 @@ nor|O esquadro que confere cantos|Carpinteiros e desenhistas o usam para traçar
 tel|O tubo comprido de ver estrelas|É um telescópio comprido para olhar as estrelas. Já foi uma constelação maior, mas depois ficou menor, e algumas estrelas voltaram para as vizinhas.|Vejo você bem, mesmo de longe
 lep|A lebre aos pés do caçador|Uma lebre se esconde quietinha aos pés do caçador Órion. Logo atrás está o grande cão, com a brilhante Sirius. Procure as três estrelas do cinto de Órion e olhe ao lado delas, na direção oposta a Betelgeuse. Ali corre uma pequena lebre, sempre à frente do cão.|Nós, orelhudos, somos uma turma!
 guide|Como jogar
-shareUnavailable|Imagem indisponível. Compartilhe o texto e o link.
 moreGames|Mais jogos
-shareCopy|Copiar imagem
-shareDevice|Compartilhar pelo aparelho

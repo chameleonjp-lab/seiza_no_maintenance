@@ -6,13 +6,19 @@ const ok = (v, m) => { if (!v) throw new Error(m); };
 async function open(b, o = {}, init) {
   const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ja-JP', ...o }), p = await c.newPage(), bad = []; if (o.miss) await p.route(`**/${o.miss}.bin`, (r) => r.abort());
   p.expectedFailures = new Set();
+  // 投稿画面への遷移は、Xへ送信せずこのページで受け止める。
+  let mockPost = false;
+  p.mockX = async () => {
+    await c.route('https://x.com/**', r => r.fulfill({ contentType: 'text/html', body: 'X' }));
+    mockPost = true;
+  };
   p.missingModels = ids => p.route('**/assets/models/*.bin', route => {
     const url = route.request().url();
     if (!ids.includes(url.split('/').pop().slice(0, -4))) return route.continue();
     p.expectedFailures.add(url);
     return route.fulfill({ status: 404, body: '' });
   });
-  p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => { if (!p.expectedFailures.has(r.url())) bad.push('読めない ' + r.url()); }); p.on('request', (r) => { if (!r.url().startsWith(URL0) && !/^(blob|data|about):/.test(r.url())) bad.push('外部 ' + r.url()); });
+  p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => { if (!p.expectedFailures.has(r.url())) bad.push('読めない ' + r.url()); }); p.on('request', (r) => { if (!(mockPost && r.url().startsWith('https://x.com/intent/tweet?')) && !r.url().startsWith(URL0) && !/^(blob|data|about):/.test(r.url())) bad.push('外部 ' + r.url()); });
   if (init) await p.addInitScript(init);
   p.boot = async () => { await p.goto(URL0 + '?test=1' + (o.op ? '&op=1' : '')); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
@@ -98,10 +104,27 @@ test('スマートフォンのシェア: 画像と文をいっしょに渡す', 
   await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 5400); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.click('#sharego'); await p.waitForFunction('window.__s');
   const s = await p.evaluate('window.__s'); ok(s.type === 'image/png' && s.w === 1200 && s.h === 630 && s.size > 1e5 && s.act, JSON.stringify(s)); ok(s.text.includes('5,400') && s.text.includes('2'), s.text); await p.done();
 });
-test('パソコンのシェア: 画像を写し、Xの投稿画面を開く', async (b) => {
-  const p = await open(b, { viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false, permissions: ['clipboard-read', 'clipboard-write'] }, () => { window.open = (u) => { window.__o = u; return null; }; });
-  await p.click('#start'); await p.adv(3); await p.finish(['uma'], 3300); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.click('#sharelink'); await p.waitForFunction('window.__o');
-  const r = await p.evaluate(async () => ({ u: window.__o, t: (await navigator.clipboard.read())[0].types })); ok(r.t.includes('image/png'), r.t.join()); ok(r.u.startsWith('https://x.com/intent/tweet?text=') && decodeURIComponent(r.u).includes('3,300'), r.u);
+test('パソコンのシェアは画像保存と黒いXボタンだけ。コピーせずにXの投稿画面を開く', async (b) => {
+  const p = await open(b, { viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false }, () => {
+    navigator.canShare = () => false;
+    navigator.clipboard.write = () => { window.copied = true; };
+    window.open = (u, target) => { window.__o = { u, target }; };
+  });
+  await p.click('#start'); await p.adv(3); await p.finish(['uma'], 3300); await p.click('#share');
+  for (const [width, height] of [[1280, 800], [320, 568], [568, 320], [390, 644]]) {
+    await p.setViewportSize({ width, height });
+    const okLayout = await p.evaluate(() => {
+      const panel = document.querySelector('#sharing'), go = document.querySelector('#sharego');
+      const ids = [...panel.querySelectorAll('button,a')].map(e => e.id);
+      return ids.join() === 'shareclose,sharesave,sharego' && !panel.querySelector('p') &&
+        go.textContent === 'Xにシェア' && getComputedStyle(go).backgroundColor === 'rgb(0, 0, 0)' &&
+        panel.scrollWidth <= panel.clientWidth && panel.scrollHeight <= panel.clientHeight;
+    });
+    ok(okLayout, 'シェア画面 ' + width);
+  }
+  await p.click('#sharego');
+  const r = await p.evaluate(() => ({ ...window.__o, copied: window.copied }));
+  ok(!r.copied && r.target === '_blank' && r.u.startsWith('https://x.com/intent/tweet?text=') && decodeURIComponent(r.u).includes('3,300'), JSON.stringify(r));
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#sharesave')]); ok(d.suggestedFilename().endsWith('.png'), '保存'); await p.done();
 });
 const give87 = (d = {}) => `(async () => { const { FALLEN } = await import('./src/core/nights.js'); for (const id of FALLEN) __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; Object.assign(__g.save.data, { told: 87 }, ${JSON.stringify(d)}); __g.save.store(); __g.toTitle(); })()`;
@@ -281,43 +304,39 @@ test('遊び方は小画面でも読め、閉じても勝手に再開しない',
   ok(await p.isVisible('#paused') && left === await p.evaluate(() => __g.sim.left), '説明中に再開');
   await p.click('#resume'); await p.done();
 });
-test('端末共有の取消・拒否とコピー拒否でも保存とXへのリンクが残る', async b => {
+test('端末共有を取り消せば再試行でき、拒否時は次のタップでXを開く', async b => {
   const p = await open(b, {}, () => {
     navigator.canShare = () => true;
-    navigator.share = async () => { throw new DOMException('', window.denied ? 'NotAllowedError' : 'AbortError'); };
-    navigator.clipboard.write = async () => { throw new Error('denied'); };
-    window.open = () => { window.openedX = true; };
+    window.calls = 0;
+    navigator.share = async () => { window.calls++; throw new DOMException('', window.calls > 1 ? 'NotAllowedError' : 'AbortError'); };
   });
-  await p.click('#start'); await p.adv(2); await p.finish(['uma'], 3210);
-  await p.click('#share'); await p.click('#sharego');
-  ok(await p.isEnabled('#sharego'), '取り消しで再共有できない');
-  await p.evaluate(() => { window.denied = true; }); await p.click('#sharego');
-  await p.waitForSelector('#sharego', { state: 'hidden' });
-  ok(await p.isVisible('#sharesave') && !await p.evaluate(() => window.openedX), '勝手に投稿画面へ移動');
-  await p.click('#sharelink');
-  ok((await p.textContent('#sharemsg')).includes('保存'), 'コピー失敗時の保存案内');
-  const params = new URL(await p.getAttribute('#sharelink', 'href')).searchParams, text = params.get('text');
+  await p.click('#start'); await p.adv(2); await p.finish(['uma'], 3210); await p.click('#share');
+  await p.click('#sharego'); await p.click('#sharego');
+  ok(await p.evaluate(() => window.calls === 2) && await p.isVisible('#sharesave') && await p.isEnabled('#sharego'), '取り消し・拒否後');
+  await p.mockX();
+  await p.click('#sharego'); await p.waitForURL('https://x.com/intent/tweet**');
+  const params = new URL(p.url()).searchParams, text = params.get('text');
   ok(text.includes('3,210') && params.get('url') === 'https://chameleonjp.com/usagi_no_hoshihiroi/' && !/[《》]/.test(text), text);
-  await p.click('#shareclose'); await p.waitForFunction(() => !document.querySelector('#shareimg').hasAttribute('src'));
   await p.done();
 });
 test('PNGの生成失敗時は壊れた画像や保存操作を出さない', async b => {
   const p = await open(b, {}, () => { HTMLCanvasElement.prototype.toBlob = cb => cb(null); });
   await p.click('#start'); await p.adv(2); await p.finish([], 0); await p.adv(6);
   await p.click('#share');
-  ok(await p.isVisible('#sharelink') && await p.isHidden('#shareimg') && await p.isHidden('#sharesave') &&
-     await p.isHidden('#sharego') && (await p.textContent('#sharemsg')).includes('れません'), '画像なしの共有');
+  ok(await p.isVisible('#sharego') && await p.isHidden('#shareimg') && await p.isHidden('#sharesave') && !await p.locator('#sharing p').count(), '画像なしの共有');
   await p.keyboard.press('Escape'); await p.click('#retry'); await p.done();
 });
-test('共有パネルを閉じた後にコピーが終わっても別窓を開かない', async b => {
+test('共有の完了前に閉じて開き直しても、後から来た拒否で次の共有が変わらない', async b => {
   const p = await open(b, {}, () => {
-    navigator.clipboard.write = () => new Promise(resolve => { window.complete = resolve; });
-    window.open = () => { window.openedX = true; };
+    navigator.canShare = () => true;
+    window.calls = 0;
+    navigator.share = () => new Promise((resolve, reject) => { window.calls++; window.fail = () => reject(new Error('denied')); });
   });
   await p.click('#start'); await p.adv(2); await p.finish(['uma'], 1234);
-  await p.click('#share'); await p.click('#sharelink'); await p.click('#shareclose');
-  await p.evaluate(() => window.complete());
-  ok(!await p.evaluate(() => window.openedX), '遅れて開いた');
+  await p.click('#share'); await p.click('#sharego'); await p.click('#shareclose');
+  await p.waitForFunction(() => !document.querySelector('#shareimg').hasAttribute('src'));
+  await p.click('#share'); await p.evaluate(() => window.fail()); await p.click('#sharego');
+  ok(await p.evaluate(() => window.calls === 2), '再共有できない');
   await p.done();
 });
 test('初回は大きい遊び方。中断では動かず、1回遊ぶと音の隣に移り、再読込しても残る', async b => {
@@ -347,7 +366,7 @@ test('ホームと通常・全制覇の共有に全言語で共通のタグを1�
       await i18n.load(l); __g.words();
       const link = new URL(document.querySelector('#homeshare').href);
       const home = link.searchParams.get('text') + '\n' + link.searchParams.get('url'), data = { score: 999, rank: 0, tries: 3, made: ['uma'] };
-      if (link.hostname !== 'x.com' || link.pathname !== '/intent/tweet' || !home.includes(document.title)) bad.push(l);
+      if (!document.querySelector('#sharego').textContent.includes('X') || link.hostname !== 'x.com' || link.pathname !== '/intent/tweet' || !home.includes(document.title)) bad.push(l);
       for (const text of [home, share.shareText(data), share.shareText({ ...data, grand: true })]) {
         if (text.split('#うさぎの星拾い').length !== 2 || !text.endsWith('https://chameleonjp.com/usagi_no_hoshihiroi/') || /[《》｜]/.test(text)) bad.push(text);
       }
@@ -393,12 +412,13 @@ test('ホームの曲とボタン音、消音の記憶、プレイ中と一時�
   ok(q.track === 'home' && q.playing && !q.held && !q.muted, 'ホームに戻っても無音');
   await p.done();
 });
-test('X内で共有メニューに飛ばず、コピー無応答でも保存と同じ画面での投稿ができる', async b => {
+test('X内は端末の共有やコピーを呼ばず、同じ画面でXの投稿を開く', async b => {
   const p = await open(b, { userAgent: 'Mozilla/5.0 (iPhone) Mobile Twitter for iPhone' }, () => {
     navigator.canShare = () => true;
-    navigator.share = async () => { window.shared = true; };
-    navigator.clipboard.write = () => new Promise(() => {});
+    navigator.share = navigator.clipboard.write = () => window.unexpectedShare();
   });
+  let unexpected = false;
+  await p.exposeFunction('unexpectedShare', () => { unexpected = true; });
   const detection = await p.evaluate(async () => {
     const { fromX } = await import('./src/ui/share.js');
     return [fromX('TwitterAndroid', ''), fromX('X for iPhone', ''), fromX('Mobile', 'https://t.co/a'),
@@ -408,14 +428,11 @@ test('X内で共有メニューに飛ばず、コピー無応答でも保存と�
   ok(detection.every(Boolean), 'Xアプリの判定');
   ok(await p.getAttribute('#homeshare', 'target') === '_self', 'ホームのX');
   await p.click('#start'); await p.adv(2); await p.finish(['uma'], 1234); await p.click('#share');
-  ok(await p.isHidden('#sharego') && await p.isVisible('#sharecopy'), '共有メニュー');
-  await p.click('#sharelink');
-  await p.waitForFunction(() => !document.querySelector('#sharecopy').disabled, null, { polling: 100, timeout: 5000 });
-  const next = await p.evaluate(() => {
-    const a = document.querySelector('#sharelink');
-    return !window.shared && !a.onclick && a.target === '_self' && a.href.startsWith('https://x.com/intent/tweet?');
-  });
-  ok(next && await p.isVisible('#sharesave') && (await p.textContent('#sharemsg')).includes('保存'), 'コピー停止後の救済');
+  ok(await p.isVisible('#sharego') && await p.isVisible('#sharesave'), '共有と保存');
+  await p.mockX();
+  await p.click('#sharego'); await p.waitForURL('https://x.com/intent/tweet**');
+  ok(new URL(p.url()).searchParams.get('text').includes('#うさぎの星拾い'), p.url());
+  ok(!unexpected, 'X内で端末共有かコピーが動いた');
   await p.done();
 });
 test('マウスドラッグ中にスペースで跳び、画面を回転しても結果と操作が収まる', async b => {
@@ -619,6 +636,43 @@ test('旧版のプレイ記録があれば更新後も案内を出さない', as
   await p.click('#start'); await p.adv(2.5);
   ok(await p.evaluate(() => __g.mode === 'play' && __g.save.data.best === 1220), '旧版の記録が消えた');
   ok(!(await visibleHints(p)).length, '旧版のプレイ記録で再表示');
+  await p.done();
+});
+test('3つのムービーの吹き出しを15言語で原稿と照合する', async b => {
+  const p = await open(b, { viewport: { width: 320, height: 568 } });
+  await p.models(['cnc', 'uma', 'leo', 'del', 'cyg']);
+  await p.evaluate(give(20, { grand: true, muted: true }));
+  const result = await p.evaluate(async () => {
+    const { LANGS, load } = await import('./src/i18n/i18n.js'), { plain } = await import('./src/ui/ruby.js');
+    const { WHO } = await import('./src/render/opening.js');
+    const bad = [], talk = document.getElementById('talk');
+    let count = 0;
+    for (const [lang] of LANGS) {
+      await load(lang); __g.words();
+      const { ui } = (await import('./src/i18n/lang/' + lang + '.js')).default;
+      const { cons } = (await import('./src/i18n/lang/names-' + lang + '.js')).default;
+      for (const scene of ['opening', 'spikes', 'ending']) {
+        const { LINES } = await import('./src/render/' + scene + '.js');
+        if (scene === 'spikes') __g.save.data.spiked = false;
+        document.getElementById(scene === 'spikes' ? 'start' : scene).click();
+        for (const [start, end, , key] of LINES) {
+          __g[scene].age = (start + end) / 2;
+          __g.tick(1 / 60);
+          const bubble = talk.cloneNode(true);
+          bubble.querySelectorAll('rt').forEach(rt => rt.remove());
+          const shown = bubble.textContent.replaceAll('\u200b', '');
+          const expected = plain(ui[key]?.replace('{s}', cons[WHO]));
+          if (!ui[key] || !cons[WHO] || !talk.matches('#op:not([hidden]) #talk.on') ||
+              !shown || shown !== expected || /[{}《》]/.test(shown) || (lang !== 'ja' && /[ぁ-んァ-ン]/.test(shown))) bad.push([lang, key, shown]);
+          count++;
+        }
+        document.getElementById('opskip').click();
+        if (scene === 'spikes') __g.toTitle();
+      }
+    }
+    return { count, bad };
+  });
+  ok(result.count === 15 * 19 && !result.bad.length, JSON.stringify(result));
   await p.done();
 });
 (async () => {

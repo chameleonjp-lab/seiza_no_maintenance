@@ -87,11 +87,7 @@ pts|điểm
 retry|Chơi lại
 share|Chia sẻ
 shareText|Mình đã đưa {n} chòm sao rơi trở lại bầu trời. {score} điểm, “{rank}”! #ThoNhatSao
-shareHow|Ảnh sẽ được sao chép và X sẽ mở ra. Hãy dán ảnh vào bài đăng.
-shareGo|Sao chép ảnh và mở X
-shareCopied|Đã sao chép ảnh. Hãy dán vào bài đăng trên X.
-shareNoCopy|Không sao chép được ảnh. Hãy lưu ảnh rồi đính kèm trên X.
-shareOpen|Mở X
+shareX|Chia sẻ lên X
 shareSave|Lưu ảnh
 close|Đóng
 back|Quay lại
@@ -251,7 +247,4 @@ nor|Thước kiểm tra góc vuông|Thợ mộc và người vẽ kỹ thuật d
 tel|Ống dài để ngắm sao|Đây là chiếc kính viễn vọng dài để ngắm sao. Trước kia chòm sao này lớn hơn, sau được thu nhỏ và vài ngôi sao trở về chòm láng giềng.|Ở xa mình vẫn thấy bạn
 lep|Chú thỏ dưới chân thợ săn|Một con thỏ lặng lẽ trốn dưới chân thợ săn Orion. Ngay phía sau là con chó lớn với ngôi sao sáng Sirius. Vào một đêm đông, hãy tìm ba ngôi sao trên thắt lưng Orion rồi nhìn xuống dưới. Một chú thỏ nhỏ đang chạy giữa các vì sao, luôn ở trước con chó.|Hội tai dài tụi mình!
 guide|Cách chơi
-shareUnavailable|Không tạo được ảnh. Bạn vẫn có thể chia sẻ văn bản và liên kết.
 moreGames|Trò chơi khác
-shareCopy|Sao chép ảnh
-shareDevice|Chia sẻ qua thiết bị

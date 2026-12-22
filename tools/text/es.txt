@@ -87,11 +87,7 @@ pts|pts
 retry|Otra vez
 share|Compartir
 shareText|Devolví al cielo {n} constelaciones caídas. ¡{score} puntos, «{rank}»! #ConejoRecogestrellas
-shareHow|Se copia la imagen y se abre X. Pega la imagen en tu publicación.
-shareGo|Copiar imagen y abrir X
-shareCopied|Imagen copiada. Pégala en tu publicación de X.
-shareNoCopy|No se pudo copiar la imagen. Guárdala y adjúntala en X.
-shareOpen|Abrir X
+shareX|Compartir en X
 shareSave|Guardar imagen
 close|Cerrar
 back|Volver
@@ -251,7 +247,4 @@ nor|La escuadra que mide esquinas|Carpinteros y dibujantes la usan para trazar �
 tel|El tubo largo para ver estrellas|Es un telescopio largo para mirar las estrellas. Antes era una constelación mayor, pero la hicieron más pequeña y algunas estrellas volvieron a sus vecinas.|Te veo muy bien desde lejos
 lep|La liebre a los pies del cazador|Una liebre se esconde en silencio a los pies del cazador Orión. Justo detrás está el gran perro, con la brillante Sirio. Una noche de invierno, busca las tres estrellas del cinturón de Orión y mira debajo. Allí corre una pequeña liebre, siempre por delante del perro.|¡Los conejos y liebres, unidos!
 guide|Cómo jugar
-shareUnavailable|Sin imagen. Puedes compartir el texto y el enlace.
 moreGames|Más juegos
-shareCopy|Copiar imagen
-shareDevice|Compartir en el dispositivo

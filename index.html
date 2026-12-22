@@ -106,13 +106,14 @@
 </section>
 
 <dialog id="sharing" class="panel wide" aria-labelledby="sharetitle">
-  <h2 id="sharetitle" data-t="share"></h2><img id="shareimg" alt=""><p id="sharemsg" class="note" role="status"></p>
-  <a id="sharelink" class="main" rel="noopener noreferrer" data-t="shareOpen"></a>
+  <header>
+    <h2 id="sharetitle" data-t="share" tabindex="-1" autofocus></h2>
+    <button id="shareclose" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </header>
+  <img id="shareimg" alt="" width="1200" height="630">
   <div class="row">
-    <button id="sharecopy" class="sub" data-t="shareCopy"></button>
     <button id="sharesave" class="sub" data-t="shareSave"></button>
-    <button id="sharego" class="sub" data-t="shareDevice"></button>
-    <button id="shareclose" class="sub" data-t="close"></button>
+    <button id="sharego" class="sub" data-t="shareX"></button>
   </div>
 </dialog>
 

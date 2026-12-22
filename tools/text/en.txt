@@ -87,11 +87,7 @@ pts|pts
 retry|Play again
 share|Share
 shareText|I launched {n} fallen constellations back into the sky. {score} points, “{rank}”! #StarGatheringBunny
-shareHow|This copies the image and opens X. Paste the image into your post.
-shareGo|Copy image and open X
-shareCopied|Image copied. Paste it into your post on X.
-shareNoCopy|The image could not be copied. Save it first, then attach it on X.
-shareOpen|Open X
+shareX|Share on X
 shareSave|Save image
 close|Close
 back|Back
@@ -251,7 +247,4 @@ nor|The square that checks corners|Carpenters and draftsmen use this tool to dra
 tel|The long tube for seeing stars|This is a long telescope for looking at the stars. It was once a larger constellation, but it was later made smaller and some of its stars went back to its neighbors.|I can see you from far away
 lep|The hare at the hunter's feet|A hare hides quietly at the feet of Orion the hunter. Just behind it is the great dog, with bright Sirius. On a winter night, find the three stars of Orion's belt and look below them. A small hare is running among the stars, keeping ahead of the dog.|We rabbits stick together!
 guide|How to play
-shareUnavailable|Image unavailable. You can still share the text and link.
 moreGames|More games
-shareCopy|Copy image
-shareDevice|Share via device
