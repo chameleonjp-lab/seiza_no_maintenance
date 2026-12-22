@@ -1,0 +1,7 @@
+{
+  "name": "sculpt",
+  "private": true,
+  "type": "module",
+  "description": "星座とうさぎのモデルを作る道具。遊ぶときには使わない",
+  "dependencies": { "meshoptimizer": "1.3.0", "three": "0.188.0", "three-mesh-bvh": "0.10.1" }
+}

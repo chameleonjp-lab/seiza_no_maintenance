@@ -1,5 +1,6 @@
 // 言葉の切り替え。lang/<言語>.js に画面の言葉と伝説、lang/names-<言語>.js に星座と星の名前がある。
 export const LANGS = [['ja', '日本語'], ['en', 'English'], ['es', 'Español'], ['pt-BR', 'Português (Brasil)'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ru', 'Русский'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['th', 'ไทย']];
+import { ready } from '../ui/fonts.js';
 let cur = { ui: {}, leg: {}, cons: {}, stars: {} }, code = 'en', ticket = 0;
 // 保存した言語 → ブラウザの言語 → 英語 の順に決める
 export function detect(saved, list = navigator.languages || [navigator.language]) {
@@ -18,7 +19,7 @@ export function detect(saved, list = navigator.languages || [navigator.language]
 // 続けて切り替えたとき、遅れて届いた古い言語は使わない
 export async function load(lang) {
   const my = ++ticket;
-  const [a, b] = await Promise.all([import(`./lang/${lang}.js`), import(`./lang/names-${lang}.js`)]);
+  const [a, b] = await Promise.all([import(`./lang/${lang}.js`), import(`./lang/names-${lang}.js`), ready(lang)]);
   if (my !== ticket) return false;
   cur = { ...a.default, ...b.default }; code = lang; document.documentElement.lang = lang; return true;
 }

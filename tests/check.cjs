@@ -9,7 +9,8 @@ async function open(b, o = {}, init) {
   if (init) await p.addInitScript(init);
   p.boot = async () => { await p.goto(URL0 + '?test=1'); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
-  p.finish = async (ids, score) => { await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
+  p.models = (ids) => p.evaluate(async (ids) => { const { want } = await import('./src/render/cast.js'); await Promise.all(['cloud', ...ids].map(want)); }, ids); // 遊ぶ時は打ち上げのたびに読む
+  p.finish = async (ids, score) => { await p.models(ids); await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
   p.done = async () => { ok(!bad.length, bad.join(' / ')); await c.close(); };
   await p.boot(); return p;
 }
@@ -27,7 +28,7 @@ test('修理で3秒ふえ、図鑑に残り、閉じても消えない', async (
   await p.click('#book'); await p.click('.cell:not(.no)'); ok((await p.textContent('#pbody')).length > 40, '伝説が出ない'); await p.done();
 });
 test('結果の前に、直した星座がおりてきてうさぎにお礼を言う。押すと先へ進む', async (b) => {
-  const p = await open(b), end = async (ids) => { await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
+  const p = await open(b), end = async (ids) => { await p.models(ids); await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
   const look = () => p.evaluate(() => ({ wait: document.querySelector('#result').classList.contains('wait'), ids: __g.cast.list.map((m) => m.id).join(), down: __g.cast.list.filter((m) => m.down).length, say: document.querySelector('#say').textContent, on: document.querySelector('#say').classList.contains('on') }));
   await end(['lyr', 'cet', 'gem']); let q = await look(); ok(q.wait && q.ids === 'lyr,cet,gem', `場面が始まらない ${JSON.stringify(q)}`);
   await p.adv(2.2); q = await look(); ok(q.down === 3 && q.on && /こと座/.test(q.say) && /ありがとう/.test(q.say), `お礼がない ${JSON.stringify(q)}`);
@@ -37,8 +38,15 @@ test('結果の前に、直した星座がおりてきてうさぎにお礼を�
   await p.evaluate(() => __g.toTitle()); await p.click('#start'); await p.adv(2); await p.finish(Object.keys(await p.evaluate(async () => (await import('./src/core/stars.js')).SKY)).slice(0, 20), 9000); ok((await p.evaluate(() => __g.cast.list.length)) === 15, '多い時に15体へしぼれない'); await p.done();
 });
 test('88星座すべてに、こわれていないモデルがある', async (b) => {
-  const p = await open(b), bad = await p.evaluate(async () => { const { MODELS, modelOf } = await import('./src/render/cast.js'), { SKY } = await import('./src/core/stars.js'), out = Object.keys(MODELS).filter((k) => !SKY[k]); for (const id in SKY) { if (!MODELS[id]) { out.push(`${id} なし`); continue; } const g = modelOf(id), P = g.attributes.position.array, b = g.boundingBox; if (P.some((v) => !Number.isFinite(v)) || P.length < 900) out.push(id); } return out; });
+  const p = await open(b), bad = await p.evaluate(async () => { const { load } = await import('./src/models/load.js'), { SKY } = await import('./src/core/stars.js'), out = []; for (const id in SKY) { const g = await load(id); if (!g) { out.push(`${id} なし`); continue; } const G = Object.values(g)[0], P = G.attributes.position.array; G.computeBoundingBox(); const B = G.boundingBox; if (P.some((v) => !Number.isFinite(v)) || P.length < 900 || B.max.y > 1.4 || B.min.y < -0.2 || B.max.x - B.min.x > 1.5) out.push(id); } return out; });
   ok(!bad.length, bad.join()); await p.done();
+});
+test('星座のモデルが読めなくても、結果まで進める', async (b) => {
+  const p = await open(b); await p.route('**/assets/models/*.bin', (r) => r.fulfill({ status: 404 })); await p.click('#start'); await p.adv(2); await p.evaluate(() => { __g.sim.launches = ['leo', 'uma']; __g.sim.score = 3000; __g.setLeft(0.05); }); await p.adv(24);
+  ok(await p.isEnabled('#retry'), '結果が出ない'); await p.waitForFunction('__g.res.file'); ok((await p.locator('#made svg').count()) === 2, '星図での代わりが出ない'); await p.done();
+});
+test('圧縮を戻す機能がない端末でも始められる', async (b) => {
+  const p = await open(b, {}, () => { delete window.WebAssembly; }); ok(await p.evaluate(() => __g.rabbit.parts.every(([m]) => m.visible && m.geometry.index.count > 300)), 'うさぎが出ない'); await p.click('#start'); await p.adv(2); ok(await p.evaluate(() => __g.mode === 'play'), '始まらない'); await p.done();
 });
 test('取らなかった星は消え、時間がたつとまた降る', async (b) => {
   const p = await open(b); await p.click('#start'); await p.adv(2);
@@ -72,6 +80,12 @@ test('言語を変えても、記録と選んだ季節は変わらない', async
   for (const l of ['en', 'ar', 'th', 'zh-Hant', 'ru']) { await p.click('#lang'); const e = p.locator(`#langlist button[lang="${l}"]`); if (!(await e.count())) { await p.click('#closelang'); continue; } await e.click(); await p.waitForFunction((l) => document.documentElement.lang === l, l); if (await p.isVisible('#langs')) await p.click('#closelang'); n.push(await p.textContent('#start')); ok((await p.evaluate(() => __g.save.data.season)) === 2, '季節'); }
   ok(new Set(n).size === 4, n.join()); ok((await p.locator('#langlist button').count()) === 15, '15言語でない'); await p.boot(); ok((await p.evaluate(() => document.documentElement.lang)) === 'ru', '言語が残らない'); await p.done();
 });
+test('日本語の漢字は、入れてある日本語の字で描く', async (b) => {
+  const has = new Set(require('fs').readFileSync(__dirname + '/../tools/text/font-letters.txt', 'utf8')), p = await open(b);
+  const q = await p.evaluate(async () => { const [a, n, F] = await Promise.all([import('/src/i18n/lang/ja.js'), import('/src/i18n/lang/names-ja.js'), import('/src/ui/fonts.js')]); const px = (font, lang) => { const v = document.createElement('canvas'); v.width = v.height = 80; const c = F.speak(v, lang); c.font = `700 64px ${font}`; c.fillText('直', 8, 64); return v.toDataURL(); };
+    return { all: JSON.stringify([a.default, n.default]), same: px(F.fontOf('ja'), 'ja') === px('"Seiza Zen Maru"', 'ja'), other: px(F.fontOf('ja'), 'ja') !== px('sans-serif', 'zh-Hans'), css: getComputedStyle(document.body).fontFamily.startsWith('"Seiza Zen Maru"') && document.fonts.check('700 20px "Seiza Zen Maru"', '直') }; });
+  const no = [...new Set(q.all)].filter((c) => c.charCodeAt(0) >= 32 && !has.has(c)); ok(!no.length, `字がない: ${no.join('')}（tools/font.py を動かす）`); ok(q.same && q.other && q.css, JSON.stringify({ ...q, all: 0 })); await p.done();
+});
 test('スマートフォンのシェア: 画像と文をいっしょに渡す', async (b) => {
   const p = await open(b, {}, () => { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files[0], i = await createImageBitmap(f); window.__s = { text: d.text, type: f.type, size: f.size, w: i.width, h: i.height, act: navigator.userActivation.isActive }; }; });
   await p.click('#start'); await p.adv(3); await p.finish(['uma', 'leo'], 5400); await p.waitForFunction('!document.querySelector("#share").disabled'); await p.click('#share'); await p.waitForFunction('window.__s');
@@ -83,16 +97,36 @@ test('パソコンのシェア: 画像を写し、Xの投稿画面を開く', as
   const r = await p.evaluate(async () => ({ u: window.__o, t: (await navigator.clipboard.read())[0].types })); ok(r.t.includes('image/png'), r.t.join()); ok(r.u.startsWith('https://twitter.com/intent/tweet?text=') && decodeURIComponent(r.u).includes('3,300'), r.u);
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#sharesave')]); ok(d.suggestedFilename().endsWith('.png'), '保存'); await p.done();
 });
-test('87星座のあとに満月の夜が開き、88個で終わりの画面', async (b) => {
-  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); for (const id of IDS) if (id !== 'lep') __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; __g.save.store(); __g.toTitle(); });
+test('88種類がそろうと、行進・星うさぎ・専用の結果と画像が順に出る', async (b) => {
+  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); for (const id of IDS) if (id !== 'lep') __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; __g.save.data.told = 87; __g.save.store(); __g.toTitle(); });
   await p.click('#seasons .s5'); await p.click('#start'); await p.adv(2);
   ok(await p.evaluate(() => __g.sim.cons.some((c) => c.id === 'lep')), 'うさぎ座が降らない');
   await p.evaluate(async (f) => { const { PAD } = await import('./src/core/sim.js'); const g = __g.sim; window.__c = g.cons.findIndex((c) => c.id === 'lep'); new Function('return (' + f + ')()')(); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }, carry.toString());
-  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(12); ok(await p.isVisible('#ending'), '終わりの画面が出ない');
+  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(6); ok(await p.isVisible('#grand') && (await p.evaluate(() => __g.gr?.stage)) === 1, '行進が出ない'); await p.evaluate(() => { for (let i = 0; i < 3; i++) __g.tick(0.05); });
+  const tap = () => p.locator('#grand').dispatchEvent('pointerup'); await tap(); await p.adv(0.5); ok((await p.evaluate(() => __g.gr.stage)) === 2, '星うさぎへ進まない'); await p.adv(4.5); ok((await p.evaluate(() => __g.save.data.wear)) === 'w5', '星うさぎを着ない');
+  await tap(); await p.adv(1); ok(!(await p.isVisible('#grand')) && (await p.evaluate(() => __g.res?.grand && __g.save.data.grand)), '専用の結果が出ない'); await p.evaluate(() => { __g.res.made.length = 1; }); await p.adv(10); await p.waitForFunction('__g.res.file'); await p.click('#share'); const t = await p.evaluate(() => __g.res.text ?? document.querySelector('#sharing').textContent);
+  ok((await p.textContent('#crown')).includes('全制覇') && /1回/.test(await p.textContent('#nextgoal')), '挑戦回数'); ok((await p.evaluate(() => __g.res.file.size)) > 1e5, '画像');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT }); await p.done();
 });
 test('こわれた記録でも始められる', async (b) => {
   const p = await open(b, {}, () => { localStorage.setItem('seiza-maintenance-v1', '{"best":"x","book":{"zzz":1,"uma":{"n":-3}},"lang":5'); }); ok((await p.textContent('#bookn')) === '0/88', '記録'); await p.done();
+});
+test('着替え: 10種類ごとに服とロケットが増え、選んだものが残る。音は40種類から', async (b) => {
+  const p = await open(b), give = (n) => p.evaluate(async (n) => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; d.book = {}; for (const id of IDS.slice(0, n)) d.book[id] = { n: 1, first: '2026-12-01' }; __g.toTitle(); }, n);
+  const can = async (tab) => { await p.locator('#dtabs button').nth(tab).click(); return p.locator('#dlist button:not([disabled])').count(); }; const got = [];
+  for (const n of [9, 10, 20, 30, 39, 40, 80, 87, 88]) { await give(n); await p.click('#dress'); got.push([n, await can(0), await can(1), await can(2)].join(':')); await p.click('#closecloset'); }
+  ok(got.join(' ') === '9:1:1:1 10:2:1:1 20:2:2:1 30:3:2:1 39:3:2:1 40:3:3:4 80:5:5:4 87:5:5:4 88:6:5:4', got.join(' '));
+  await p.click('#dress'); await can(0); await p.locator('#dlist button').nth(3).click(); await can(1); await p.locator('#dlist button').nth(2).click(); await can(2); await p.locator('#dlist button').nth(1).click(); await p.adv(1); await p.reload(); await p.waitForFunction('window.__g');
+  const q = await p.evaluate(() => { const { wear, ship, tone } = __g.save.data; return [wear, ship, tone, __g.sound.kind].join(); }); ok(q === 'w3,r2,t1,t1', q); await p.done();
+});
+test('新しい着替えを結果で知らせ、その場で着られる', async (b) => {
+  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; for (const id of IDS.filter((i) => i !== 'uma').slice(0, 9)) d.book[id] = { n: 1, first: '2026-12-01' }; d.told = 9; });
+  await p.click('#start'); await p.adv(3); await p.evaluate(() => __g.save.add('uma')); await p.finish(['uma'], 3300); await p.adv(6); ok(await p.isVisible('#unlock'), '知らせが出ない'); ok((await p.textContent('#unname')) === '整備士', '名前'); await p.click('#unwear'); ok((await p.evaluate(() => __g.save.data.wear)) === 'w1' && !(await p.isVisible('#unlock')), '着られない'); await p.done();
+});
+test('10個まとめて運ぶと+300点、ファンファーレは500点ごとに豪華になる', async (b) => {
+  const p = await open(b); const q = await p.evaluate(async () => { const [{ loadPoints, TEN_BONUS }, F] = await Promise.all([import('./src/core/sim.js'), import('./src/audio/fanfare.js')]); const lv = [...Array(F.TOP + 1)].map((_, i) => { const s = F.score(i); return [s.list.length, s.len, s.list.reduce((a, n) => a + n.v * n.len, 0)]; });
+    return { ten: TEN_BONUS, d: loadPoints(10) - loadPoints(9), d9: loadPoints(9) - loadPoints(8), step: [0, 499, 500, 999, 1000, 7300].map(F.levelOf).join(), bad: lv.map((v, i) => (i && (v[0] <= lv[i - 1][0] || v[1] < lv[i - 1][1] || v[2] <= lv[i - 1][2]) ? i : 0)).filter(Boolean).join() }; });
+  ok(q.ten === 300 && q.d >= 300 && q.d9 < 300, JSON.stringify(q)); ok(q.step === '0,0,1,1,2,14', q.step); ok(!q.bad, '豪華にならない段: ' + q.bad); await p.done();
 });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;

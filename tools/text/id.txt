@@ -107,6 +107,41 @@ oL|Ditambahkan ke langit selatan pada abad ke-18 oleh astronom Lacaille.
 oR|Dulu bagian dari kapal raksasa Argo, yang dibagi tiga oleh Lacaille pada abad ke-18.
 endT|Semua 88 rasi sudah pulang
 endD|Yang terakhir kamu perbaiki adalah Kelinci. Malam ini semua rasi bersinar, tak satu pun hilang. Terima kasih atas kerjamu.
+dress|Ganti baju
+dRabbit|Kelinci
+dRocket|Roket
+dSound|Suara
+w0|Syal biasa
+w1|Mekanik
+w2|Astronaut
+w3|Penyihir bintang
+w4|Raja langit malam
+w5|Kelinci Bintang
+r0|Roket biasa
+r1|Bintang jatuh
+r2|Uap tembaga
+r3|Kristal
+r4|Istana bintang
+t0|Bawaan
+t1|Piano
+t2|Gitar
+t3|Biola
+dLock|Terbuka saat Buku Bintang berisi {n}
+dNext|{n} lagi untuk hadiah berikutnya
+newWear|Kostum baru!
+newShip|Roket baru!
+newTone|Kini efek suara juga bisa berbunyi piano, gitar, atau biola.
+wearNow|Pakai
+later|Nanti
+ten|10 sekaligus! +{n}
+hTen|Bawa {m} bintang sekaligus: +{n}
+rTen|10 sekaligus ×{n}
+grandTop|Buku Bintang lengkap!
+goldD|Hadiah dari 88 rasi bintang: kostum emas.
+grandRank|Semua 88 lengkap
+tries|Percobaan
+triesN|{n}
+grandShare|Aku memperbaiki semua 88 rasi bintang yang jatuh! Percobaan: {n}, skor: {score}. #BengkelRasiBintang
 errGL|Gambar 3D tidak bisa ditampilkan. Coba peramban yang lebih baru.
 # legenda
 uma|Ibu yang menjadi beruang|Zeus, raja para dewa, mencintai peri Kallisto. Istrinya, Hera, marah dan mengubah Kallisto menjadi beruang. Zeus tak bisa mengembalikannya, lalu mengangkatnya ke bintang. Hera tetap tak memaafkan dan melarang beruang itu mandi di laut. Karena itu, di Yunani kuno bintang-bintang ini tak pernah terbenam.

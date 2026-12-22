@@ -107,6 +107,41 @@ oL|Aggiunta al cielo del sud nel Settecento dall'astronomo Lacaille.
 oR|Faceva parte dell'enorme Nave Argo, che Lacaille divise in tre nel Settecento.
 endT|Tutte le 88 costellazioni sono a casa
 endD|L'ultima che hai riparato è stata la Lepre. Stanotte brillano tutte le costellazioni e non ne manca nessuna. Grazie per il tuo lavoro.
+dress|Guardaroba
+dRabbit|Coniglio
+dRocket|Razzo
+dSound|Suoni
+w0|Sciarpa di sempre
+w1|Meccanico
+w2|Astronauta
+w3|Mago delle stelle
+w4|Re della notte
+w5|Coniglio Stella
+r0|Razzo di sempre
+r1|Stella cadente
+r2|Vapore di rame
+r3|Cristallo
+r4|Palazzo stellare
+t0|Originale
+t1|Pianoforte
+t2|Chitarra
+t3|Violino
+dLock|Si sblocca con {n} nell'atlante
+dNext|Ancora {n} per la prossima novità
+newWear|Nuovo costume!
+newShip|Nuovo razzo!
+newTone|Ora gli effetti possono suonare anche come piano, chitarra o violino.
+wearNow|Indossa
+later|Più tardi
+ten|10 in una volta! +{n}
+hTen|Porta {m} stelle insieme: +{n}
+rTen|10 in una volta ×{n}
+grandTop|Atlante completo!
+goldD|Un dono delle 88 costellazioni: un costume d'oro.
+grandRank|Tutte le 88 complete
+tries|Tentativi
+triesN|{n}
+grandShare|Ho riparato tutte le 88 costellazioni cadute! Tentativi: {n}, punti: {score}. #OfficinaDelleCostellazioni
 errGL|Impossibile mostrare l'immagine 3D. Prova un browser più recente.
 # leggende
 uma|La madre diventata orsa|Zeus, re degli dèi, amò la ninfa Callisto. Sua moglie Era, furiosa, la trasformò in orsa. Zeus non poté rimediare e la portò tra le stelle. Era non la perdonò: le vietò di bagnarsi nel mare. Così, nell'antica Grecia, queste stelle non tramontavano mai.

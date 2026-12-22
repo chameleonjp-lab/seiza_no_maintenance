@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/style.css">
 <link rel="modulepreload" href="vendor/three/three.module.js">
 <link rel="modulepreload" href="vendor/three/three.core.js">
+<link rel="preload" as="fetch" crossorigin href="assets/models/rabbit.bin">
 </head>
 <body data-screen="load">
 <canvas id="view" role="img"></canvas>
@@ -56,7 +57,7 @@
     </ol>
     <div id="seasons" role="radiogroup"></div>
     <button id="start" class="main" disabled data-t="start"></button>
-    <div class="row"><button id="book" class="sub"><span data-t="book"></span> <b id="bookn"></b></button></div>
+    <div class="row"><button id="book" class="sub"><span data-t="book"></span> <b id="bookn"></b></button><button id="dress" class="sub"><span data-t="dress"></span></button></div>
     <p id="titlebest"></p>
   </div>
 </section>
@@ -70,7 +71,7 @@
   <div id="thanks"><p data-t="thxT"></p><small data-t="skip"></small></div>
   <div id="say" aria-live="polite"></div>
   <div class="card">
-    <em id="newbest"></em>
+    <em id="newbest"></em><p id="crown"></p>
     <div class="rk"><div id="medal"></div><div><p id="rank"></p><p class="total"><b id="total">0</b><span data-t="pts"></span></p></div></div>
     <p id="nextgoal"></p>
     <div id="made"></div>
@@ -98,8 +99,15 @@
 <section id="langs" class="screen dim" hidden>
   <div class="panel wide"><h2>🌏 Language</h2><div id="langlist"></div><button id="closelang" class="sub" data-t="close"></button></div>
 </section>
-<section id="ending" class="screen dim" hidden>
-  <div class="panel wide"><div id="endart"></div><h2 data-t="endT"></h2><p class="note" data-t="endD"></p><button id="closeend" class="main" data-t="close"></button></div>
+<section id="closet" class="screen" hidden>
+  <header><button id="closecloset" class="pill" data-t="back"></button><h2 data-t="dress"></h2><b id="dname"></b></header>
+  <div class="panel"><div id="dtabs" role="tablist"></div><div id="dlist"></div><p id="dnext"></p></div>
+</section>
+<section id="unlock" class="screen dim" hidden>
+  <div class="panel"><p id="unT"></p><div class="shine"><img id="unimg" alt=""></div><h2 id="unname"></h2><p id="unnote" class="note"></p><button id="unwear" class="main" data-t="wearNow"></button><button id="unlater" class="sub" data-t="later"></button></div>
+</section>
+<section id="grand" class="screen" hidden>
+  <div class="gtop"><p id="gkick"></p><h2 id="gname"></h2><p id="glead"></p></div><small data-t="skip"></small>
 </section>
 <section id="error" class="screen dim" hidden><div class="panel"><p id="errtext"></p></div></section>
 <noscript><p style="position:fixed;inset:40% 1em;color:#fff;text-align:center">JavaScript</p></noscript>

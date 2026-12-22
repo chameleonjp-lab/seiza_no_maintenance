@@ -107,6 +107,41 @@ oL|Ajoutée au ciel du sud au XVIIIe siècle par l'astronome Lacaille.
 oR|Faisait partie de l'immense Navire Argo, que Lacaille a divisé en trois au XVIIIe siècle.
 endT|Les 88 constellations sont rentrées
 endD|La dernière que tu as réparée était le Lièvre. Cette nuit, toutes les constellations brillent, il n'en manque aucune. Merci pour ton travail.
+dress|Garde-robe
+dRabbit|Lapin
+dRocket|Fusée
+dSound|Sons
+w0|Écharpe de toujours
+w1|Mécano
+w2|Astronaute
+w3|Mage des étoiles
+w4|Roi de la nuit
+w5|Lapin étoile
+r0|Fusée de toujours
+r1|Étoile filante
+r2|Vapeur de cuivre
+r3|Cristal
+r4|Palais des étoiles
+t0|D'origine
+t1|Piano
+t2|Guitare
+t3|Violon
+dLock|Dès {n} dans l'atlas
+dNext|Encore {n} avant la prochaine tenue
+newWear|Nouveau costume !
+newShip|Nouvelle fusée !
+newTone|Les sons peuvent maintenant aussi être joués au piano, à la guitare ou au violon.
+wearNow|L'enfiler
+later|Plus tard
+ten|10 d'un coup ! +{n}
+hTen|Apporte {m} étoiles d'un coup : +{n}
+rTen|10 d'un coup ×{n}
+grandTop|Atlas complet !
+goldD|Un cadeau des 88 constellations : un costume doré.
+grandRank|Les 88 au complet
+tries|Essais
+triesN|{n}
+grandShare|J'ai réparé les 88 constellations tombées ! Essais : {n}, score : {score}. #AtelierDesConstellations
 errGL|Impossible d'afficher l'image en 3D. Essaie un navigateur plus récent.
 # légendes
 uma|La mère changée en ourse|Zeus, roi des dieux, aima la nymphe Callisto. Sa femme Héra, furieuse, la changea en ourse. Zeus ne put rien défaire et l'emporta parmi les étoiles. Héra ne pardonna pas : elle interdit à l'ourse de se baigner dans la mer. Ainsi, dans la Grèce antique, ces étoiles ne se couchaient jamais.

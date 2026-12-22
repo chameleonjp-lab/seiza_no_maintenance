@@ -1,9 +1,9 @@
 // 星座図鑑。一覧と、1つずつのページ。
 import { SKY } from '../core/stars.js';
 import { BOOK_ORDER, TOTAL, LAST, inSeason, seasonOf } from '../core/nights.js';
-import { T, N, consName, legend, monthName, dateText } from '../i18n/i18n.js';
+import { T, N, consName, legend, monthName, dateText, lang } from '../i18n/i18n.js';
 import { svg, art, drawChart } from '../render/chart.js';
-import { FONT } from './share.js';
+import { fontOf, speak } from './fonts.js';
 const $ = (id) => document.getElementById(id);
 const by = (s) => s.split(' ');
 const ORIGIN = Object.fromEntries([['oP', 'tra col mus aps cha dor vol gru pav phe tuc hyi ind cam mon'], ['oH', 'cvn lmi lyn sct vul lac sex'], ['oL', 'ant cae cir nor for hor mic tel men oct pic ret scl pyx'], ['oR', 'car pup vel'], ['', 'com cru']].flatMap(([k, v]) => by(v).map((id) => [id, k])));
@@ -24,8 +24,8 @@ export class Book {
     let sx = null; const leaf = $('leaf');
     leaf.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
     leaf.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) this.go(dx < 0 ? 1 : -1); });
-    this.turn = 0.4; this.spin = 0; let fx = null; const fig = $('figure'); // モデルは、指でなぞると回る
-    fig.addEventListener('pointerdown', (e) => { fx = e.clientX; e.stopPropagation(); try { fig.setPointerCapture(e.pointerId); } catch { /* 古い端末 */ } }); fig.addEventListener('pointermove', (e) => { if (fx === null) return; this.turn += (e.clientX - fx) * 0.016; fx = e.clientX; this.spin = -1.6; });
+    this.turn = 0.4; this.spin = 0; this.sq = 0; this.sqV = 0; let fx = null; const fig = $('figure'); // モデルは、指でなぞると回り、さわるとぷるんと弾む
+    fig.addEventListener('pointerdown', (e) => { fx = e.clientX; this.sqV = -2.4; e.stopPropagation(); try { fig.setPointerCapture(e.pointerId); } catch { /* 古い端末 */ } }); fig.addEventListener('pointermove', (e) => { if (fx === null) return; this.turn += (e.clientX - fx) * 0.016; fx = e.clientX; this.spin = -1.6; });
     for (const n of ['pointerup', 'pointercancel']) fig.addEventListener(n, (e) => { fx = null; e.stopPropagation(); });
     addEventListener('resize', () => { if (!$('page').hidden) this.draw(); });
   }
@@ -51,7 +51,7 @@ export class Book {
   show(id, only) { if (only) this.only = only; this.id = id; $('page').hidden = false; this.fresh.delete(id); this.draw(true); }
   go(d) { const L = this.only || BOOK_ORDER, i = L.indexOf(this.id); this.sound.page(); this.show(L[(i + d + L.length) % L.length]); }
   // いま写すモデル。まだ直していない星座では写さない
-  figure(dt) { if ($('page').hidden || !this.id || !this.save.has(this.id)) return null; this.spin = Math.min(1, this.spin + dt); if (this.spin > 0) this.turn += dt * 0.5 * this.spin; const cv = $('figure'); return { id: this.id, turn: this.turn, w: cv.clientWidth, h: cv.clientHeight, cv }; }
+  figure(dt) { if ($('page').hidden || !this.id || !this.save.has(this.id)) return null; this.spin = Math.min(1, this.spin + dt); if (this.spin > 0) this.turn += dt * 0.5 * this.spin; const cv = $('figure'); dt = Math.min(dt, 0.034); this.sqV += (-this.sq * 190 - this.sqV * 7) * dt; this.sq = Math.max(-0.25, Math.min(0.25, this.sq + this.sqV * dt)); return { id: this.id, turn: this.turn, sq: this.sq, w: cv.clientWidth, h: cv.clientHeight, cv }; }
   async draw(top) {
     const id = this.id; if (!id) return;
     const has = this.save.has(id), my = ++this.ticket, S = SKY[id], cv = $('chart'), L = this.only || BOOK_ORDER, rec = this.save.data.book[id];
@@ -63,7 +63,7 @@ export class Book {
     cv.setAttribute('aria-label', has ? consName(id) : T('unknown')); if (top) $('leaf').scrollTop = 0;
     const img = has ? await art(id) : null; if (my !== this.ticket) return;
     const box = cv.getBoundingClientRect(), r = Math.min(2.5, devicePixelRatio || 1), w = box.width, h = box.height; cv.width = w * r; cv.height = h * r;
-    const c = cv.getContext('2d'); c.scale(r, r);
+    const c = speak(cv, lang()), FONT = fontOf(lang()); c.scale(r, r);
     const g = c.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.max(w, h) * 0.75); g.addColorStop(0, '#1d2f78'); g.addColorStop(1, '#080e2c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     let q = 7; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(210,225,255,${0.12 + rnd() * 0.35})`; c.fillRect(rnd() * w, rnd() * h, 1 + rnd(), 1 + rnd()); }
     if (has) drawChart(c, id, w / 2, h / 2, Math.min(w, h) / 2 - (this.names ? 26 : 14), { img, names: this.names, font: FONT, scale: Math.max(1, Math.min(w, h) / 300) });

@@ -107,6 +107,41 @@ oL|La añadió al cielo del sur el astrónomo Lacaille en el siglo XVIII.
 oR|Formaba parte del enorme barco Argo, que Lacaille dividió en tres en el siglo XVIII.
 endT|Las 88 constelaciones están en casa
 endD|La última que reparaste fue la Liebre. Esta noche brillan todas las constelaciones, sin que falte ninguna. Gracias por tu trabajo.
+dress|Vestuario
+dRabbit|Conejo
+dRocket|Cohete
+dSound|Sonidos
+w0|Bufanda de siempre
+w1|Mecánico
+w2|Astronauta
+w3|Mago estelar
+w4|Rey de la noche
+w5|Conejo estelar
+r0|Cohete de siempre
+r1|Estrella fugaz
+r2|Vapor de cobre
+r3|Cristal
+r4|Palacio estelar
+t0|Original
+t1|Piano
+t2|Guitarra
+t3|Violín
+dLock|Se abre con {n} en el atlas
+dNext|Faltan {n} para el próximo cambio
+newWear|¡Nuevo disfraz!
+newShip|¡Nuevo cohete!
+newTone|Ahora los efectos también pueden sonar a piano, guitarra o violín.
+wearNow|Ponérselo
+later|Luego
+ten|¡10 de una vez! +{n}
+hTen|Lleva {m} estrellas juntas: +{n}
+rTen|10 de una vez ×{n}
+grandTop|¡Atlas completo!
+goldD|Un regalo de las 88 constelaciones: un traje dorado.
+grandRank|Las 88 completas
+tries|Intentos
+triesN|{n}
+grandShare|¡He reparado las 88 constelaciones caídas! Intentos: {n}, puntos: {score}. #TallerDeConstelaciones
 errGL|No se pudo mostrar la imagen 3D. Prueba con un navegador más nuevo.
 # leyendas
 uma|La madre convertida en osa|Zeus, rey de los dioses, amó a la ninfa Calisto. Su esposa Hera, furiosa, la convirtió en osa. Zeus no pudo deshacerlo y la llevó a las estrellas. Hera no la perdonó: le prohibió bañarse en el mar. Por eso, en la antigua Grecia, estas estrellas nunca se ponían.
