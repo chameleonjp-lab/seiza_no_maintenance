@@ -1,4 +1,4 @@
-title|Constellation Repair Co.
+title|The Star-Gathering Bunny
 tagline|Launch the fallen constellations back into the sky
 start|Start
 how1t|Gather one color
@@ -10,7 +10,6 @@ how3d|A hit scatters your stars
 book|Star Book
 soundOn|Sound on
 soundOff|Sound off
-seasonPick|Starting season
 s0|Spring sky
 s1|Summer sky
 s2|Autumn sky
@@ -65,6 +64,7 @@ hSpinT|Tap again in the air to pull stars in
 hSpinK|Press Space again in the air to pull stars in
 hAir|Catch a star in the air for double points
 hBig|After a big rock, jump over the spreading ring
+hThorn|Watch out for black spikes! They erase {n} stars
 rank0|Star Trainee
 rank1|Star Gatherer
 rank2|Constellation Fixer
@@ -79,12 +79,13 @@ rPick|Stars gathered: {n}
 rLoad|Carrying bonus
 rLaunch|Constellations repaired: {n}
 rExtra|Close calls: {n}
+rMinus|Lost to spikes and meteors
 rNone|Bring a full set of one color to the rocket to repair a constellation
 thxT|The constellations you fixed came to say thanks
 pts|pts
 retry|Play again
 share|Share
-shareText|I launched {n} fallen constellations back into the sky. {score} points, “{rank}”! #ConstellationRepair
+shareText|I launched {n} fallen constellations back into the sky. {score} points, “{rank}”! #StarGatheringBunny
 shareHow|This copies the image and opens X. Paste the image into your post.
 shareGo|Copy image and open X
 shareCopied|Image copied. Paste it into your post on X.
@@ -145,7 +146,7 @@ goldD|A gift from all 88 constellations: a golden costume.
 grandRank|All 88 Complete
 tries|Tries
 triesN|{n}
-grandShare|I fixed all 88 fallen constellations! Tries: {n}, score: {score}. #ConstellationRepair
+grandShare|I fixed all 88 fallen constellations! Tries: {n}, score: {score}. #StarGatheringBunny
 errGL|The 3D view could not be shown. Please try a newer browser.
 # legends
 uma|The mother who became a bear|The nymph Callisto was loved by Zeus, king of the gods. His angry wife Hera turned her into a bear. Zeus could not undo it, so he raised her to the stars instead. Hera still did not forgive her. She kept the bear from ever bathing in the sea, and in ancient Greece these stars never set.|I'm back beside my child

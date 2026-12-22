@@ -1,4 +1,4 @@
-// 結果の場面: 直した星座が空からおりてきて、うさぎにお礼を言う。
+// 結果の場面: 直した星座が空からおりてきて、うさぎにお礼を言う。15体をこえる時は、組に分けて順番に来る。
 import * as THREE from '../../vendor/three/three.module.js';
 import { load, got, drop, skin, uT } from '../models/load.js';
 export const MAX_CAST = 15;
@@ -31,7 +31,11 @@ export class Cast {
     this.studio.add(this.model);
   }
   // 出る星座を決める。形がそろうまで待ち、並べるのは1こまに1つずつにして、止まって見えないようにする
-  set(ids, tall) { this.clear(); this.ids = ids.slice(-MAX_CAST); this.tall = tall; this.plan = plan(this.ids.length, tall); this.age = this.wait = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; for (const id of this.ids) want(id); }
+  set(ids, tall) { const n = Math.max(1, Math.ceil(ids.length / MAX_CAST)), at = (i) => Math.round((ids.length * i) / n); this.rest = Array.from({ length: n - 1 }, (_, i) => ids.slice(at(i + 1), at(i + 2))); this.enter(ids.slice(0, at(1)), tall); }
+  // 今の組が話し終えたら、空へ帰して次の組を呼ぶ。もう次がなければ false
+  next() { if (this.leaving > 0) return true; if (!this.rest?.length) return false; this.leaving = 0.6; for (const id of this.rest[0]) want(id); return true; }
+  stay() { this.leaving = 0; this.rest = []; }
+  enter(ids, tall) { this.clear(); this.leaving = 0; this.ids = ids; this.tall = tall; this.plan = plan(this.ids.length, tall); this.age = this.wait = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; for (const id of this.ids) want(id); }
   clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; for (let i = 0; !memory.all && order.length > KEEP && i < 60; i++) drop(order.shift()); }
   wave(on) { this.mat.userData.wave.value = on ? 1 : 0; } // 手（や、つばさ）をふる
   get pace() { const n = this.list.length; return this.said >= n ? 2.5 : n > 10 ? 1.55 : n > 6 ? 1.75 : 2.1; } // 1人が話す秒数。2周目からはゆっくり
@@ -48,15 +52,16 @@ export class Cast {
   get arrived() { return this.ids.length ? 0.35 + (this.ids.length - 1) * Math.min(0.24, 2 / this.ids.length) + 0.85 : 0.3; }
   // hooks: land(何番目), say(番号) を知らせる
   update(dt, t, hooks) {
-    uT.value = t; if (!this.ids.length) return; if (!this.ready) { this.prepare(dt); return; } this.root.visible = true; this.age += dt;
+    uT.value = t; if (!this.ids.length) return; if (!this.ready) { this.prepare(dt); return; } this.root.visible = true; this.age += dt; let lift = 0;
+    if (this.leaving > 0) { this.leaving -= dt; if (this.leaving <= 0) { this.enter(this.rest.shift(), this.tall); return; } lift = Math.pow(1 - this.leaving / 0.6, 2) * 9; }
     this.list.forEach((m, i) => {
       const a = (this.age - m.at) / 0.85; m.g.visible = a > 0; if (a <= 0) return;
       const k = Math.min(1, a), y = m.fly ? (1 - back(k)) * 8 : (1 - k * k) * 9; if (k >= 1 && !m.down) { m.down = true; m.sqV = -5; hooks.land(i, m); }
       for (let n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; n > 0; n--) { m.sqV += (-m.sq * 190 - m.sqV * 7) * h; m.sq = Math.max(-0.4, Math.min(0.3, m.sq + m.sqV * h)); } m.talk = Math.max(0, m.talk - dt);
       const q = m.talk > 0 ? 1.9 - m.talk : 0, bow = m.talk > 0 && q > 0.75 ? Math.sin(Math.min(1, (q - 0.75) / 0.85) * Math.PI) : 0, jump = m.talk > 0 && q < 0.7 ? Math.abs(Math.sin((q / 0.7) * Math.PI * 2)) * 0.24 : 0, s = 1 + m.sq + Math.sin(t * 2.4 + i * 1.7) * 0.014;
-      m.g.position.set(m.p[0], m.p[1] + y + (m.fly ? Math.sin(t * 1.3 + i) * 0.05 : 0), m.p[2]); m.m.position.y = jump; m.m.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); m.m.rotation.set(bow * 0.5, m.face + Math.sin(t * 0.9 + i * 2) * 0.1 + (1 - k) * 5, Math.sin(t * 1.8 + i) * 0.025);
+      m.g.position.set(m.p[0], m.p[1] + y + lift + (m.fly ? Math.sin(t * 1.3 + i) * 0.05 : 0), m.p[2]); m.m.position.y = jump; m.m.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); m.m.rotation.set(bow * 0.5, m.face + Math.sin(t * 0.9 + i * 2) * 0.1 + (1 - k) * 5, Math.sin(t * 1.8 + i) * 0.025);
     });
-    if (this.age > this.arrived && this.age > this.nextTalk) { // 並んだ順に、1体ずつ話す。人数が多い時は少し早める
+    if (!this.leaving && this.age > this.arrived && this.age > this.nextTalk) { // 並んだ順に、1体ずつ話す。人数が多い時は少し早める
       this.said++; this.speaker = this.said % this.list.length; const m = this.list[this.speaker]; m.talk = 1.9; m.sqV = 3; this.nextTalk = this.age + this.pace; hooks.say(this.speaker, m, this.said); }
     const sp = this.list[this.speaker], look = sp && sp.talk > 0 ? Math.atan2(sp.p[0] - this.plan.hero[0], 2.4 + sp.p[2] - Z0) : 0; this.turn += (Math.max(-0.75, Math.min(0.75, look)) - this.turn) * (1 - Math.exp(-6 * dt));
   }

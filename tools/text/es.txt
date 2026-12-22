@@ -1,4 +1,4 @@
-title|El Taller de Constelaciones
+title|El Conejo Recogestrellas
 tagline|Devuelve al cielo las constelaciones caídas
 start|Empezar
 how1t|Junta un color
@@ -10,7 +10,6 @@ how3d|Un golpe dispersa tus estrellas
 book|Atlas
 soundOn|Con sonido
 soundOff|Sin sonido
-seasonPick|Estación inicial
 s0|Primavera
 s1|Verano
 s2|Otoño
@@ -65,6 +64,7 @@ hSpinT|Toca otra vez en el aire para atraer estrellas
 hSpinK|Pulsa Espacio otra vez en el aire para atraer estrellas
 hAir|Atrapa una estrella en el aire: puntos dobles
 hBig|Tras una roca grande, salta el aro que se extiende
+hThorn|¡Cuidado con las púas negras! Borran {n} estrellas
 rank0|Aprendiz de estrellas
 rank1|Recolector de estrellas
 rank2|Reparador de constelaciones
@@ -79,12 +79,13 @@ rPick|Estrellas recogidas: {n}
 rLoad|Bono por llevarlas juntas
 rLaunch|Constelaciones reparadas: {n}
 rExtra|Esquivadas por poco: {n}
+rMinus|Perdidos por púas y meteoritos
 rNone|Lleva al cohete todas las estrellas de un color para reparar una constelación
 thxT|Las constelaciones que reparaste vienen a darte las gracias
 pts|pts
 retry|Otra vez
 share|Compartir
-shareText|Devolví al cielo {n} constelaciones caídas. ¡{score} puntos, «{rank}»! #TallerDeConstelaciones
+shareText|Devolví al cielo {n} constelaciones caídas. ¡{score} puntos, «{rank}»! #ConejoRecogestrellas
 shareHow|Se copia la imagen y se abre X. Pega la imagen en tu publicación.
 shareGo|Copiar imagen y abrir X
 shareCopied|Imagen copiada. Pégala en tu publicación de X.
@@ -145,7 +146,7 @@ goldD|Un regalo de las 88 constelaciones: un traje dorado.
 grandRank|Las 88 completas
 tries|Intentos
 triesN|{n}
-grandShare|¡He reparado las 88 constelaciones caídas! Intentos: {n}, puntos: {score}. #TallerDeConstelaciones
+grandShare|¡He reparado las 88 constelaciones caídas! Intentos: {n}, puntos: {score}. #ConejoRecogestrellas
 errGL|No se pudo mostrar la imagen 3D. Prueba con un navegador más nuevo.
 # leyendas
 uma|La madre convertida en osa|Zeus, rey de los dioses, amó a la ninfa Calisto. Su esposa Hera, furiosa, la convirtió en osa. Zeus no pudo deshacerlo y la llevó a las estrellas. Hera no la perdonó: le prohibió bañarse en el mar. Por eso, en la antigua Grecia, estas estrellas nunca se ponían.|He vuelto junto a mi hijo

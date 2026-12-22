@@ -1,4 +1,4 @@
-title|L'Officina delle Costellazioni
+title|Il Coniglio Raccoglistelle
 tagline|Riporta in cielo le costellazioni cadute
 start|Inizia
 how1t|Raccogli un colore
@@ -10,7 +10,6 @@ how3d|Un colpo sparge le tue stelle
 book|Atlante
 soundOn|Audio sì
 soundOff|Audio no
-seasonPick|Stagione iniziale
 s0|Primavera
 s1|Estate
 s2|Autunno
@@ -65,6 +64,7 @@ hSpinT|Tocca ancora in aria per attirare le stelle
 hSpinK|Premi ancora Spazio in aria per attirare le stelle
 hAir|Prendi una stella in aria: punti doppi
 hBig|Dopo una roccia grande, salta il cerchio che si allarga
+hThorn|Attento alle spine nere! Cancellano {n} stelle
 rank0|Apprendista delle stelle
 rank1|Raccoglitore di stelle
 rank2|Riparatore di costellazioni
@@ -79,12 +79,13 @@ rPick|Stelle raccolte: {n}
 rLoad|Bonus per il trasporto insieme
 rLaunch|Costellazioni riparate: {n}
 rExtra|Schivate per un pelo: {n}
+rMinus|Persi per spine e meteoriti
 rNone|Porta al razzo tutte le stelle di un colore per riparare una costellazione
 thxT|Le costellazioni riparate sono venute a ringraziarti
 pts|pt
 retry|Ancora
 share|Condividi
-shareText|Ho riportato in cielo {n} costellazioni cadute. {score} punti, «{rank}»! #OfficinaDelleCostellazioni
+shareText|Ho riportato in cielo {n} costellazioni cadute. {score} punti, «{rank}»! #ConiglioRaccoglistelle
 shareHow|L'immagine viene copiata e si apre X. Incolla l'immagine nel tuo post.
 shareGo|Copia immagine e apri X
 shareCopied|Immagine copiata. Incollala nel tuo post su X.
@@ -145,7 +146,7 @@ goldD|Un dono delle 88 costellazioni: un costume d'oro.
 grandRank|Tutte le 88 complete
 tries|Tentativi
 triesN|{n}
-grandShare|Ho riparato tutte le 88 costellazioni cadute! Tentativi: {n}, punti: {score}. #OfficinaDelleCostellazioni
+grandShare|Ho riparato tutte le 88 costellazioni cadute! Tentativi: {n}, punti: {score}. #ConiglioRaccoglistelle
 errGL|Impossibile mostrare l'immagine 3D. Prova un browser più recente.
 # leggende
 uma|La madre diventata orsa|Zeus, re degli dèi, amò la ninfa Callisto. Sua moglie Era, furiosa, la trasformò in orsa. Zeus non poté rimediare e la portò tra le stelle. Era non la perdonò: le vietò di bagnarsi nel mare. Così, nell'antica Grecia, queste stelle non tramontavano mai.|Sono tornata da mio figlio

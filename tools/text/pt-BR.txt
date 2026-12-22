@@ -1,4 +1,4 @@
-title|Oficina das Constelações
+title|O Coelho Catador de Estrelas
 tagline|Leve de volta ao céu as constelações que caíram
 start|Começar
 how1t|Junte uma só cor
@@ -10,7 +10,6 @@ how3d|Uma batida espalha suas estrelas
 book|Atlas
 soundOn|Com som
 soundOff|Sem som
-seasonPick|Estação inicial
 s0|Primavera
 s1|Verão
 s2|Outono
@@ -65,6 +64,7 @@ hSpinT|Toque de novo no ar para puxar estrelas
 hSpinK|Aperte Espaço de novo no ar para puxar estrelas
 hAir|Pegue uma estrela no ar: pontos em dobro
 hBig|Depois da rocha grande, pule o aro que se abre
+hThorn|Cuidado com os espinhos negros! Eles apagam {n} estrelas
 rank0|Aprendiz de estrelas
 rank1|Coletor de estrelas
 rank2|Reparador de constelações
@@ -79,12 +79,13 @@ rPick|Estrelas recolhidas: {n}
 rLoad|Bônus por levar juntas
 rLaunch|Constelações consertadas: {n}
 rExtra|Desvios por pouco: {n}
+rMinus|Perdidos com espinhos e meteoros
 rNone|Leve ao foguete todas as estrelas de uma cor para consertar uma constelação
 thxT|As constelações que você consertou vieram agradecer
 pts|pts
 retry|Jogar de novo
 share|Compartilhar
-shareText|Levei de volta ao céu {n} constelações que caíram. {score} pontos, “{rank}”! #OficinaDasConstelacoes
+shareText|Levei de volta ao céu {n} constelações que caíram. {score} pontos, “{rank}”! #CoelhoCatadorDeEstrelas
 shareHow|A imagem é copiada e o X se abre. Cole a imagem na sua publicação.
 shareGo|Copiar imagem e abrir o X
 shareCopied|Imagem copiada. Cole na sua publicação no X.
@@ -145,7 +146,7 @@ goldD|Um presente das 88 constelações: uma fantasia dourada.
 grandRank|Todas as 88 completas
 tries|Tentativas
 triesN|{n}
-grandShare|Consertei todas as 88 constelações caídas! Tentativas: {n}, pontos: {score}. #OficinaDasConstelacoes
+grandShare|Consertei todas as 88 constelações caídas! Tentativas: {n}, pontos: {score}. #CoelhoCatadorDeEstrelas
 errGL|Não foi possível mostrar a imagem 3D. Tente um navegador mais novo.
 # lendas
 uma|A mãe que virou ursa|Zeus, rei dos deuses, amou a ninfa Calisto. Sua esposa Hera, furiosa, a transformou em ursa. Zeus não pôde desfazer isso e a levou para as estrelas. Hera não perdoou: proibiu a ursa de se banhar no mar. Por isso, na Grécia antiga, essas estrelas nunca se punham.|Voltei para perto do meu filho

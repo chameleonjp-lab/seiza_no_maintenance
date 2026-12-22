@@ -1,4 +1,4 @@
-title|Die Sternbild-Werkstatt
+title|Sternensammler-Hase
 tagline|Schick die gefallenen Sternbilder zurück an den Himmel
 start|Start
 how1t|Eine Farbe sammeln
@@ -10,7 +10,6 @@ how3d|Ein Treffer verstreut deine Sterne
 book|Sternbuch
 soundOn|Ton an
 soundOff|Ton aus
-seasonPick|Jahreszeit zum Start
 s0|Frühling
 s1|Sommer
 s2|Herbst
@@ -65,6 +64,7 @@ hSpinT|Tippe in der Luft noch einmal, um Sterne anzuziehen
 hSpinK|Drücke in der Luft noch einmal die Leertaste, um Sterne anzuziehen
 hAir|Fang einen Stern in der Luft: doppelte Punkte
 hBig|Nach einem großen Fels: Spring über den Ring
+hThorn|Achtung, schwarze Stacheln! Sie löschen {n} Sterne
 rank0|Sternen-Lehrling
 rank1|Sternensammler
 rank2|Sternbild-Reparateur
@@ -79,12 +79,13 @@ rPick|Gesammelte Sterne: {n}
 rLoad|Bonus fürs Zusammentragen
 rLaunch|Reparierte Sternbilder: {n}
 rExtra|Knapp ausgewichen: {n}
+rMinus|Verlust durch Stacheln und Meteore
 rNone|Bring alle Sterne einer Farbe zur Rakete, um ein Sternbild zu reparieren
 thxT|Die reparierten Sternbilder sagen Danke
 pts|Pkt.
 retry|Noch einmal
 share|Teilen
-shareText|Ich habe {n} gefallene Sternbilder zurück an den Himmel geschickt. {score} Punkte, „{rank}“! #SternbildWerkstatt
+shareText|Ich habe {n} gefallene Sternbilder zurück an den Himmel geschickt. {score} Punkte, „{rank}“! #SternensammlerHase
 shareHow|Das Bild wird kopiert und X geöffnet. Füge das Bild in deinen Beitrag ein.
 shareGo|Bild kopieren und X öffnen
 shareCopied|Bild kopiert. Füge es in deinen Beitrag auf X ein.
@@ -145,7 +146,7 @@ goldD|Ein Geschenk aller 88 Sternbilder: ein goldenes Kostüm.
 grandRank|Alle 88 geschafft
 tries|Versuche
 triesN|{n}
-grandShare|Ich habe alle 88 gefallenen Sternbilder repariert! Versuche: {n}, Punkte: {score}. #SternbildWerkstatt
+grandShare|Ich habe alle 88 gefallenen Sternbilder repariert! Versuche: {n}, Punkte: {score}. #SternensammlerHase
 errGL|Das 3D-Bild kann nicht angezeigt werden. Bitte nimm einen neueren Browser.
 # Sagen
 uma|Die Mutter, die zur Bärin wurde|Der Götterkönig Zeus liebte die Nymphe Kallisto. Seine zornige Frau Hera verwandelte sie in eine Bärin. Zeus konnte das nicht rückgängig machen und hob sie zu den Sternen. Hera verzieh ihr nicht und verbot ihr das Bad im Meer. Darum gingen diese Sterne im alten Griechenland nie unter.|Ich bin wieder bei meinem Kind

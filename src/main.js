@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three/three.module.js';
-import { Sim, MAX_TAIL, TEN_BONUS, PAD, loadPoints } from './core/sim.js';
-import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, IDS, inSeason } from './core/nights.js';
+import { Sim, MAX_TAIL, TEN_BONUS, THORN, PAD, loadPoints } from './core/sim.js';
+import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, IDS, nextSeason } from './core/nights.js';
 import { news, TONES } from './core/wardrobe.js';
 import { levelOf, TOP } from './audio/fanfare.js';
 import { SKY } from './core/stars.js';
@@ -11,11 +11,11 @@ import { Cast, want, shape } from './render/cast.js';
 import { Parade } from './render/parade.js';
 import { Opening, WHO } from './render/opening.js';
 import { envOf } from './models/load.js';
-import { Glows, Ribbons, Markers, makeStars, makeRocks } from './render/fx.js';
+import { Glows, Ribbons, Markers, makeStars, makeRocks, makeThorns } from './render/fx.js';
 import { Sound } from './audio/audio.js';
 import { Input } from './core/input.js';
 import { Save } from './core/save.js';
-import { LANGS, detect, load, lang, T, N, consName, legend } from './i18n/i18n.js';
+import { LANGS, detect, load, lang, T, N, consName, legend, phrase } from './i18n/i18n.js';
 import { svg, starCol, mix } from './render/chart.js';
 import { Book } from './ui/book.js';
 import { Closet, picture } from './ui/closet.js';
@@ -42,7 +42,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
 const env = envOf(renderer); renderer.setRenderTarget(null);
 const world = new World(scene), rocket = new Rocket(scene, env, save.data.ship), rabbit = new Rabbit(scene, env, save.data.wear), cast = new Cast(scene, env), parade = new Parade(scene);
-const glows = new Glows(scene), ribbons = new Ribbons(scene), marks = new Markers(scene), stars = makeStars(scene), rocks = makeRocks(scene);
+const glows = new Glows(scene), ribbons = new Ribbons(scene), marks = new Markers(scene), stars = makeStars(scene), rocks = makeRocks(scene), thorns = makeThorns(scene), VIOLET = [0.62, 0.26, 1];
 const input = new Input($('touch'), $('stick')), book = new Book(save, sound);
 
 let W = 1, H = 1, dprCap = 2, view = { dist: 20, fov: 50 };
@@ -97,7 +97,7 @@ function drawHud(force) {
   [...pips.children].forEach((e, i) => { const s = sim.tail[i]; e.innerHTML = icon(s ? s.c : 0); e.style.setProperty('--c', s ? SLOTS[s.c].css : '#ffffff30'); });
   pips.classList.toggle('full', n >= MAX_TAIL); $('gain').textContent = n ? T(n >= MAX_TAIL ? 'fullTail' : 'toRocket', { n: N(loadPoints(n)) }) : '';
 }
-function banner(text, color = '#fff') { const b = $('banner'); b.textContent = text; b.style.color = color; again(b); }
+function banner(text, color = '#fff') { const b = $('banner'); b.textContent = phrase(text); b.classList.toggle('long', text.length > (lang() === 'ja' ? 12 : 24)); b.style.color = color; again(b); }
 const pops = Array.from({ length: 10 }, () => { const b = el('b'); $('pops').append(b); return b; });
 let popI = 0, lastPops = [];
 function pop(text, x, y, z, color = '#ffe28a', size = 20) {
@@ -107,7 +107,7 @@ function pop(text, x, y, z, color = '#ffe28a', size = 20) {
   lastPops = lastPops.filter((q) => t - q.t < 0.7); for (let i = 0; i < 4 && lastPops.some((q) => Math.abs(q.x - px) < half + q.h && Math.abs(q.y - py) < 26); i++) py += 28; // 字が重なるときは下へずらす
   lastPops.push({ x: px, y: py, h: half, t }); b.style.left = `${px}px`; b.style.top = `${py}px`; again(b);
 }
-function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text) { h.dataset.x = text; h.replaceChildren(el('span', '', text)); } h.classList.add('on'); } else h.classList.remove('on'); }
+function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text) { h.dataset.x = text; h.replaceChildren(el('span', '', phrase(text))); } h.classList.add('on'); } else h.classList.remove('on'); }
 const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catch { /* 振動なし */ } };
 
 // ---- 進行 ----
@@ -123,13 +123,13 @@ function opEnd() {
 }
 function opFrame(raw) {
   const done = opening.update(raw); Object.assign(sim.player, opening.p); $('op').classList.toggle('dread', opening.dread); const b = $('talk');
-  if (opening.line !== opLine) { opLine = opening.line; if (opLine) { b.textContent = T(opLine[3], { s: consName(WHO) }); again(b); opening.speak(opLine[2]); } else b.classList.remove('on'); }
+  if (opening.line !== opLine) { opLine = opening.line; if (opLine) { b.textContent = phrase(T(opLine[3], { s: consName(WHO) })); again(b); opening.speak(opLine[2]); } else b.classList.remove('on'); }
   if (done) opEnd();
 }
 const play = () => (save.data.opened ? startGame() : opStart(false));
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
-  sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
+  sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; thornSeen = false; hudKey = ''; hudTime = -1; bigSeen = 0;
   power = flash = shake = freeze = wait = slowmo = 0; ready = 1.5; mode = 'ready'; setScreen('play');
   for (const id of ['result', 'paused', 'books', 'page', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true;
   world.setTheme(sim.season.id); sound.season(SEASONS.indexOf(sim.season)); sound.hot = false; sim.cons.forEach((c) => tex(c.id));
@@ -138,20 +138,13 @@ function startGame() {
 }
 function toTitle() {
   token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.stopMusic(); sound.hold(false); clearView(); hint(''); wait = 0;
+  if (save.count === TOTAL - 1 && !save.has(LAST)) save.data.season = 5; else if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
   sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
   $('bookn').textContent = `${save.count}/${TOTAL}`; $('titlebest').textContent = save.data.best ? T('best', { n: N(save.data.best) }) : '';
   $('opening').hidden = !save.data.opened;
   $('dress').classList.toggle('new', ['wear', 'ship', 'tone'].some((k) => closet.fresh(k)));
-  if (save.data.season === 5 && !save.has(LAST) && save.count < TOTAL - 1) save.data.season = 0;
-  const all = save.count >= TOTAL - 1;
-  $('seasons').setAttribute('aria-label', T('seasonPick'));
-  $('seasons').replaceChildren(...[0, 1, 2, 3, 4, ...(all ? [5] : [])].map((k) => {
-    const b = el('button', `s${k}`), ids = inSeason(k); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(save.data.season === k));
-    b.append(el('i', '', '🌸🌿🍁❄️🌴🌕'.match(/\p{Extended_Pictographic}\uFE0F?/gu)[k]), el('span', '', T(`s${k}`)), el('small', '', `${ids.filter((id) => save.has(id)).length}/${ids.length}`));
-    b.onclick = () => { sound.unlock(); sound.ui(); save.data.season = k; save.store(); world.setTheme(SEASONS[k].id); titleInfo(); }; return b;
-  }));
 }
 function pause() { if ((mode !== 'play' && mode !== 'ready') || !$('paused').hidden) return; $('paused').hidden = false; input.enabled = false; input.reset(); sound.hold(true); $('resume').focus({ preventScroll: true }); }
 function resume() { $('paused').hidden = true; input.enabled = true; wait = 0.8; banner(T('cont')); document.activeElement?.blur?.(); last = performance.now(); }
@@ -258,7 +251,7 @@ function closeCloset() { sound.ui(); closet.hide(); toTitle(); }
 function showResult(grand = false) {
   mode = 'result'; setScreen('result'); document.body.classList.remove('incine');
   const s = sim.score, prev = save.data.best, made = [...sim.launches];
-  save.data.plays++; save.data.best = Math.max(prev, s); save.data.most = Math.max(save.data.most, made.length); save.store();
+  save.data.plays++; save.data.season = nextSeason(save.data.season, new Set(Object.keys(save.data.book))); save.data.best = Math.max(prev, s); save.data.most = Math.max(save.data.most, made.length); save.store();
   res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, thumbs: null, n: ++token, stage: -1, intro: 0, ticks: 0, grand, tries: save.data.plays, level: levelOf(s), fan: 0, hit: 0, fire: 0 };
   if (grand) save.data.grand = true;
   gifts = news(save.data.told, save.count).filter((g) => g.at < TOTAL); save.data.told = save.count; save.store();
@@ -267,13 +260,13 @@ function showResult(grand = false) {
   if (made.length && !grand) { sound.thanks(); again($('thanks')); } else openCard();
 }
 // お礼の場面のあと、結果の札を出す
-function openCard() { if (!res || res.stage !== -1) return; res.stage = 0; resT = 0; $('result').classList.remove('wait'); $('thanks').classList.remove('on'); }
+function openCard() { if (!res || res.stage !== -1) return; cast.stay(); res.stage = 0; resT = 0; $('result').classList.remove('wait'); $('thanks').classList.remove('on'); }
 // お礼の言葉を、話している星座の頭の上に出す
 let sayT = 0, sayI = -1, reply = 0;
 function hushSay() { sayT = 0; sayI = -1; reply = 0; $('say').classList.remove('on'); }
 const castHooks = {
   land(i, m) { glows.burst(m.p[0], m.p[1] + 0.1, m.p[2] + 0.2, 14, 3.4, i % 2 ? GOLD : WHITE, { g: 4, size: 0.45 }); if (res?.stage === -1) { sound.arrive(i); shake = Math.max(shake, 0.05); } rabbit.kick(1.2); if (i % 3 === 0) rabbit.cheer = 0.45; },
-  say(i, m) { sayT = 2.05; sayI = i; reply = 0.95; $('say').replaceChildren(el('b', '', consName(m.id)), el('span', '', legend(m.id)?.[2] || '')); again($('say')); if (res?.stage === -1) sound.voice(m.id.charCodeAt(0) + m.id.charCodeAt(1)); },
+  say(i, m) { sayT = 2.05; sayI = i; reply = 0.95; $('say').replaceChildren(el('b', '', consName(m.id)), el('span', '', phrase(legend(m.id)?.[2] || ''))); again($('say')); if (res?.stage === -1) sound.voice(m.id.charCodeAt(0) + m.id.charCodeAt(1)); },
 };
 function castFrame(raw) {
   cast.update(raw, t, castHooks);
@@ -311,11 +304,11 @@ function resultText() {
   $('nextgoal').textContent = rank < RANKS.length - 1 ? T('rankNext', { n: N(RANKS[rank + 1] - score), r: T(`rank${rank + 1}`) }) : T('rankMax');
   $('newbest').textContent = prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest');
   if (res.grand) $('nextgoal').textContent = `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`; else if (!res.isBest && prev) $('nextgoal').textContent += `  ${T('best', { n: N(prev) })}`;
-  $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load - q.tens * TEN_BONUS], ...(q.tens ? [[T('rTen', { n: q.tens }), q.tens * TEN_BONUS]] : []), [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
+  $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load - q.tens * TEN_BONUS], ...(q.tens ? [[T('rTen', { n: q.tens }), q.tens * TEN_BONUS]] : []), [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra], ...(q.minus ? [[T('rMinus'), -q.minus]] : [])].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
   $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
-  castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (cast.done) openCard(); return; }
+  castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (cast.done && !cast.next()) openCard(); return; }
   resT += raw; const k = clamp((resT - 0.35) / 1.25, 0, 1), e = 1 - Math.pow(1 - k, 2.2);
   $('total').textContent = N(Math.round(res.score * e)); const tk = Math.floor(k * 14); if (tk > res.ticks && k < 1) { res.ticks = tk; sound.count(k); }
   if (res.stage === 0 && k >= 1) { // 称号が決まる
@@ -332,7 +325,7 @@ function confetti(lv) { const n = Math.min(260, 8 + Math.round(lv * 7)); for (le
 function firework() { const p = skyPoint((Math.random() - 0.5) * 1.6, 0.25 + Math.random() * 0.6, 30), q = [p.x, p.y, p.z], c = CONF[Math.floor(Math.random() * 5)]; glows.spark({ x: q[0], y: q[1], z: q[2], size: 9, life: 0.3, col: c }); for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 7 + Math.random() * 2; glows.spark({ x: q[0], y: q[1], z: q[2], vx: Math.sin(e) * Math.cos(a) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(a) * s, g: 3, drag: 1.5, size: 1.1, life: 1.1 + Math.random() * 0.5, col: c, kind: 1 }); } sound.hiss(sound.now, 0.5, 0.12, 900, { to: 200 }); }
 
 // ---- 共有 ----
-let shotDue = 0;
+let shotDue = 0, thornSeen = false;
 function makeCard() { shotDue = token; }
 // 立体の場面を、共有画像の大きさで1枚だけ写す
 function takeShot() {
@@ -341,7 +334,7 @@ function takeShot() {
   try {
     renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); camera.clearViewOffset(); lens(1200, 630, 1); hide.forEach((m) => (m.visible = false));
     const [x, y] = cast.frame(camera, res.grand ? [30, 100, 540, 385] : [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
-    if (res.made.length) { res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95) || lack.add(id)); thumbs = copy(); }
+    if (res.made.length) { res.made.slice(48).forEach((id) => lack.add(id)); res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95) || lack.add(id)); thumbs = copy(); }
   } catch { shot = null; }
   hide.forEach((m) => (m.visible = true)); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
   if (my === token && res) { res.shot = shot; res.thumbs = thumbs; res.lack = lack; resultText(); buildCard(); }
@@ -387,7 +380,14 @@ function handle(e) {
       glows.burst(e.x, 0.3, e.z, e.big ? 26 : 12, e.big ? 7 : 5, [1, 0.5, 0.25], { size: 0.34 }); glows.spark({ x: e.x, y: 0.4, z: e.z, size: e.big ? 6 : 3.4, life: 0.25, col: [1, 0.55, 0.3], a: 0.8 });
       for (let i = 0; i < (e.big ? 11 : 5); i++) { const a = Math.random() * 6.283, s = 2 + Math.random() * 3.5; debris.push({ x: e.x, y: 0.4, z: e.z, vx: Math.cos(a) * s, vy: 3 + Math.random() * 4, vz: Math.sin(a) * s, r: Math.random() * 6, s: e.r * (0.12 + Math.random() * 0.16), age: 0 }); } break;
     }
-    case 'hit': sound.hit(); shake = 0.7; freeze = 0.09; again($('flash')); buzz([40, 30, 60]); rabbit.kick(-6); tailView = []; pop(T(e.lost ? 'scatter' : 'ouch'), e.x, 2.4, e.z, '#ff9d8c', 23); break;
+    case 'hit': sound.hit(); shake = 0.7; freeze = 0.09; again($('flash')); buzz([40, 30, 60]); rabbit.kick(-6); tailView = []; pop(T(e.lost ? 'scatter' : 'ouch'), e.x, 2.4, e.z, '#ff9d8c', 23); if (e.pts) pop(`−${N(e.pts)}`, e.x, 1.5, e.z, '#ff7d6b', 27); break;
+    case 'thornFall': sound.thornFall(); if (!thornSeen) { thornSeen = true; banner(T('hThorn', { n: THORN.lose }), '#d9b3ff'); } break;
+    case 'thornLand': glows.burst(e.x, 0.3, e.z, 6, 2.4, VIOLET, { size: 0.26 }); break;
+    case 'thornGone': sound.thornGone(e.hit); glows.burst(e.x, e.y, e.z, e.hit ? 18 : 8, e.hit ? 5 : 1.8, VIOLET, { size: 0.34 }); break;
+    case 'thorn': // 列のうしろから2つが、黒い光になって消える
+      sound.thorn(); shake = Math.max(shake, 0.32); buzz([25, 20, 25]); rabbit.kick(-4); glows.burst(e.x, e.y, e.z, 24, 5.5, VIOLET, { size: 0.42 }); glows.spark({ x: e.x, y: e.y, z: e.z, size: 4, life: 0.25, col: VIOLET });
+      for (const v of tailView.splice(-e.lost || tailView.length)) glows.burst(v.x, v.y, v.z, 14, 3, SLOTS[v.c].col, { size: 0.36, g: -2 });
+      again($('time').parentElement); pop(`${e.lost ? `★−${e.lost}  ` : ''}${T('plus', { n: THORN.time }).replace('+', '−')}`, e.x, e.y + 1.9, e.z, '#d9b3ff', 23); if (e.pts) pop(`−${N(e.pts)}`, e.x, e.y + 0.9, e.z, '#c98bff', 26); break;
     case 'load': {
       sound.load(e.n); flash = Math.max(flash, 0.6); rabbit.cheer = 0.6; buzz(25);
       e.stars.forEach((s, i) => { const v = tailView[i] || sim.player; flying.push({ x0: v.x, y0: v.y + 0.01, z0: v.z, x: v.x, y: v.y, z: v.z, c: s.c, to: 'jar', age: -i * 0.045, dur: 0.5 }); }); tailView = [];
@@ -431,7 +431,7 @@ function drawPlay(dt) {
   for (const s of sim.stars) {
     if ((s.st !== 'fall' && s.st !== 'ground' && s.st !== 'arc') || (cine && s.st === 'fall')) continue;
     const c = SLOTS[s.c].col, land = s.st === 'ground', near = sim.cons[s.c].n - sim.gathered(s.c) === 1, blink = land && s.left < 1.3 ? (Math.sin(s.left * 26) > -0.2 ? 1 : 0.35) : 1, bob = land ? Math.sin(t * 4 + s.i * 2) * 0.08 : 0, big = near ? 1.25 : 1;
-    starShape(s.c, s.x, s.y + bob + 0.1, s.z, Math.sin(t * 2.4 + s.i) * 0.6, s.st === 'fall' ? t * 5 : 0, 0.44 * big * (land && s.left < 0.3 ? s.left / 0.3 : 1), c.map((v) => v * blink)); glows.push(s.x, s.y + 0.1, s.z, 1.7 * big, ...c, 0.5 * blink);
+    starShape(s.c, s.x, s.y + bob + 0.1, s.z, Math.sin(t * 2.4 + s.i) * 0.6, s.st === 'fall' ? t * 5 : 0, 0.44 * big * (land && s.left < 0.3 ? s.left / 0.3 : 1), blink < 1 ? c.map((v) => 0.35 * v + 0.65) : c); glows.push(s.x, s.y + 0.1, s.z, 1.7 * big, ...c, 0.5 * blink); // 消える前は白く点滅する（暗くすると、黒いトゲに見える）
     if (near) glows.push(s.x, s.y + 0.1, s.z, 2.6 + 0.4 * Math.sin(t * 9), ...c, 0.7, 1); // 最後の1つ
     if (s.st === 'fall') {
       marks.push(0, s.x, 0.055, s.z, 0.95, s.age / 2.3, c, 0.95); ribbons.push(s.x, s.y, s.z, s.x + 0.5, s.y + 3.4, s.z - 0.3, 0.2, 0.02, c, 0.75, 0); ribbons.push(s.x, 0, s.z, s.x, s.y, s.z, 0.07, 0.05, c, 0.24, 0.06);
@@ -447,6 +447,12 @@ function drawPlay(dt) {
     if (!hide) rocks.push(r.x, r.y + s, r.z, t * 3 + r.id, t * 2, r.id, s, r.big ? [0.62, 0.4, 0.42] : [0.55, 0.45, 0.52]); else rocks.push(r.x, r.y + s, r.z, t * 3 + r.id, t * 2, r.id, s * 0.55, [0.62, 0.4, 0.42]);
     glows.push(r.x, r.y + s, r.z, s * 4, 1, 0.35, 0.15, 0.45); ribbons.push(r.x, r.y + s, r.z, r.x + 0.4, r.y + s + 4.5, r.z - 0.2, s * 0.8, 0.05, [1, 0.38, 0.18], 0.65, 0);
     if (Math.random() < dt * 30) glows.spark({ x: r.x, y: r.y + s, z: r.z, vx: (Math.random() - 0.5) * 2, vy: 2, size: 0.45, life: 0.45, col: [1, 0.45, 0.2] });
+  }
+  if (!cine) for (const s of sim.thorns) {
+    const land = s.st === 'ground', sz = 0.44 * (land && s.left < 0.3 ? s.left / 0.3 : 1), y = s.y + 0.1 + (land ? Math.sin(t * 4 + s.id) * 0.06 : 0), dim = land && s.left < 0.9 ? (Math.sin(s.left * 26) > -0.2 ? 1 : 0.35) : 1;
+    thorns.push(s.x, y, s.z, t * 1.3 + s.id, t * 1.9, s.id, sz, WHITE); glows.push(s.x, y, s.z, 2.3 + 0.3 * Math.sin(t * 7 + s.id), 0.5, 0.14, 0.95, 0.75 * dim); marks.push(6, s.x, 0.056, s.z, 0.95, land ? 1 : s.age / 2.3, VIOLET, 0.95 * dim);
+    if (!land) { ribbons.push(s.x, y, s.z, s.x + 0.5, y + 3.4, s.z - 0.3, 0.24, 0.02, VIOLET, 0.75, 0); ribbons.push(s.x, 0, s.z, s.x, y, s.z, 0.07, 0.05, VIOLET, 0.24, 0.06); }
+    if (Math.random() < dt * 9) glows.spark({ x: s.x + (Math.random() - 0.5) * 0.5, y: y + 0.2, z: s.z, vy: 1.2, size: 0.32, life: 0.5, col: VIOLET });
   }
   for (const s of sim.shocks) if (!(s.wait > 0)) marks.push(2, s.x, 0.07, s.z, s.r / 0.93, 0, [1, 0.55, 0.35], 1 - Math.pow(s.r / s.max, 4) * 0.7);
 
@@ -543,7 +549,7 @@ function tick(raw, live) {
   const ck = 1 - Math.exp(-(cine ? (cine.age < AT.up ? 7 : 9) : mode === 'play' ? 5 : mode === 'ready' ? 4.6 : 2.2) * raw); camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck); camera.position.copy(camPos); camera.lookAt(camAt);
   shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (framed) camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
 
-  glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin();
+  glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin(); thorns.begin(); thorns.mesh.material.uniforms.uT.value = t;
   const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'closet') { const ship = closet.kind === 'ship'; p.x = ship ? 1.72 : 0; p.z = ship ? ROCKET.z + 1.5 : 1.2; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = ship ? -0.35 : closet.turn; rocket.outer.rotation.y = ship ? closet.turn : 0; }
   else if (mode === 'result' || mode === 'grand') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
   const stepped = rabbit.update(raw, t, p, mode === 'op' ? opening.mode : cine || mode === 'end' ? 'sky' : mode === 'result' || mode === 'grand' || mode === 'closet' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
@@ -556,7 +562,7 @@ function tick(raw, live) {
   glows.push(-1.28, 3.92, ROCKET.z - 0.35, 1.6 + flash, 1, 0.8, 0.45, 0.75); glows.push(-2.55, 0.55, -4.7, 1.8, 1, 0.75, 0.4, 0.35);
   for (const f of world.flowers) glows.push(f[0], f[1], f[2], 0.5, 0.55, 0.75, 1, 0.2 + 0.12 * Math.sin(t * 1.4 + f[3]));
   marks.push(3, p.x, 0.045, p.z, 0.55 - Math.min(5, p.y) * 0.06, 0, SHADE, 0.4);
-  if (gr?.stage === 1 || (mode === 'end' && parade.ids.length)) paradeFrame(raw); glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end();
+  if (gr?.stage === 1 || (mode === 'end' && parade.ids.length)) paradeFrame(raw); glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end(); thorns.end();
   world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
   if (shotDue && resT > 1.7 && (resT > 7 || (cast.age > 4 && !rabbit.bow && !rabbit.flip && !rabbit.cheer)) && (resT > 7 || res.made.slice(0, 48).every((id) => shape(id)))) takeShot();
   if (!book.open) { renderer.render(scene, camera); return; } // 図鑑の間は島が見えないので、星座のモデルだけを写す
@@ -578,7 +584,7 @@ mutes.forEach((m) => m.addEventListener('click', () => { if ($('paused').hidden)
 
 // ---- 言葉 ----
 function words() { // 言葉だけを置きかえる。遊びの状態には触れない
-  document.title = T('title'); for (const e of document.querySelectorAll('[data-t]')) e.textContent = T(e.dataset.t); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', T(e.dataset.ta)); $('view').setAttribute('aria-label', T('title'));
+  document.title = T('title'); for (const e of document.querySelectorAll('[data-t]')) e.textContent = e.matches('p,.how *') ? phrase(T(e.dataset.t)) : T(e.dataset.t); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', T(e.dataset.ta)); $('view').setAttribute('aria-label', T('title'));
   drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (closet.open) closet.render(); giftWords(); grandWords(); if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
   $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }

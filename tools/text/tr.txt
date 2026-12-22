@@ -1,4 +1,4 @@
-title|Takımyıldız Tamircisi
+title|Yıldız Toplayan Tavşan
 tagline|Düşen takımyıldızları roketle göğe geri gönder
 start|Başla
 how1t|Tek rengi topla
@@ -10,7 +10,6 @@ how3d|Çarparsa yıldızların dağılır
 book|Yıldız Kitabı
 soundOn|Ses açık
 soundOff|Ses kapalı
-seasonPick|Başlangıç mevsimi
 s0|İlkbahar
 s1|Yaz
 s2|Sonbahar
@@ -65,6 +64,7 @@ hSpinT|Havadayken bir daha dokun, yıldızları çek
 hSpinK|Havadayken Boşluk tuşuna bir daha bas, yıldızları çek
 hAir|Yıldızı havada yakala: iki kat puan
 hBig|Büyük kayadan sonra yayılan halkanın üstünden atla
+hThorn|Kara dikenlere dikkat! {n} yıldızı yok eder
 rank0|Yıldız çırağı
 rank1|Yıldız toplayıcısı
 rank2|Takımyıldız tamircisi
@@ -79,12 +79,13 @@ rPick|Toplanan yıldız: {n}
 rLoad|Birlikte taşıma puanı
 rLaunch|Onarılan takımyıldız: {n}
 rExtra|Kıl payı kaçış: {n}
+rMinus|Diken ve göktaşı kaybı
 rNone|Takımyıldızı onarmak için bir rengin bütün yıldızlarını rokete götür
 thxT|Onardığın takımyıldızlar teşekküre geldi
 pts|puan
 retry|Bir daha
 share|Paylaş
-shareText|Düşen {n} takımyıldızı roketle göğe geri gönderdim. {score} puan, “{rank}”! #TakımyıldızTamircisi
+shareText|Düşen {n} takımyıldızı roketle göğe geri gönderdim. {score} puan, “{rank}”! #YıldızToplayanTavşan
 shareHow|Görsel kopyalanır ve X açılır. Görseli gönderine yapıştır.
 shareGo|Görseli kopyala ve X’i aç
 shareCopied|Görsel kopyalandı. X gönderine yapıştır.
@@ -145,7 +146,7 @@ goldD|88 takımyıldızın hediyesi: altın bir kostüm.
 grandRank|88'in hepsi tamam
 tries|Deneme
 triesN|{n}
-grandShare|Düşen 88 takımyıldızın hepsini onardım! Deneme: {n}, puan: {score}. #TakımyıldızTamircisi
+grandShare|Düşen 88 takımyıldızın hepsini onardım! Deneme: {n}, puan: {score}. #YıldızToplayanTavşan
 errGL|3B görüntü gösterilemedi. Daha yeni bir tarayıcı dene.
 # efsaneler
 uma|Ayıya dönüşen anne|Tanrıların kralı Zeus, su perisi Kallisto’yu sevdi. Öfkelenen karısı Hera onu ayıya çevirdi. Zeus bunu geri alamadı ve onu yıldızların arasına çıkardı. Hera yine affetmedi, ayının denizde yıkanmasını yasakladı. Bu yüzden eski Yunanistan’da bu yıldızlar hiç batmazdı.|Yavrumun yanına döndüm
