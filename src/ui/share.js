@@ -1,6 +1,6 @@
 // ホームと結果の共有。結果の画像はその場で作る。
 // Xの投稿用リンクは文とURLだけを受け取る。
-// X内では端末共有を避け、投稿画面へ移る前に結果のPNGをコピーする。
+// X内では端末共有を避け、同じ画面で投稿用リンクを開く。
 import { T, N, consName, lang } from '../i18n/i18n.js';
 import { svg, drawChart } from '../render/chart.js';
 import { SKY } from '../core/stars.js';
@@ -71,7 +71,6 @@ export function xLink(text) {
 }
 
 // Xのアプリ内ブラウザには通常のSafariと区別できないものもある。
-// 端末共有は補助操作に留め、Xへのリンクは常に使えるようにする。
 export function fromX(ua = navigator.userAgent, ref = document.referrer) {
   if (/\b(?:Twitter(?:Android|iOS)?|X(?:Android|iOS| for (?:iPhone|iPad|Android)))\b/i.test(ua)) return true;
   try {
@@ -80,33 +79,18 @@ export function fromX(ua = navigator.userAgent, ref = document.referrer) {
     return /Android|iPhone|iPad|Mobile/i.test(ua) && /(^|\.)(x\.com|twitter\.com|t\.co)$/i.test(hostname);
   } catch { return false; }
 }
+export function xTarget() {
+  return fromX() || matchMedia('(pointer: coarse)').matches ? '_self' : '_blank';
+}
 export function configureLink(link, text) {
   link.href = xLink(text);
-  link.target = fromX() || matchMedia('(pointer: coarse)').matches ? '_self' : '_blank';
+  link.target = xTarget();
 }
 export function canSend(file, text) {
   try {
     return !fromX() && file instanceof File && typeof navigator.share === 'function' &&
       navigator.canShare?.({ files: [file] }) && navigator.canShare({ files: [file], text });
   } catch { return false; }
-}
-export function canCopy() {
-  try {
-    return !!(navigator.clipboard?.write && window.ClipboardItem &&
-      (!ClipboardItem.supports || ClipboardItem.supports('image/png')));
-  } catch { return false; }
-}
-export async function copy(blob) {
-  let timer;
-  try {
-    const write = navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    // アプリ内ブラウザが応答しない場合も保存と投稿へ進める。
-    return await Promise.race([
-      write.then(() => true),
-      new Promise(resolve => { timer = setTimeout(() => resolve(false), 1200); })
-    ]);
-  } catch { return false; }
-  finally { clearTimeout(timer); }
 }
 export function saveFile(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name || 'hoshihiroi-score.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

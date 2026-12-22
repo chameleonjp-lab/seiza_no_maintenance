@@ -87,16 +87,13 @@ pts|分
 retry|再玩一次
 share|分享
 shareText|我用火箭把{n}個掉下來的星座送回了天空。{score}分，獲得「{rank}」！ #兔子撿星星
-shareHow|會複製圖片並開啟X，請把圖片貼上到貼文裡。
-shareGo|複製圖片並開啟X
-shareCopied|圖片已複製，請貼上到X的貼文裡。
-shareNoCopy|無法複製圖片。請先儲存，再到X上附加圖片。
-shareOpen|開啟X
+shareX|分享到 X
 shareSave|儲存圖片
 close|關閉
 back|返回
 names|星名
 prev|上一個星座
+readMore|繼續閱讀
 next|下一個星座
 unknown|還沒修好的星座
 unknownD|會在「{s}」的夜晚落下。
@@ -251,7 +248,4 @@ nor|檢查直角的尺|木匠和繪圖的人用它畫直角和直線。它在銀
 tel|看星星的長筒|這是觀看星星的長長的望遠鏡。它原來更大，後來被縮小，有些星星迴到了鄰近的星座。|再遠也看得見你
 lep|獵人腳邊的兔子|獵人俄裡翁的腳邊，靜靜地藏著一隻兔子。它後面就是有明亮天狼星的大狗。冬天的夜晚，找到獵戶腰帶上的三顆星，再往下看看。一隻小兔子正在星星之間奔跑，始終跑在獵犬的前面。|我們都是兔子夥伴！
 guide|玩法說明
-shareUnavailable|圖片產生失敗，仍可分享文字和連結。
 moreGames|其他遊戲
-shareCopy|複製圖片
-shareDevice|系統分享

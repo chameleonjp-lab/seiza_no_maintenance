@@ -87,16 +87,13 @@ pts|Pkt.
 retry|Noch einmal
 share|Teilen
 shareText|Ich habe {n} gefallene Sternbilder zurück an den Himmel geschickt. {score} Punkte, „{rank}“! #SternensammlerHase
-shareHow|Das Bild wird kopiert und X geöffnet. Füge das Bild in deinen Beitrag ein.
-shareGo|Bild kopieren und X öffnen
-shareCopied|Bild kopiert. Füge es in deinen Beitrag auf X ein.
-shareNoCopy|Das Bild konnte nicht kopiert werden. Speichere es und hänge es auf X an.
-shareOpen|X öffnen
+shareX|Auf X teilen
 shareSave|Bild speichern
 close|Schließen
 back|Zurück
 names|Namen
 prev|Voriges Sternbild
+readMore|Weiterlesen
 next|Nächstes Sternbild
 unknown|Noch nicht repariert
 unknownD|Es fällt in den Nächten „{s}“.
@@ -251,7 +248,4 @@ nor|Der Winkel, der Ecken prüft|Zimmerleute und Zeichner ziehen damit rechte Wi
 tel|Das lange Rohr für die Sterne|Das ist ein langes Fernrohr zum Betrachten der Sterne. Das Sternbild war früher größer, wurde aber verkleinert, und einige Sterne kehrten zu den Nachbarn zurück.|Ich sehe dich auch von fern
 lep|Der Hase zu Füßen des Jägers|Zu Füßen des Jägers Orion versteckt sich still ein Hase. Gleich hinter ihm steht der große Hund mit dem hellen Sirius. Such in einer Winternacht die drei Gürtelsterne des Orion und schau darunter. Dort läuft ein kleiner Hase, immer dem Hund voraus.|Wir Langohren halten zusammen!
 guide|Spielanleitung
-shareUnavailable|Bild nicht verfügbar. Du kannst Text und Link teilen.
 moreGames|Weitere Spiele
-shareCopy|Bild kopieren
-shareDevice|Über Gerät teilen

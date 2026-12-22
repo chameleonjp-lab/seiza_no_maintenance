@@ -161,10 +161,16 @@ dialog::backdrop{background:#05091dd9}
 .how li:last-child b{color:#ffac9b}
 .how .ic{grid-row:1/3;align-self:center;display:block;height:42px;background:center/contain no-repeat}
 #bonus{color:#ffe28e;font-weight:700}
-#sharelink{display:flex;justify-content:center;align-items:center;text-decoration:none;font-size:18px}
-#sharelink:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#sharing .row{margin-top:14px}
-#sharing .main{margin-bottom:4px}
+#sharing[open]{padding:12px 16px 18px}
+#sharing header{position:relative;display:grid;place-items:center;min-height:44px;margin-bottom:10px;padding:0 44px}
+#sharing h2{margin:0;overflow-wrap:anywhere;outline:none}
+#shareclose{position:absolute;right:-5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#e1e8ff}
+#shareclose svg{width:32px;height:32px;padding:7px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;border-radius:50%;background:#ffffff14}
+#shareclose:active svg{background:#ffffff35}
+#sharing .row{margin-top:16px;gap:10px}
+#sharing .sub{flex:1;min-width:0;min-height:50px;padding:8px;border-radius:26px;font-size:clamp(14px,4vw,16px);overflow-wrap:anywhere;text-wrap:balance;border:1px solid #ffffff36}
+#sharego{background:#000;color:#fff}
+#sharego:active{background:#191919}
 .ic.stars{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 24'%3E%3Cpath fill='%23ffd257' d='M12 1.500l3.200 6.900 7.500.9-5.500 5.200 1.400 7.400L12 18.200l-6.600 3.700 1.400-7.400L1.300 9.300l7.500-.9z'/%3E%3Cpath fill='%236bd0ff' d='M39 1l3.600 7.400L50 12l-7.400 3.600L39 23l-3.600-7.400L28 12l7.400-3.600z'/%3E%3Cpath fill='%23ff85b0' d='M66 2a4.400 4.400 0 014 2.600A4.400 4.400 0 0175 12a4.400 4.400 0 01-5 7.400 4.400 4.400 0 01-8 0A4.400 4.400 0 0157 12a4.400 4.400 0 015-7.400A4.400 4.400 0 0166 2z'/%3E%3C/svg%3E")}
 .ic.rocket{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath d='M13 24L4 39l9-4zM27 24l9 15-9-4z' fill='%23e2544a'/%3E%3Cpath d='M20 2q13 13 9 35H11Q7 15 20 2z' fill='%23fbf3e4'/%3E%3Cpath d='M20 2q6 6 8.500 14h-17Q14 8 20 2z' fill='%23e2544a'/%3E%3Ccircle cx='20' cy='22' r='4.500' fill='%236bd0ff' stroke='%23ffcf5e' stroke-width='2'/%3E%3Cpath d='M15 38h10l-5 9z' fill='%23ffd257'/%3E%3C/svg%3E")}
 .ic.rock{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='%23ff6a5544' stroke='%23ff6a55' stroke-width='3.500' stroke-dasharray='8 4.500'/%3E%3Cpath d='M20 10v13M20 28.500v.5' stroke='%23fff1d0' stroke-width='4.500' stroke-linecap='round'/%3E%3C/svg%3E")}
@@ -217,7 +223,7 @@ dialog::backdrop{background:#05091dd9}
 #break dt{text-align:left}#break dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .x{display:flex;align-items:center;gap:7px;background:#000;border:1.5px solid #ffffff55}
 .x svg{width:15px;stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none}
-#shareimg{width:100%;border-radius:12px;margin-bottom:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#shareimg{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 
 /* お礼の場面 */
 #result .card{transition:transform .5s cubic-bezier(.2,.9,.3,1.12),opacity .3s}
@@ -232,6 +238,7 @@ dialog::backdrop{background:#05091dd9}
 /* 図鑑 */
 .book{z-index:4;background:radial-gradient(120% 70% at 50% 0,#22337c,#0b1336 70%);padding-left:0;padding-right:0;padding-bottom:0}
 #page{z-index:9}
+#readmore{display:none}
 .book header{flex:none;width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 calc(var(--sr) + 14px) 8px calc(var(--sl) + 14px)}
 .book header h2{font-size:18px;text-align:center}
 .book header b{color:var(--gold);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
@@ -356,6 +363,38 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
  #guide{margin-bottom:8px}
 }
 
+/* スマホの図鑑。星図の下にモデルと見出しを並べ、本文をページ送りに重ねない。 */
+@media (max-width:760px), (max-height:500px), (pointer:coarse){
+ #page header .pill{white-space:normal;overflow-wrap:anywhere;padding:4px 12px}
+ #pageno{white-space:nowrap}
+ #leaf{padding-bottom:14px;overscroll-behavior-y:contain}
+ #leaf article{flex:none;min-width:0;padding-bottom:0}
+ #leaf .who{display:flex;align-items:center;gap:clamp(12px,4vw,20px);margin-bottom:12px}
+ #leaf .who>div{min-width:0;overflow-wrap:anywhere}
+ #figure{--size:clamp(96px,min(36vw,var(--screen-h,100dvh)*.215),164px);flex:none;width:var(--size);height:var(--size);margin:0;touch-action:pan-y}
+ #plead{margin-top:8px}
+ #page footer{position:static;flex:none;width:100%;max-width:760px;align-items:center;gap:10px;pointer-events:auto;background:#0b1336;border-top:1px solid var(--line);padding:8px calc(var(--sr) + 16px) calc(var(--sb) + 10px) calc(var(--sl) + 16px)}
+ #page footer .round{flex:none;width:48px;height:48px}
+ #readmore{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:6px 15px;border-radius:24px;font-weight:700;font-size:15px;line-height:1.25;color:var(--gold);background:#ffd76a12;border:1px solid #ffd76a55;overflow-wrap:anywhere}
+ #readmore:active{background:#ffd76a30}
+ #readmore svg{flex:none;width:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+}
+@media (orientation:portrait) and (max-width:760px), (orientation:portrait) and (pointer:coarse), (max-width:499px){
+ #chart{height:clamp(116px,45%,340px)}
+}
+@media (orientation:landscape) and (min-width:500px) and (max-height:500px){
+ #page{padding-top:calc(var(--st) + 5px)}
+ #page header{padding-bottom:5px}
+ #leaf{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px;padding-bottom:0}
+ #chart{position:sticky;top:0;width:42%;height:100%;margin:0}
+ #leaf article{width:54%;padding-bottom:12px}
+ #leaf .who{gap:10px}
+ #figure{--size:clamp(76px,14vw,110px)}
+ #pname{font-size:21px}
+ #plead{font-size:14px;margin-top:4px}
+ #page footer{padding-top:4px;padding-bottom:calc(var(--sb) + 4px)}
+ #page footer .round{width:44px;height:44px}
+}
 .screen,#view,#touch,#pops,#flash,#veil,#hud,#cine,#op{height:var(--screen-h,100dvh);bottom:auto}
 #title,#result{overflow-y:auto;touch-action:pan-y}
 #title nav,#title header,#title .sheet,#result .card{flex-shrink:0}
@@ -365,23 +404,20 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
 @media (orientation:landscape) and (min-width:500px){
  #result{align-items:flex-end}
  #result .card{max-width:min(430px,50%);margin-block:auto}
- #sharing[open]{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;gap:8px 16px;max-width:min(760px,100vw - 32px - var(--sl) - var(--sr));padding:16px}
- #sharing #shareimg{grid-column:1;grid-row:1/5;margin:0;max-height:55dvh;object-fit:contain}
- #sharing:has(#shareimg[hidden]){display:block;max-width:420px}
- #sharing h2,#sharing .note{margin:0}
- #sharing .row{margin-top:5px;gap:6px}
- #sharing .sub{font-size:13px;min-height:42px;padding:5px 10px}
- #sharing #sharelink{min-height:46px;font-size:16px}
+}
+@media (orientation:landscape) and (min-width:500px) and (max-height:480px){
+ #sharing[open]:has(#shareimg:not([hidden])){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px 16px;max-width:min(760px,100vw - 32px - var(--sl) - var(--sr));padding:14px}
+ #sharing #shareimg{grid-column:1;grid-row:1/3;max-height:64dvh}
+ #sharing header{margin:0}
+ #sharing h2{font-size:18px}
+ #sharing .row{margin:0;flex-direction:column;gap:8px}
+ #sharing .sub{min-height:44px;font-size:14px}
 }
 @media (max-height:440px) and (orientation:landscape){
  #title .sheet{max-height:calc(100% - 60px - var(--st) - var(--sb))}
  #guide .controls{display:none}
  #guide{justify-content:center;min-height:44px}
  #guide b{max-width:none}
- #sharing[open]{padding:10px 12px}
- #sharing .note{font-size:13px;line-height:1.4}
- #sharing h2{font-size:17px}
- #sharing .sub{padding:4px 8px;min-height:39px}
  #result{padding-top:calc(var(--st) + 16px);padding-bottom:calc(var(--sb) + 6px)}
  #result #made canvas{height:36px;width:52px;margin-inline:auto}
  #result #made button{flex-basis:62px}
@@ -397,7 +433,7 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
  #sharing[open]{padding:12px}
  #shareimg{max-height:30dvh;object-fit:contain}
  #sharing .sub{min-height:42px;padding:5px 10px}
- #sharing h2{margin-bottom:8px}
+ #sharing .row{margin-top:12px}
 }
 /* WebKitではルビ込みのボタンが一文字幅まで縮まないようにする */
 :lang(ja) #guide b span,:lang(ja) .homeLinks a span{white-space:nowrap}

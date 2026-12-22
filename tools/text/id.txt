@@ -87,16 +87,13 @@ pts|poin
 retry|Main lagi
 share|Bagikan
 shareText|Aku menerbangkan {n} rasi yang jatuh kembali ke langit. {score} poin, “{rank}”! #KelinciPemungutBintang
-shareHow|Gambar disalin dan X dibuka. Tempelkan gambar di postinganmu.
-shareGo|Salin gambar dan buka X
-shareCopied|Gambar tersalin. Tempelkan di postingan X.
-shareNoCopy|Gambar tidak bisa disalin. Simpan dulu, lalu lampirkan di X.
-shareOpen|Buka X
+shareX|Bagikan di X
 shareSave|Simpan gambar
 close|Tutup
 back|Kembali
 names|Nama bintang
 prev|Rasi sebelumnya
+readMore|Baca lagi
 next|Rasi berikutnya
 unknown|Belum diperbaiki
 unknownD|Jatuh pada malam “{s}”.
@@ -251,7 +248,4 @@ nor|Penggaris siku pemeriksa sudut|Tukang kayu dan juru gambar memakainya untuk 
 tel|Tabung panjang untuk melihat bintang|Ini teleskop panjang untuk memandang bintang. Dulu rasinya lebih besar, lalu diperkecil, dan beberapa bintang kembali ke rasi tetangga.|Dari jauh pun kamu terlihat
 lep|Kelinci di kaki sang pemburu|Seekor kelinci bersembunyi diam-diam di kaki Orion sang pemburu. Tepat di belakangnya ada anjing besar dengan Sirius yang terang. Carilah tiga bintang sabuk Orion, lalu lihat ke arah kaki sang pemburu. Seekor kelinci kecil berlari di antara bintang, selalu di depan si anjing.|Kita sesama telinga panjang!
 guide|Cara bermain
-shareUnavailable|Gambar tidak tersedia. Kamu bisa membagikan teks dan tautan.
 moreGames|Game lainnya
-shareCopy|Salin gambar
-shareDevice|Bagikan lewat perangkat
