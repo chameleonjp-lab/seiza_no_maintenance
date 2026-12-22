@@ -99,7 +99,7 @@ prev|Costellazione precedente
 next|Costellazione successiva
 unknown|Non ancora riparata
 unknownD|Cade nelle notti «{s}».
-unknownLast|Cade in una notte di luna piena, quando le altre 87 costellazioni sono tornate in cielo.
+unknownLast|La incontrerai quando le altre 87 costellazioni saranno tornate in cielo.
 iSee|Periodo migliore
 iSeeV|{m}, più in alto verso le 20
 iTimes|Lanci
@@ -109,8 +109,8 @@ oP|Costellazione più recente, mostrata sui globi di Petrus Plancius tra la fine
 oH|Aggiunta nel Seicento dall'astronomo Johannes Hevelius.
 oL|Aggiunta al cielo del sud nel Settecento dall'astronomo Lacaille.
 oR|Faceva parte dell'enorme Nave Argo, che Lacaille divise in tre nel Settecento.
-endT|Tutte le 88 costellazioni sono a casa
-endD|L'ultima che hai riparato è stata la Lepre. Stanotte brillano tutte le costellazioni e non ne manca nessuna. Grazie per il tuo lavoro.
+endT|Le 87 costellazioni cadute sono a casa
+endD|Stanotte brillano tutte le costellazioni che hai riparato e non ne manca nessuna. Grazie per il tuo lavoro.
 dress|Guardaroba
 dRabbit|Coniglio
 dRocket|Razzo
@@ -142,11 +142,23 @@ ten|10 in una volta! +{n}
 hTen|Porta {m} stelle insieme: +{n}
 rTen|10 in una volta ×{n}
 grandTop|Atlante completo!
-goldD|Un dono delle 88 costellazioni: un costume d'oro.
-grandRank|Tutte le 88 complete
+goldD|Un dono delle 87 costellazioni: un costume d'oro.
+en9|Davvero? Che felicità!
+en8|Ora tocca a te diventare una costellazione.
+en7|Coniglietto! Ti aspettavamo tutti!
+en6|Oh no! È più grande dell'isola! Via!
+en5|…Eh?
+en4|Bentornato, razzo!
+en3|…Però mi sento un po' solo.
+en2|Che bello, sono tornati tutti in cielo.
+en1|Grazie, coniglietto! Stammi bene!
+enReg|Aggiunta all'atlante
+ending|Guarda il finale
+grandKick|Congratulazioni!
+grandRank|Costellazioni complete
 tries|Tentativi
 triesN|{n}
-grandShare|Ho riparato tutte le 88 costellazioni cadute! Tentativi: {n}, punti: {score}. #ConiglioRaccoglistelle
+grandShare|Ho riportato in cielo tutte le 87 costellazioni cadute! Tentativi: {n}, punti: {score}. #ConiglioRaccoglistelle
 errGL|Impossibile mostrare l'immagine 3D. Prova un browser più recente.
 # leggende
 uma|La madre diventata orsa|Zeus, re degli dèi, amò la ninfa Callisto. Sua moglie Era, furiosa, la trasformò in orsa. Zeus non poté rimediare e la portò tra le stelle. Era non la perdonò: le vietò di bagnarsi nel mare. Così, nell'antica Grecia, queste stelle non tramontavano mai.|Sono tornata da mio figlio

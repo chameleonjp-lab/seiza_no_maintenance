@@ -34,7 +34,7 @@ export class Rocket {
       return true;
     }));
   }
-  reset() { this.y = 0; this.pop = 0; this.root.visible = true; }
+  reset() { this.root.rotation.z = 0; this.y = 0; this.pop = 0; this.root.visible = true; }
   // charge: 積んだ割合 0〜1, col: 窓の色
   update(dt, t, charge, shake) {
     this.pop = Math.min(1, this.pop + dt * 1.8);

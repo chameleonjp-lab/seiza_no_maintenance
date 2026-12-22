@@ -97,12 +97,12 @@ test('パソコンのシェア: 画像を写し、Xの投稿画面を開く', as
   const r = await p.evaluate(async () => ({ u: window.__o, t: (await navigator.clipboard.read())[0].types })); ok(r.t.includes('image/png'), r.t.join()); ok(r.u.startsWith('https://twitter.com/intent/tweet?text=') && decodeURIComponent(r.u).includes('3,300'), r.u);
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#sharesave')]); ok(d.suggestedFilename().endsWith('.png'), '保存'); await p.done();
 });
-test('88種類がそろうと、行進・星うさぎ・専用の結果と画像が順に出る', async (b) => {
-  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); for (const id of IDS) if (id !== 'lep') __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; __g.save.data.told = 87; __g.save.store(); __g.toTitle(); });
-  ok((await p.evaluate(() => __g.save.data.season)) === 5, '満月の夜にならない'); await p.click('#start'); await p.adv(2);
-  ok(await p.evaluate(() => __g.sim.cons.some((c) => c.id === 'lep')), 'うさぎ座が降らない');
-  await p.evaluate(async (f) => { const { PAD } = await import('./src/core/sim.js'); const g = __g.sim; window.__c = g.cons.findIndex((c) => c.id === 'lep'); new Function('return (' + f + ')()')(); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }, carry.toString());
-  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(6); ok(await p.isVisible('#grand') && (await p.evaluate(() => __g.gr?.stage)) === 1, '行進が出ない'); await p.evaluate(() => { for (let i = 0; i < 3; i++) __g.tick(0.05); });
+const give87 = (d = {}) => `(async () => { const { FALLEN } = await import('./src/core/nights.js'); for (const id of FALLEN) __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; Object.assign(__g.save.data, { told: 87 }, ${JSON.stringify(d)}); __g.save.store(); __g.toTitle(); })()`;
+test('87種類を帰すと、行進・星うさぎ・専用の結果と画像が順に出る', async (b) => {
+  const p = await open(b); await p.evaluate(give87()); ok((await p.evaluate(() => __g.save.data.season)) !== 5, '兎座の前に満月の夜になる'); await p.click('#start'); await p.adv(2);
+  ok(!(await p.evaluate(() => __g.sim.cons.some((c) => c.id === 'lep'))), '兎座が先に降る'); await p.evaluate(() => { window.__c = 0; delete __g.save.data.book[__g.sim.cons[0].id]; }); // 最後の1つを、本当に打ち上げる
+  await p.evaluate(async (f) => { const { PAD } = await import('./src/core/sim.js'); const g = __g.sim; new Function('return (' + f + ')()')(); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }, carry.toString());
+  await p.adv(7); ok((await p.evaluate(() => __g.save.count)) === 87 && !(await p.evaluate(() => __g.save.has('lep'))), '87になっていない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(6); ok(await p.isVisible('#grand') && (await p.evaluate(() => __g.gr?.stage)) === 1, '行進が出ない'); await p.evaluate(() => { for (let i = 0; i < 3; i++) __g.tick(0.05); });
   const tap = () => p.locator('#grand').dispatchEvent('pointerup'); await tap(); await p.adv(0.5); ok((await p.evaluate(() => __g.gr.stage)) === 2, '星うさぎへ進まない'); await p.adv(4.5); ok((await p.evaluate(() => __g.save.data.wear)) === 'w5', '星うさぎを着ない');
   await tap(); await p.adv(1); ok(!(await p.isVisible('#grand')) && (await p.evaluate(() => __g.res?.grand && __g.save.data.grand)), '専用の結果が出ない'); await p.evaluate(() => { __g.res.made.length = 1; }); await p.adv(10); await p.waitForFunction('__g.res.file'); await p.click('#share'); const t = await p.evaluate(() => __g.res.text ?? document.querySelector('#sharing').textContent);
   ok((await p.textContent('#crown')).includes('全制覇') && /1回/.test(await p.textContent('#nextgoal')), '挑戦回数'); ok((await p.evaluate(() => __g.res.file.size)) > 1e5, '画像');
@@ -115,7 +115,7 @@ test('着替え: 10種類ごとに服とロケットが増え、選んだもの�
   const p = await open(b), give = (n) => p.evaluate(async (n) => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; d.book = {}; for (const id of IDS.slice(0, n)) d.book[id] = { n: 1, first: '2026-12-01' }; __g.toTitle(); }, n);
   const can = async (tab) => { await p.locator('#dtabs button').nth(tab).click(); return p.locator('#dlist button:not([disabled])').count(); }; const got = [];
   for (const n of [9, 10, 19, 20, 30, 40, 59, 60, 80, 87, 88]) { await give(n); await p.click('#dress'); got.push([n, await can(0), await can(1), await can(2)].join(':')); await p.click('#closecloset'); }
-  ok(got.join(' ') === '9:1:1:1 10:2:1:1 19:2:1:1 20:2:2:2 30:3:2:2 40:3:3:3 59:4:3:3 60:4:4:4 80:5:5:5 87:5:5:5 88:6:5:5', got.join(' '));
+  ok(got.join(' ') === '9:1:1:1 10:2:1:1 19:2:1:1 20:2:2:2 30:3:2:2 40:3:3:3 59:4:3:3 60:4:4:4 80:5:5:5 87:6:5:5 88:6:5:5', got.join(' '));
   await p.click('#dress'); await can(0); await p.locator('#dlist button').nth(3).click(); await can(1); await p.locator('#dlist button').nth(2).click(); await can(2); await p.locator('#dlist button').nth(4).click(); await p.adv(1); await p.reload(); await p.waitForFunction('window.__g');
   const q = await p.evaluate(() => { const { wear, ship, tone } = __g.save.data; return [wear, ship, tone, __g.sound.kind].join(); }); ok(q === 'w3,r2,t4,t4', q); await p.done();
 });
@@ -131,9 +131,28 @@ test('新しい着替えを結果で知らせ、その場で着られる', async
   const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; for (const id of IDS.filter((i) => i !== 'uma').slice(0, 9)) d.book[id] = { n: 1, first: '2026-12-01' }; d.told = 9; });
   await p.click('#start'); await p.adv(3); await p.evaluate(() => __g.save.add('uma')); await p.finish(['uma'], 3300); await p.adv(6); ok(await p.isVisible('#unlock'), '知らせが出ない'); ok((await p.textContent('#unname')) === '整備士せいびし', '名前'); await p.click('#unwear'); ok((await p.evaluate(() => __g.save.data.wear)) === 'w1' && !(await p.isVisible('#unlock')), '着られない'); await p.done();
 });
+test('専用の結果からホームへ戻ると、エンディングが1回だけ流れ、兎座が88番目に入る', async (b) => {
+  const p = await open(b); await p.evaluate(give87({ grand: true, wear: 'w3' })); const S = () => p.evaluate(() => ({ m: __g.mode, n: __g.save.count, l: __g.save.has('lep'), w: __g.rabbit.asked, e: __g.save.data.ended, h: __g.ending.hold, y: Math.round(__g.rabbit.root.position.y) })); ok(await p.isVisible('#ending'), '見返すボタン');
+  await p.click('#start'); await p.adv(2); await p.finish(['uma', 'leo'], 3000); await p.click('#home2'); await p.adv(1); let q = await S(); ok(q.m === 'op' && !q.l && q.w === 'w5', `始まり ${JSON.stringify(q)}`);
+  await p.adv(35.6); ok((await p.textContent('#regn')) === '87 / 88' && !(await S()).l, '早く入った'); await p.adv(2); q = await S(); ok(q.n === 88 && q.l && q.y === 600 && (await p.textContent('#regn')) === '88 / 88' && (await p.textContent('#regname')).includes('兎'), `登録 ${JSON.stringify(q)}`);
+  await p.adv(5); ok((await S()).w === 'w0', '白い姿にもどらない'); await p.locator('#op').dispatchEvent('click'); ok((await S()).m === 'op', '途中で押すと終わる'); await p.adv(15); q = await S(); ok(q.h && !(await p.evaluate(() => __g.rabbit.root.visible)) && (await p.textContent('#opskip')) === 'ホーム', '最後の場面');
+  await p.adv(30); await p.locator('#op').dispatchEvent('click'); await p.adv(0.5); q = await S(); ok(q.m === 'title' && q.e && q.w === 'w3' && q.y === 0 && (await p.textContent('#bookn')) === '88/88', `ホーム ${JSON.stringify(q)}`);
+  await p.click('#book'); ok((await p.locator('.cell.new').count()) === 1, '図鑑の New!'); await p.click('#closebook');
+  await p.click('#start'); await p.adv(2); await p.finish(['uma'], 100); await p.click('#home2'); await p.adv(0.5); ok((await S()).m === 'title', '2回流れる'); await p.click('#ending'); await p.adv(1); ok((await S()).m === 'op', '見返せない'); await p.click('#opskip'); ok((await S()).m === 'title' && (await p.evaluate(() => __g.save.data.book.lep.n)) === 1, '見返すと数が増える');
+  ok(await p.evaluate(async () => { const { Sim } = await import('./src/core/sim.js'), { IDS } = await import('./src/core/nights.js'); return new Sim(5, new Set(IDS)).season.id === 'moon'; }), '満月の夜'); await p.done();
+});
+test('エンディングは、飛ばしても、モデルが読めなくても、兎座が入ってホームへ戻る', async (b) => {
+  const p = await open(b); await p.evaluate(give87({ grand: true })); await p.click('#start'); await p.adv(2); await p.click('#pause'); await p.click('#home'); await p.adv(2); await p.click('#opskip'); ok(await p.evaluate(() => __g.mode === 'title' && __g.save.has('lep') && __g.save.data.ended), '飛ばした時'); await p.boot(); ok((await p.textContent('#bookn')) === '88/88' && !(await p.evaluate(() => document.querySelector('#ending').classList.contains('new'))), '読み直し'); await p.done();
+  const c = await open(b, {}); await c.route('**/{cnc,cloud,w5,uma}.bin', (r) => r.fulfill({ status: 404, body: '' })); await c.evaluate(give87({ grand: true })); await c.click('#ending'); await c.adv(60); ok(await c.evaluate(() => __g.ending.hold && __g.save.has('lep')), 'モデルが読めない時'); await c.keyboard.press('Enter'); ok(await c.evaluate(() => __g.mode === 'title'), 'キー'); await c.done();
+});
+test('新しい星座の枠は点滅し、右上に New! が出る。見たあとは消える', async (b) => {
+  const p = await open(b); await p.click('#start'); await p.adv(2); await p.evaluate((f) => { window.__c = 0; new Function('return (' + f + ')()')(); }, carry.toString()); await p.evaluate(async () => { const { PAD } = await import('./src/core/sim.js'), g = __g.sim; g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }); await p.adv(7); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(14);
+  const look = (s) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e), a = getComputedStyle(e, ':after'); return [c.animationName, c.animationIterationCount, a.content].join(' '); }, s);
+  ok((await look('#made button.new')) === 'newb infinite "New!"', `結果 ${await look('#made button.new')}`); await p.evaluate(() => { document.querySelector('#unlock').hidden = true; }); await p.click('#book2'); ok((await look('.cell.new')) === 'newb infinite "New!"', '図鑑'); await p.locator('.cell.new').click(); await p.click('#closepage'); ok((await look('.cell.new')) === null, '見たあとも残る'); await p.done();
+});
 test('始まりの季節は1ゲームごとに変わり、ホームに季節の選択はない', async (b) => {
   const p = await open(b); ok(!(await p.locator('#seasons').count()), '選択が残っている'); const n = []; for (let i = 0; i < 3; i++) { n.push(await p.evaluate(() => __g.save.data.season)); await p.click('#start'); await p.adv(2); await p.finish([], 100); await p.evaluate(() => __g.toTitle()); }
-  ok(n.join() === '0,1,2', n.join()); const q = await p.evaluate(async () => { const { nextSeason, inSeason, IDS } = await import('./src/core/nights.js'), S = (a) => new Set(a); return [nextSeason(0, S(inSeason(1))), nextSeason(3, S(IDS.filter((i) => i !== 'lep'))), nextSeason(4, S(IDS)), nextSeason(5, S(IDS)), nextSeason(4, S([]))]; }); ok(q.join() === '2,5,5,0,0', q.join()); await p.done();
+  ok(n.join() === '0,1,2', n.join()); const q = await p.evaluate(async () => { const { nextSeason, inSeason, IDS } = await import('./src/core/nights.js'), S = (a) => new Set(a); return [nextSeason(0, S(inSeason(1))), nextSeason(3, S(IDS.filter((i) => i !== 'lep'))), nextSeason(4, S(IDS)), nextSeason(5, S(IDS)), nextSeason(4, S([]))]; }); ok(q.join() === '2,4,5,0,0', q.join()); await p.done();
 });
 test('一度に2つ、3つそろっても、打ち上げは1回。時間は個数分ふえる', async (b) => {
   for (const [n, old] of [[2, 0], [3, 0], [3, 1], [2, 3]]) { // old: すでに図鑑にある数
@@ -180,7 +199,7 @@ test('黒いトゲ: 図鑑の数で決まった数だけ降り、3秒か隕石�
 });
 test('1ゲームに直せる星座の数に上限がなく、お礼も一覧も全部出る', async (b) => {
   const p = await open(b), r = await p.evaluate(async () => { const { Sim, PAD } = await import('./src/core/sim.js'), { IDS } = await import('./src/core/nights.js'), out = []; for (const full of [0, 1]) { const s = new Sim(0, new Set(full ? IDS : [])); s.thornLeft = 0; for (let i = 0; i < 6000 && s.launches.length < 200; i++) { s.rocks = []; s.shocks = []; const k = i % 3; for (const q of s.stars) if (q.c === k) q.st = 'tank'; s.tail = [{ c: k, i: 0 }]; s.player.x = PAD.x; s.player.z = PAD.z; s.player.inv = 9; for (let j = 0; j < 12; j++) s.step(1 / 60, { x: 0, y: 0 }); if (new Set(s.cons.map((c) => c.id)).size < 3) out.push('同じ星座が並ぶ'); } out.push(s.launches.length >= 200, new Set(s.launches).size); } return out; });
-  ok(r.join() === 'true,88,true,88', r.join()); const ids = Object.keys(await p.evaluate(async () => (await import('./src/core/stars.js')).SKY)).slice(0, 33); await p.models(ids); await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 9000; __g.setLeft(0.05); }, ids);
+  ok(r.join() === 'true,87,true,88', r.join()); const ids = Object.keys(await p.evaluate(async () => (await import('./src/core/stars.js')).SKY)).slice(0, 33); await p.models(ids); await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 9000; __g.setLeft(0.05); }, ids);
   const seen = await p.evaluate(async () => { const seen = new Set(), most = []; for (let i = 0; i < 15 * 110 && !(document.querySelector('#result').classList.contains('done')); i++) { __g.tick(1 / 15); const c = __g.cast; most.push(c.list.length); if (c.speaker >= 0) seen.add(c.list[c.speaker].id); if (i % 30 === 0) await new Promise((r) => setTimeout(r)); } return [seen.size, Math.max(...most)]; });
   ok(seen.join() === '33,11', `お礼 ${seen}`); ok((await p.locator('#made button').count()) === 33, '一覧'); await p.done();
 });

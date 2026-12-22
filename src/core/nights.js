@@ -19,23 +19,22 @@ export const SEASONS = [
   { id: 'moon', air: 8, drop: [0.56, 0.78], stay: 4.0, back: 5, rock: [1.7, 1.15, 1.5], big: 10, rings: 2, shower: [8, 8] },
 ];
 export const IDS = Object.keys(SKY);
-export const LAST = 'lep'; // さいごの星座。ほかの87個がそろうと、満月の夜に降ってくる
+export const LAST = 'lep'; // さいごの星座: 兎座。空からは降ってこない。ほかの87個を帰したあとのエンディングで、うさぎ自身が星座になって図鑑に入る（そのあとは、ふつうに降る）
 export const TOTAL = IDS.length;
+export const FALLEN = IDS.filter((id) => id !== LAST); // 空へ帰してあげる87の星座
 export const sizeOf = (id) => SKY[id].s.length;
 export const seasonOf = (id) => (id === LAST ? 5 : SKY[id].season);
 // 図鑑の並び: 季節ごと、北から南へではなく見ごろの早い順
 export const inSeason = (k) => IDS.filter((id) => seasonOf(id) === k).sort((a, b) => ((SKY[a].m + 9) % 12) * 3 + SKY[a].q - ((SKY[b].m + 9) % 12) * 3 - SKY[b].q);
 export const BOOK_ORDER = [0, 1, 2, 3, 4, 5].flatMap(inSeason);
-// 次のゲームの始まりの季節。1ゲームごとに順に回し、もう全部そろった季節は飛ばす。最後の1つ（うさぎ座）が残ったら満月の夜にする
+// 次のゲームの始まりの季節。1ゲームごとに順に回し、もう全部そろった季節は飛ばす。満月の夜は、兎座が図鑑に入ってから出る
 export function nextSeason(now, book) {
-  if (!book.has(LAST) && book.size >= TOTAL - 1) return 5;
   const n = book.has(LAST) ? 6 : 5, turn = [1, 2, 3, 4, 5, 6].map((i) => (now + i) % 6).filter((k) => k < n);
   return turn.find((k) => inSeason(k).some((id) => !book.has(id))) ?? turn[0];
 }
 // 次に降らせる星座を選ぶ。まだ図鑑にないものを優先し、星の数が大きいものばかりにならないようにする。
 // need: 10個まとめて運べるように、足りない星の数。それより小さい星座は出にくくする
 export function pickCons(season, used, book, now, rng, need = 0) {
-  if (!used.has(LAST) && !book.has(LAST) && book.size >= TOTAL - 1) return LAST;
   let pool = IDS.filter((id) => (season === 5 ? true : seasonOf(id) === season) && !used.has(id) && (id !== LAST || book.has(LAST)));
   if (!pool.length) pool = IDS.filter((id) => !used.has(id) && (id !== LAST || book.has(LAST)));
   const sum = now.reduce((a, b) => a + b, 0);

@@ -99,7 +99,7 @@ prev|Chòm sao trước
 next|Chòm sao sau
 unknown|Chưa sửa
 unknownD|Rơi vào những đêm “{s}”.
-unknownLast|Rơi vào đêm trăng tròn, khi 87 chòm sao kia đã về lại bầu trời.
+unknownLast|Bạn sẽ gặp chòm sao này khi 87 chòm sao kia đã về lại bầu trời.
 iSee|Dễ thấy nhất
 iSeeV|{m}, lên cao nhất khoảng 8 giờ tối
 iTimes|Số lần phóng
@@ -109,8 +109,8 @@ oP|Chòm sao mới hơn, có trên các quả cầu sao của Petrus Plancius cu
 oH|Do nhà thiên văn Johannes Hevelius thêm vào thế kỷ 17.
 oL|Do nhà thiên văn Lacaille thêm vào bầu trời phía nam ở thế kỷ 18.
 oR|Từng là một phần của con tàu Argo khổng lồ, được Lacaille chia làm ba ở thế kỷ 18.
-endT|Cả 88 chòm sao đã về nhà
-endD|Chòm sao cuối cùng bạn sửa là Thỏ Rừng. Đêm nay mọi chòm sao đều tỏa sáng, không thiếu chòm nào. Cảm ơn bạn, người thợ sửa sao.
+endT|Cả 87 chòm sao bị rơi đã về nhà
+endD|Đêm nay mọi chòm sao bạn sửa đều tỏa sáng, không thiếu chòm nào. Cảm ơn bạn, người thợ sửa sao.
 dress|Thay đồ
 dRabbit|Thỏ
 dRocket|Tên lửa
@@ -142,11 +142,23 @@ ten|10 sao một lần! +{n}
 hTen|Mang {m} sao cùng lúc: +{n}
 rTen|10 sao một lần ×{n}
 grandTop|Sách Sao đã đủ!
-goldD|Quà của 88 chòm sao: một bộ trang phục vàng.
-grandRank|Đủ cả 88 chòm sao
+goldD|Quà của 87 chòm sao: một bộ trang phục vàng.
+en9|Thật sao? Vui quá!
+en8|Giờ đến lượt bạn trở thành chòm sao.
+en7|Thỏ ơi! Mọi người đang chờ bạn!
+en6|Nguy rồi! To hơn cả hòn đảo! Chạy thôi!
+en5|…Ơ?
+en4|Mừng tên lửa trở về!
+en3|…Nhưng hơi buồn một chút.
+en2|May quá, mọi người đã về trời.
+en1|Cảm ơn Thỏ nhé! Giữ gìn sức khỏe!
+enReg|Đã ghi vào Sách Sao
+ending|Xem phần kết
+grandKick|Chúc mừng!
+grandRank|Đủ hết các chòm sao
 tries|Số lần thử
 triesN|{n}
-grandShare|Mình đã sửa xong cả 88 chòm sao bị rơi! Số lần thử: {n}, điểm: {score}. #ThoNhatSao
+grandShare|Mình đã đưa cả 87 chòm sao bị rơi về lại bầu trời! Số lần thử: {n}, điểm: {score}. #ThoNhatSao
 errGL|Không thể hiển thị hình 3D. Hãy thử trình duyệt mới hơn.
 # truyền thuyết
 uma|Người mẹ hóa thành gấu|Thần Zeus, vua các vị thần, yêu tiên nữ Callisto. Vợ ông là Hera nổi giận và biến nàng thành gấu. Zeus không thể đảo ngược, nên đưa nàng lên thành sao. Hera vẫn không tha thứ, cấm gấu tắm biển. Vì vậy ở Hy Lạp xưa, những ngôi sao này không bao giờ lặn.|Mình về bên con rồi

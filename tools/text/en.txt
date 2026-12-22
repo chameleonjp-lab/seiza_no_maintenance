@@ -99,7 +99,7 @@ prev|Previous constellation
 next|Next constellation
 unknown|Not repaired yet
 unknownD|It falls on the “{s}” nights.
-unknownLast|It falls on a full moon night, once the other 87 constellations are back in the sky.
+unknownLast|You can meet this one once the other 87 constellations are back in the sky.
 iSee|Best time to look
 iSeeV|{m}, highest around 8 p.m.
 iTimes|Times launched
@@ -109,8 +109,8 @@ oP|A newer constellation, shown on the globes of Petrus Plancius in the late 150
 oH|Added in the 1600s by the astronomer Johannes Hevelius.
 oL|Added to the southern sky in the 1700s by the astronomer Lacaille.
 oR|Once part of the huge ship Argo Navis, which Lacaille split into three in the 1700s.
-endT|All 88 constellations are home
-endD|The last one you repaired was the Hare. Tonight every constellation shines, with none missing. Thank you, repairer.
+endT|All 87 fallen constellations are home
+endD|Tonight every constellation you repaired shines, with none missing. Thank you, repairer.
 dress|Wardrobe
 dRabbit|Rabbit
 dRocket|Rocket
@@ -142,11 +142,23 @@ ten|All 10 at once! +{n}
 hTen|Carry {m} stars together for +{n}
 rTen|Carried 10 at once ×{n}
 grandTop|Star Book complete!
-goldD|A gift from all 88 constellations: a golden costume.
-grandRank|All 88 Complete
+goldD|A gift from the 87 constellations: a golden costume.
+en9|Really? I'm so happy!
+en8|Now it's your turn to become a constellation.
+en7|Bunny! We were all waiting for you!
+en6|Oh no! It's bigger than the island! Run!
+en5|…Huh?
+en4|Welcome back, rocket!
+en3|…It's a little lonely, though.
+en2|I'm glad everyone got home.
+en1|Thank you, Bunny! Take care!
+enReg|Added to the Star Book
+ending|Watch the ending
+grandKick|Congratulations!
+grandRank|All Constellations Complete
 tries|Tries
 triesN|{n}
-grandShare|I fixed all 88 fallen constellations! Tries: {n}, score: {score}. #StarGatheringBunny
+grandShare|I sent all 87 fallen constellations back to the sky! Tries: {n}, score: {score}. #StarGatheringBunny
 errGL|The 3D view could not be shown. Please try a newer browser.
 # legends
 uma|The mother who became a bear|The nymph Callisto was loved by Zeus, king of the gods. His angry wife Hera turned her into a bear. Zeus could not undo it, so he raised her to the stars instead. Hera still did not forgive her. She kept the bear from ever bathing in the sea, and in ancient Greece these stars never set.|I'm back beside my child

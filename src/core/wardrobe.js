@@ -2,7 +2,7 @@
 export const UNLOCKS = [
   { at: 10, kind: 'wear', id: 'w1' }, { at: 20, kind: 'ship', id: 'r1' }, { at: 30, kind: 'wear', id: 'w2' }, { at: 40, kind: 'ship', id: 'r2' },
   { at: 50, kind: 'wear', id: 'w3' }, { at: 60, kind: 'ship', id: 'r3' }, { at: 70, kind: 'wear', id: 'w4' }, { at: 80, kind: 'ship', id: 'r4' },
-  { at: 88, kind: 'wear', id: 'w5' }, // 星うさぎ
+  { at: 87, kind: 'wear', id: 'w5' }, // 星うさぎ。兎座のほかが全部そろった時のお祝いでもらう
 ];
 export const TONES = [{ at: 20, id: 't1' }, { at: 40, id: 't2' }, { at: 60, id: 't3' }, { at: 80, id: 't4' }]; // 効果音の楽器は20種類ごとに1つ: ピアノ・ギター・バイオリン・マリンバ
 export const ITEMS = {

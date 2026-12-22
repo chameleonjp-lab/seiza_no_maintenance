@@ -99,7 +99,7 @@ prev|Constellation précédente
 next|Constellation suivante
 unknown|Pas encore réparée
 unknownD|Elle tombe pendant les nuits « {s} ».
-unknownLast|Elle tombe une nuit de pleine lune, quand les 87 autres constellations sont de retour au ciel.
+unknownLast|Tu la rencontreras quand les 87 autres constellations seront de retour au ciel.
 iSee|Meilleure période
 iSeeV|{m}, au plus haut vers 20 h
 iTimes|Lancements
@@ -109,8 +109,8 @@ oP|Constellation plus récente, montrée sur les globes de Petrus Plancius entre
 oH|Ajoutée au XVIIe siècle par l'astronome Johannes Hevelius.
 oL|Ajoutée au ciel du sud au XVIIIe siècle par l'astronome Lacaille.
 oR|Faisait partie de l'immense Navire Argo, que Lacaille a divisé en trois au XVIIIe siècle.
-endT|Les 88 constellations sont rentrées
-endD|La dernière que tu as réparée était le Lièvre. Cette nuit, toutes les constellations brillent, il n'en manque aucune. Merci pour ton travail.
+endT|Les 87 constellations tombées sont rentrées
+endD|Cette nuit, toutes les constellations que tu as réparées brillent, il n'en manque aucune. Merci pour ton travail.
 dress|Garde-robe
 dRabbit|Lapin
 dRocket|Fusée
@@ -142,11 +142,23 @@ ten|10 d'un coup ! +{n}
 hTen|Apporte {m} étoiles d'un coup : +{n}
 rTen|10 d'un coup ×{n}
 grandTop|Atlas complet !
-goldD|Un cadeau des 88 constellations : un costume doré.
-grandRank|Les 88 au complet
+goldD|Un cadeau des 87 constellations : un costume doré.
+en9|C'est vrai ? Quel bonheur !
+en8|C'est à ton tour de devenir une constellation.
+en7|Petit lapin ! On t'attendait tous !
+en6|Oh non ! C'est plus grand que l'île ! Vite, fuyons !
+en5|…Hein ?
+en4|Te revoilà, fusée !
+en3|…Je me sens un peu seul, quand même.
+en2|Tout le monde est rentré, tant mieux.
+en1|Merci, petit lapin ! Prends soin de toi !
+enReg|Ajouté à l'atlas
+ending|Voir la fin
+grandKick|Félicitations !
+grandRank|Toutes les constellations
 tries|Essais
 triesN|{n}
-grandShare|J'ai réparé les 88 constellations tombées ! Essais : {n}, score : {score}. #LapinCueilleurDEtoiles
+grandShare|J'ai renvoyé au ciel les 87 constellations tombées ! Essais : {n}, score : {score}. #LapinCueilleurDEtoiles
 errGL|Impossible d'afficher l'image en 3D. Essaie un navigateur plus récent.
 # légendes
 uma|La mère changée en ourse|Zeus, roi des dieux, aima la nymphe Callisto. Sa femme Héra, furieuse, la changea en ourse. Zeus ne put rien défaire et l'emporta parmi les étoiles. Héra ne pardonna pas : elle interdit à l'ourse de se baigner dans la mer. Ainsi, dans la Grèce antique, ces étoiles ne se couchaient jamais.|Me revoilà près de mon enfant

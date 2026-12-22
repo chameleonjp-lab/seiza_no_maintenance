@@ -99,7 +99,7 @@ prev|Constelação anterior
 next|Próxima constelação
 unknown|Ainda não consertada
 unknownD|Cai nas noites de “{s}”.
-unknownLast|Cai numa noite de lua cheia, quando as outras 87 constelações já voltaram ao céu.
+unknownLast|Você vai conhecê-la quando as outras 87 constelações voltarem ao céu.
 iSee|Melhor época
 iSeeV|{m}, no ponto mais alto por volta das 20h
 iTimes|Lançamentos
@@ -109,8 +109,8 @@ oP|Constelação mais nova, mostrada nos globos de Petrus Plancius entre o fim d
 oH|Criada no século XVII pelo astrônomo Johannes Hevelius.
 oL|Criada no céu do sul no século XVIII pelo astrônomo Lacaille.
 oR|Fazia parte do enorme navio Argo, que Lacaille dividiu em três no século XVIII.
-endT|As 88 constelações voltaram para casa
-endD|A última que você consertou foi a Lebre. Esta noite todas as constelações brilham, sem faltar nenhuma. Obrigado pelo seu trabalho.
+endT|As 87 constelações caídas voltaram para casa
+endD|Esta noite brilham todas as constelações que você consertou, sem faltar nenhuma. Obrigado pelo seu trabalho.
 dress|Vestiário
 dRabbit|Coelho
 dRocket|Foguete
@@ -142,11 +142,23 @@ ten|10 de uma vez! +{n}
 hTen|Leve {m} estrelas juntas: +{n}
 rTen|10 de uma vez ×{n}
 grandTop|Atlas completo!
-goldD|Um presente das 88 constelações: uma fantasia dourada.
-grandRank|Todas as 88 completas
+goldD|Um presente das 87 constelações: uma fantasia dourada.
+en9|Sério? Que alegria!
+en8|Agora é a sua vez de virar constelação.
+en7|Coelhinho! Estávamos todos esperando você!
+en6|Ah, não! É maior que a ilha! Corre!
+en5|…Hã?
+en4|Bem-vindo de volta, foguete!
+en3|…Mas dá um pouco de saudade.
+en2|Que bom que todos voltaram para o céu.
+en1|Obrigado, coelhinho! Fique bem!
+enReg|Registrada no atlas
+ending|Ver o final
+grandKick|Parabéns!
+grandRank|Constelações completas
 tries|Tentativas
 triesN|{n}
-grandShare|Consertei todas as 88 constelações caídas! Tentativas: {n}, pontos: {score}. #CoelhoCatadorDeEstrelas
+grandShare|Devolvi ao céu todas as 87 constelações caídas! Tentativas: {n}, pontos: {score}. #CoelhoCatadorDeEstrelas
 errGL|Não foi possível mostrar a imagem 3D. Tente um navegador mais novo.
 # lendas
 uma|A mãe que virou ursa|Zeus, rei dos deuses, amou a ninfa Calisto. Sua esposa Hera, furiosa, a transformou em ursa. Zeus não pôde desfazer isso e a levou para as estrelas. Hera não perdoou: proibiu a ursa de se banhar no mar. Por isso, na Grécia antiga, essas estrelas nunca se punham.|Voltei para perto do meu filho

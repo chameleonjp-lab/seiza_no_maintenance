@@ -99,7 +99,7 @@ prev|Constelación anterior
 next|Constelación siguiente
 unknown|Aún sin reparar
 unknownD|Cae en las noches de «{s}».
-unknownLast|Cae en una noche de luna llena, cuando las otras 87 constelaciones ya están en el cielo.
+unknownLast|La conocerás cuando las otras 87 constelaciones hayan vuelto al cielo.
 iSee|Mejor época
 iSeeV|{m}, en lo más alto hacia las 20 h
 iTimes|Lanzamientos
@@ -109,8 +109,8 @@ oP|Constelación más nueva, mostrada en los globos de Petrus Plancius entre fin
 oH|La añadió el astrónomo Johannes Hevelius en el siglo XVII.
 oL|La añadió al cielo del sur el astrónomo Lacaille en el siglo XVIII.
 oR|Formaba parte del enorme barco Argo, que Lacaille dividió en tres en el siglo XVIII.
-endT|Las 88 constelaciones están en casa
-endD|La última que reparaste fue la Liebre. Esta noche brillan todas las constelaciones, sin que falte ninguna. Gracias por tu trabajo.
+endT|Las 87 constelaciones caídas están en casa
+endD|Esta noche brillan todas las constelaciones que reparaste, sin que falte ninguna. Gracias por tu trabajo.
 dress|Vestuario
 dRabbit|Conejo
 dRocket|Cohete
@@ -142,11 +142,23 @@ ten|¡10 de una vez! +{n}
 hTen|Lleva {m} estrellas juntas: +{n}
 rTen|10 de una vez ×{n}
 grandTop|¡Atlas completo!
-goldD|Un regalo de las 88 constelaciones: un traje dorado.
-grandRank|Las 88 completas
+goldD|Un regalo de las 87 constelaciones: un traje dorado.
+en9|¿De verdad? ¡Qué alegría!
+en8|Ahora te toca a ti ser una constelación.
+en7|¡Conejito! ¡Te estábamos esperando!
+en6|¡Ay, no! ¡Es más grande que la isla! ¡A correr!
+en5|…¿Eh?
+en4|¡Bienvenido, cohete!
+en3|…Aunque me siento un poco solo.
+en2|Qué bien que todos volvieron al cielo.
+en1|¡Gracias, conejito! ¡Cuídate!
+enReg|Añadida al atlas
+ending|Ver el final
+grandKick|¡Felicidades!
+grandRank|Constelaciones completas
 tries|Intentos
 triesN|{n}
-grandShare|¡He reparado las 88 constelaciones caídas! Intentos: {n}, puntos: {score}. #ConejoRecogestrellas
+grandShare|¡He devuelto al cielo las 87 constelaciones caídas! Intentos: {n}, puntos: {score}. #ConejoRecogestrellas
 errGL|No se pudo mostrar la imagen 3D. Prueba con un navegador más nuevo.
 # leyendas
 uma|La madre convertida en osa|Zeus, rey de los dioses, amó a la ninfa Calisto. Su esposa Hera, furiosa, la convirtió en osa. Zeus no pudo deshacerlo y la llevó a las estrellas. Hera no la perdonó: le prohibió bañarse en el mar. Por eso, en la antigua Grecia, estas estrellas nunca se ponían.|He vuelto junto a mi hijo
