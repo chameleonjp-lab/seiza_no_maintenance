@@ -676,7 +676,7 @@ test('3つのムービーの吹き出しを15言語で原稿と照合する', as
   await p.done();
 });
 test('スマホの図鑑は本文が最初から見え、最後まで読むと「続きを見る」が消える', async b => {
-  const p = await open(b, { viewport: { width: 390, height: 642 }, reducedMotion: 'reduce' });
+  const p = await open(b, { viewport: { width: 390, height: 642 } });
   await p.evaluate(() => { __g.save.add('com'); __g.toTitle(); });
   await p.tap('#book'); await p.tap('.cell:not(.no)');
   for (const [width, height] of [[390, 642], [320, 568], [568, 320]]) {
@@ -693,11 +693,7 @@ test('スマホの図鑑は本文が最初から見え、最後まで読むと�
     for (let i = 0; i < 5 && await p.isVisible('#readmore'); i++) {
       const before = await p.locator('#leaf').evaluate(e => e.scrollTop);
       await p.tap('#readmore');
-      await p.waitForFunction(y => {
-        const leaf = document.getElementById('leaf'), more = document.getElementById('readmore');
-        const atEnd = leaf.querySelector('article').getBoundingClientRect().bottom <= leaf.getBoundingClientRect().bottom + 1;
-        return leaf.scrollTop > y && more.hidden === atEnd;
-      }, before, { polling: 50, timeout: 3000 });
+      ok(await p.locator('#leaf').evaluate((e, y) => e.scrollTop > y, before), '次の行が見えない');
     }
     ok(await p.isHidden('#readmore'), '末尾でも続きを表示');
     ok(await p.evaluate(() => document.querySelector('#leaf').scrollTop > 0 &&

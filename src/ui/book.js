@@ -32,8 +32,8 @@ export class Book {
     leaf.addEventListener('scroll', updateMore, { passive: true });
     more.onclick = () => {
       // 読んでいた行を見失わないよう、画面の端に1行分を残す。
-      leaf.scrollBy({ top: Math.max(1, leaf.clientHeight - 48),
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      leaf.scrollTop += Math.max(1, leaf.clientHeight - 48);
+      updateMore();
     };
     leaf.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
     leaf.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) this.go(dx < 0 ? 1 : -1); });
