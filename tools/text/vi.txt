@@ -93,6 +93,7 @@ close|Đóng
 back|Quay lại
 names|Tên sao
 prev|Chòm sao trước
+readMore|Đọc tiếp
 next|Chòm sao sau
 unknown|Chưa sửa
 unknownD|Rơi vào những đêm “{s}”.

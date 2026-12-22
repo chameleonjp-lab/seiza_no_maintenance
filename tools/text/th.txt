@@ -93,6 +93,7 @@ close|ปิด
 back|กลับ
 names|ชื่อดาว
 prev|กลุ่มดาวก่อนหน้า
+readMore|อ่านต่อ
 next|กลุ่มดาวถัดไป
 unknown|ยังไม่ได้ซ่อม
 unknownD|จะตกลงมาในคืน “{s}”

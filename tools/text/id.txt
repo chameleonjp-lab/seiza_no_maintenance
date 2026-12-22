@@ -93,6 +93,7 @@ close|Tutup
 back|Kembali
 names|Nama bintang
 prev|Rasi sebelumnya
+readMore|Baca lagi
 next|Rasi berikutnya
 unknown|Belum diperbaiki
 unknownD|Jatuh pada malam “{s}”.

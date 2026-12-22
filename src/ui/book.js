@@ -22,12 +22,25 @@ export class Book {
     $('names').onclick = () => { this.names = !this.names; this.draw(); };
     $('prev').onclick = () => this.go(-1); $('next').onclick = () => this.go(1);
     let sx = null; const leaf = $('leaf');
+    const more = $('readmore'), article = leaf.querySelector('article');
+    const updateMore = () => {
+      more.hidden = article.getBoundingClientRect().bottom <= leaf.getBoundingClientRect().bottom + 1;
+    };
+    // 端末の上下バー、折り返し、フォントの読み込みによる高さの変化にも合わせる。
+    const sizes = new ResizeObserver(updateMore);
+    sizes.observe(leaf); sizes.observe(article);
+    leaf.addEventListener('scroll', updateMore, { passive: true });
+    more.onclick = () => {
+      // 読んでいた行を見失わないよう、画面の端に1行分を残す。
+      leaf.scrollBy({ top: Math.max(1, leaf.clientHeight - 48),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
     leaf.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
     leaf.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) this.go(dx < 0 ? 1 : -1); });
     this.turn = 0.4; this.spin = 0; this.sq = 0; this.sqV = 0; let fx = null; const fig = $('figure'); // モデルは、指でなぞると回り、さわるとぷるんと弾む
     fig.addEventListener('pointerdown', (e) => { fx = e.clientX; this.sqV = -2.4; e.stopPropagation(); try { fig.setPointerCapture(e.pointerId); } catch { /* 古い端末 */ } }); fig.addEventListener('pointermove', (e) => { if (fx === null) return; this.turn += (e.clientX - fx) * 0.016; fx = e.clientX; this.spin = -1.6; });
     for (const n of ['pointerup', 'pointercancel']) fig.addEventListener(n, (e) => { fx = null; e.stopPropagation(); });
-    addEventListener('resize', () => { if (!$('page').hidden) this.draw(); });
+    new ResizeObserver(() => { if (!$('page').hidden) this.draw(); }).observe($('chart'));
   }
   get open() { return !$('books').hidden || !$('page').hidden; }
   // only: 前後送りの範囲（結果画面から開いた時は、その回の星座だけ）

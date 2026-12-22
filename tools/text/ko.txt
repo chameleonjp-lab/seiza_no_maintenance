@@ -93,6 +93,7 @@ close|닫기
 back|뒤로
 names|별 이름
 prev|이전 별자리
+readMore|더 읽기
 next|다음 별자리
 unknown|아직 고치지 않은 별자리
 unknownD|‘{s}’의 밤에 떨어져요.

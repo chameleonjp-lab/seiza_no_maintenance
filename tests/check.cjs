@@ -675,6 +675,61 @@ test('3つのムービーの吹き出しを15言語で原稿と照合する', as
   ok(result.count === 15 * 19 && !result.bad.length, JSON.stringify(result));
   await p.done();
 });
+test('スマホの図鑑は本文が最初から見え、最後まで読むと「続きを見る」が消える', async b => {
+  const p = await open(b, { viewport: { width: 390, height: 642 }, reducedMotion: 'reduce' });
+  await p.evaluate(() => { __g.save.add('com'); __g.toTitle(); });
+  await p.tap('#book'); await p.tap('.cell:not(.no)');
+  for (const [width, height] of [[390, 642], [320, 568], [568, 320]]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(h => document.getElementById('page').clientHeight === h, height);
+    await p.waitForSelector('#readmore:visible');
+    const layout = await p.evaluate(() => {
+      const rect = s => document.querySelector(s).getBoundingClientRect();
+      return rect('#pbody').top + 60 <= rect('#leaf').bottom && rect('#leaf').bottom <= rect('#page footer').top + 1 &&
+        rect('#figure').right <= rect('#pname').left && rect('#prev').right < rect('#readmore').left &&
+        rect('#readmore').right < rect('#next').left && document.querySelector('#leaf').scrollTop === 0;
+    });
+    ok(layout, '本文の冒頭・操作の位置 ' + width);
+    for (let i = 0; i < 5 && await p.isVisible('#readmore'); i++) {
+      const before = await p.locator('#leaf').evaluate(e => e.scrollTop);
+      await p.tap('#readmore');
+      await p.waitForFunction(y => {
+        const leaf = document.getElementById('leaf'), more = document.getElementById('readmore');
+        const atEnd = leaf.querySelector('article').getBoundingClientRect().bottom <= leaf.getBoundingClientRect().bottom + 1;
+        return leaf.scrollTop > y && more.hidden === atEnd;
+      }, before, { polling: 50, timeout: 3000 });
+    }
+    ok(await p.isHidden('#readmore'), '末尾でも続きを表示');
+    ok(await p.evaluate(() => document.querySelector('#leaf').scrollTop > 0 &&
+      document.querySelector('#pinfo').getBoundingClientRect().bottom <= document.querySelector('#leaf').getBoundingClientRect().bottom + 1), '末尾が隠れた');
+    await p.tap('#next');
+    ok(await p.isHidden('#figure') && await p.isHidden('#readmore'), '未発見の短いページにも続きを表示');
+    await p.tap('#prev');
+  }
+  await p.tap('#names');
+  ok(await p.getAttribute('#names', 'aria-pressed') === 'true' && await p.isVisible('#readmore'), '星の名前');
+  await p.tap('#closepage'); await p.tap('#closebook'); await p.done();
+});
+test('図鑑のモデルで縦にスワイプすると本文を読め、横に動かすとその場で回る', async b => {
+  const p = await open(b, { viewport: { width: 375, height: 530 } });
+  await p.evaluate(() => { __g.save.add('com'); __g.book.show('com'); });
+  await p.waitForSelector('#readmore:visible');
+  const finger = await p.context().newCDPSession(p);
+  const drag = async (dx, dy) => {
+    const box = await p.locator('#figure').boundingBox();
+    for (let i = 0; i <= 10; i++) {
+      const x = box.x + box.width / 2 + dx * i / 10, y = box.y + box.height / 2 + dy * i / 10;
+      await finger.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [{ x, y }] });
+    }
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await drag(90, 0);
+  ok(await p.evaluate(() => __g.book.id === 'com' && __g.book.turn > 1 && !document.querySelector('#leaf').scrollTop), '回転でページが移った');
+  await drag(0, -125);
+  await p.waitForFunction(() => document.querySelector('#leaf').scrollTop > 20, null, { polling: 100, timeout: 4000 });
+  ok(await p.evaluate(() => __g.book.id === 'com'), '縦スワイプで星座が変わった');
+  await p.done();
+});
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
   const q = list.filter(([n], i) => !only.length || only.includes(String(i)));

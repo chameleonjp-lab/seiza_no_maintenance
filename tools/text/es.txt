@@ -93,6 +93,7 @@ close|Cerrar
 back|Volver
 names|Nombres
 prev|Constelación anterior
+readMore|Leer más
 next|Constelación siguiente
 unknown|Aún sin reparar
 unknownD|Cae en las noches de «{s}».

@@ -93,6 +93,7 @@ close|Fermer
 back|Retour
 names|Noms
 prev|Constellation précédente
+readMore|Lire la suite
 next|Constellation suivante
 unknown|Pas encore réparée
 unknownD|Elle tombe pendant les nuits « {s} ».

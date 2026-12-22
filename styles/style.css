@@ -238,6 +238,7 @@ dialog::backdrop{background:#05091dd9}
 /* 図鑑 */
 .book{z-index:4;background:radial-gradient(120% 70% at 50% 0,#22337c,#0b1336 70%);padding-left:0;padding-right:0;padding-bottom:0}
 #page{z-index:9}
+#readmore{display:none}
 .book header{flex:none;width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 calc(var(--sr) + 14px) 8px calc(var(--sl) + 14px)}
 .book header h2{font-size:18px;text-align:center}
 .book header b{color:var(--gold);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
@@ -362,6 +363,38 @@ html:not(:lang(ja)):not(:lang(zh-Hans)):not(:lang(zh-Hant)) #pbody{line-height:1
  #guide{margin-bottom:8px}
 }
 
+/* スマホの図鑑。星図の下にモデルと見出しを並べ、本文をページ送りに重ねない。 */
+@media (max-width:760px), (max-height:500px), (pointer:coarse){
+ #page header .pill{white-space:normal;overflow-wrap:anywhere;padding:4px 12px}
+ #pageno{white-space:nowrap}
+ #leaf{padding-bottom:14px;overscroll-behavior-y:contain}
+ #leaf article{flex:none;min-width:0;padding-bottom:0}
+ #leaf .who{display:flex;align-items:center;gap:clamp(12px,4vw,20px);margin-bottom:12px}
+ #leaf .who>div{min-width:0;overflow-wrap:anywhere}
+ #figure{--size:clamp(96px,min(36vw,var(--screen-h,100dvh)*.215),164px);flex:none;width:var(--size);height:var(--size);margin:0;touch-action:pan-y}
+ #plead{margin-top:8px}
+ #page footer{position:static;flex:none;width:100%;max-width:760px;align-items:center;gap:10px;pointer-events:auto;background:#0b1336;border-top:1px solid var(--line);padding:8px calc(var(--sr) + 16px) calc(var(--sb) + 10px) calc(var(--sl) + 16px)}
+ #page footer .round{flex:none;width:48px;height:48px}
+ #readmore{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:6px 15px;border-radius:24px;font-weight:700;font-size:15px;line-height:1.25;color:var(--gold);background:#ffd76a12;border:1px solid #ffd76a55;overflow-wrap:anywhere}
+ #readmore:active{background:#ffd76a30}
+ #readmore svg{flex:none;width:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+}
+@media (orientation:portrait) and (max-width:760px), (orientation:portrait) and (pointer:coarse), (max-width:499px){
+ #chart{height:clamp(116px,45%,340px)}
+}
+@media (orientation:landscape) and (min-width:500px) and (max-height:500px){
+ #page{padding-top:calc(var(--st) + 5px)}
+ #page header{padding-bottom:5px}
+ #leaf{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px;padding-bottom:0}
+ #chart{position:sticky;top:0;width:42%;height:100%;margin:0}
+ #leaf article{width:54%;padding-bottom:12px}
+ #leaf .who{gap:10px}
+ #figure{--size:clamp(76px,14vw,110px)}
+ #pname{font-size:21px}
+ #plead{font-size:14px;margin-top:4px}
+ #page footer{padding-top:4px;padding-bottom:calc(var(--sb) + 4px)}
+ #page footer .round{width:44px;height:44px}
+}
 .screen,#view,#touch,#pops,#flash,#veil,#hud,#cine,#op{height:var(--screen-h,100dvh);bottom:auto}
 #title,#result{overflow-y:auto;touch-action:pan-y}
 #title nav,#title header,#title .sheet,#result .card{flex-shrink:0}

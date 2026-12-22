@@ -93,6 +93,7 @@ close|Schließen
 back|Zurück
 names|Namen
 prev|Voriges Sternbild
+readMore|Weiterlesen
 next|Nächstes Sternbild
 unknown|Noch nicht repariert
 unknownD|Es fällt in den Nächten „{s}“.

@@ -93,6 +93,7 @@ close|Chiudi
 back|Indietro
 names|Nomi
 prev|Costellazione precedente
+readMore|Continua a leggere
 next|Costellazione successiva
 unknown|Non ancora riparata
 unknownD|Cade nelle notti «{s}».

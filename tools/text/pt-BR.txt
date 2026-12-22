@@ -93,6 +93,7 @@ close|Fechar
 back|Voltar
 names|Nomes
 prev|Constelação anterior
+readMore|Ler mais
 next|Próxima constelação
 unknown|Ainda não consertada
 unknownD|Cai nas noites de “{s}”.

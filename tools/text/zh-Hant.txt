@@ -93,6 +93,7 @@ close|關閉
 back|返回
 names|星名
 prev|上一個星座
+readMore|繼續閱讀
 next|下一個星座
 unknown|還沒修好的星座
 unknownD|會在「{s}」的夜晚落下。

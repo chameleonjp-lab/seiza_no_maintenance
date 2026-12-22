@@ -93,6 +93,7 @@ close|Close
 back|Back
 names|Star names
 prev|Previous constellation
+readMore|Read more
 next|Next constellation
 unknown|Not repaired yet
 unknownD|It falls on the “{s}” nights.
