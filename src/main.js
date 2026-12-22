@@ -153,6 +153,8 @@ function register(n) { // 1: 図鑑を開く, 2: 兎座が入る, 3: 完成, 4: 
 }
 const endDue = () => save.data.grand && !save.data.ended;
 function begin() {
+  // 開始・やり直し・もう一度ごとに新しいID。ムービー終了や一時停止の解除では呼ばない。
+  countStart();
   save.refresh();
   if (spikesDue(save.count) && !save.data.spiked) opStart(false, spikes);
   else play();
@@ -621,7 +623,7 @@ function tick(raw, live) {
   t += raw;
   if (wait > 0) { wait -= raw; if (wait <= 0) sound.hold(false); }
   else if (cine) { const i = input.read(raw); if (i.jump) skip(); cineFrame(raw); }
-  else if (mode === 'ready') { const b = ready; ready -= raw; input.read(raw); if (b > 0 && ready <= 0) { mode = 'play'; countStart(); banner(T('go'), '#ffe28a'); sound.go(); sound.startMusic(); } }
+  else if (mode === 'ready') { const b = ready; ready -= raw; input.read(raw); if (b > 0 && ready <= 0) { mode = 'play'; banner(T('go'), '#ffe28a'); sound.go(); sound.startMusic(); } }
   else if (mode === 'play') {
     let dt = raw; if (freeze > 0) { const f = Math.min(freeze, dt); freeze -= f; dt -= f * 0.85; } if (slowmo > 0) { slowmo -= raw; dt *= 1 - 0.85 * clamp(slowmo / 0.7, 0, 1); }
     const inp = input.read(raw), n = Math.max(1, Math.ceil(dt / (1 / 90)));
