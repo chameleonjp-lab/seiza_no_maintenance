@@ -99,7 +99,7 @@ prev|Rasi sebelumnya
 next|Rasi berikutnya
 unknown|Belum diperbaiki
 unknownD|Jatuh pada malam “{s}”.
-unknownLast|Jatuh pada malam bulan purnama, setelah 87 rasi lain kembali ke langit.
+unknownLast|Kamu bisa bertemu rasi ini setelah 87 rasi lain kembali ke langit.
 iSee|Waktu terbaik
 iSeeV|{m}, tertinggi sekitar pukul 20.00
 iTimes|Kali diterbangkan
@@ -109,8 +109,8 @@ oP|Rasi yang lebih baru, tampak pada globe Petrus Plancius dari akhir abad ke-16
 oH|Ditambahkan pada abad ke-17 oleh astronom Johannes Hevelius.
 oL|Ditambahkan ke langit selatan pada abad ke-18 oleh astronom Lacaille.
 oR|Dulu bagian dari kapal raksasa Argo, yang dibagi tiga oleh Lacaille pada abad ke-18.
-endT|Semua 88 rasi sudah pulang
-endD|Yang terakhir kamu perbaiki adalah Kelinci. Malam ini semua rasi bersinar, tak satu pun hilang. Terima kasih atas kerjamu.
+endT|Semua 87 rasi yang jatuh sudah pulang
+endD|Malam ini semua rasi yang kamu perbaiki bersinar, tak satu pun hilang. Terima kasih atas kerjamu.
 dress|Ganti baju
 dRabbit|Kelinci
 dRocket|Roket
@@ -142,11 +142,23 @@ ten|10 sekaligus! +{n}
 hTen|Bawa {m} bintang sekaligus: +{n}
 rTen|10 sekaligus ×{n}
 grandTop|Buku Bintang lengkap!
-goldD|Hadiah dari 88 rasi bintang: kostum emas.
-grandRank|Semua 88 lengkap
+goldD|Hadiah dari 87 rasi bintang: kostum emas.
+en9|Sungguh? Senangnya!
+en8|Sekarang giliranmu menjadi rasi bintang.
+en7|Kelinci! Kami semua menunggumu!
+en6|Gawat! Lebih besar dari pulau! Lari!
+en5|…Hah?
+en4|Selamat datang kembali, roket!
+en3|…Tapi agak sepi, ya.
+en2|Syukurlah semua sudah pulang ke langit.
+en1|Terima kasih, Kelinci! Jaga dirimu!
+enReg|Masuk Buku Bintang
+ending|Tonton penutup
+grandKick|Selamat!
+grandRank|Semua Rasi Lengkap
 tries|Percobaan
 triesN|{n}
-grandShare|Aku memperbaiki semua 88 rasi bintang yang jatuh! Percobaan: {n}, skor: {score}. #KelinciPemungutBintang
+grandShare|Aku mengembalikan semua 87 rasi bintang yang jatuh ke langit! Percobaan: {n}, skor: {score}. #KelinciPemungutBintang
 errGL|Gambar 3D tidak bisa ditampilkan. Coba peramban yang lebih baru.
 # legenda
 uma|Ibu yang menjadi beruang|Zeus, raja para dewa, mencintai peri Kallisto. Istrinya, Hera, marah dan mengubah Kallisto menjadi beruang. Zeus tak bisa mengembalikannya, lalu mengangkatnya ke bintang. Hera tetap tak memaafkan dan melarang beruang itu mandi di laut. Karena itu, di Yunani kuno bintang-bintang ini tak pernah terbenam.|Aku kembali di sisi anakku

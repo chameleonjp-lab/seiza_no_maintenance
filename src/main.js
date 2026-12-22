@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { Sim, MAX_TAIL, TEN_BONUS, THORN, PAD, loadPoints } from './core/sim.js';
-import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, IDS, nextSeason } from './core/nights.js';
+import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, FALLEN, nextSeason } from './core/nights.js';
 import { news, TONES } from './core/wardrobe.js';
 import { levelOf, TOP } from './audio/fanfare.js';
 import { SKY } from './core/stars.js';
@@ -10,6 +10,7 @@ import { Rabbit } from './render/rabbit.js';
 import { Cast, want, shape } from './render/cast.js';
 import { Parade } from './render/parade.js';
 import { Opening, WHO } from './render/opening.js';
+import { Ending } from './render/ending.js';
 import { envOf } from './models/load.js';
 import { Glows, Ribbons, Markers, makeStars, makeRocks, makeThorns } from './render/fx.js';
 import { Sound } from './audio/audio.js';
@@ -69,7 +70,11 @@ const arts = [0, 1, 2].map(() => {
 });
 const hideArt = () => { for (const m of arts) m.visible = false; };
 
-const opening = new Opening(scene, env, { rabbit, glows, ribbons, stars, rocks, marks, sound, shake: (v) => { shake = Math.max(shake, v); }, flash: (v) => { flash = Math.max(flash, v); }, veil: () => again($('veil')), size: () => [W, H], fov: () => camera.fov });
+const stage = { rabbit, glows, ribbons, stars, rocks, marks, parade, sound, shake: (v) => { shake = Math.max(shake, v); }, flash: (v) => { flash = Math.max(flash, v); }, veil: () => again($('veil')), size: () => [W, H], fov: () => camera.fov };
+const opening = new Opening(scene, env, stage), ending = new Ending(scene, env, { ...stage, firework: () => firework(), confetti: (n) => confetti(n), eye: () => camera, book: (n) => register(n),
+  cast: () => { parade.prepare([...FRONT, ...FALLEN.filter((id) => !FRONT.includes(id))]); tex(LAST); art(LAST); }, wear: (id) => rabbit.wear(id), cons: (id, x, y, s, age, o) => skyCons(id, x, y, s, age, { art: arts[0], ...o }),
+  rays: (x, y, z, a) => { const m = parade.rays; m.visible = a > 0; m.material.uniforms.uA.value = a; m.scale.setScalar(11); m.position.set(x, y, z); m.quaternion.copy(camera.quaternion); },
+  crowd: (key, open, k) => { const q = new THREE.Vector3(), at = (u, v, d) => q.copy(skyPoint(u, v, d)); at.h = (d) => 2 * Math.tan((camera.fov * Math.PI) / 360) * d; parade.crowd(step, t, key, open, W, H, at, (p, w, i, a) => { const c = CONF[i % 5]; glows.push(p.x, p.y, p.z - 0.6, w * 1.2, c[0] * 0.5, c[1] * 0.5, c[2] * 0.6, 0.42 * a); glows.push(p.x + w * 0.36, p.y + w * 0.36, p.z + 0.3, w * 0.4, 1, 0.95, 0.75, a * Math.max(0, Math.sin(t * 2.4 + i * 1.7)), 1); }, k); } });
 
 // ---- 状態 ----
 let sim = new Sim(), t = 0, mode = 'title', shownScore = 0, ready = 0, endT = 0, shake = 0, flash = 0, power = 0, dawn = 0, freeze = 0, zoneHot = 0, wait = 0, slowmo = 0;
@@ -112,18 +117,27 @@ const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catc
 
 // ---- 進行 ----
 function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; lifts = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); hideArt(); $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
-// ---- オープニング ---- 初めて遊ぶ時に1回だけ流す。題の画面の 🎬 から、もう一度見られる
-let opReplay = false, opLine = null, lead = '';
-function opStart(replay) {
-  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); $('op').hidden = false; $('op').className = ''; $('talk').classList.remove('on'); opening.start(); document.activeElement?.blur?.();
+// ---- オープニングとエンディング ---- オープニングは初めて遊ぶ時、エンディングは87の星座を帰した結果のあとホームへ戻る時に、1回だけ流す。どちらも題の画面から、もう一度見られる
+let opReplay = false, opLine = null, lead = '', film = opening, step = 0;
+function opStart(replay, f = opening) {
+  sound.unlock(); sound.hold(false); sound.stopMusic(); token++; clearView(); hint(''); input.enabled = false; input.reset(); opReplay = replay; opLine = null; mode = 'op'; setScreen('op'); film = f; if (f === ending) { world.setTheme('spring'); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet', 'books', 'page']) $(id).hidden = true; } $('op').hidden = false; $('op').className = ''; $('reg').className = ''; put($('opskip'), T('opSkip')); $('talk').classList.remove('on'); film.start(); document.activeElement?.blur?.();
 }
 function opEnd() {
-  if (mode !== 'op') return; opening.stop(); $('op').hidden = true; opLine = null; save.data.opened = true; save.store(); again($('veil')); camSet = false; glows.parts = [];
+  if (mode !== 'op') return; film.stop(); $('op').hidden = true; opLine = null; $('white').style.opacity = 0; if (film === ending) { enroll(); save.data.ended = true; save.store(); rabbit.wear(save.data.wear); toTitle(); again($('veil')); return; } save.data.opened = true; save.store(); again($('veil')); camSet = false; glows.parts = [];
   if (opReplay) toTitle(); else { lead = save.has(WHO) ? '' : WHO; startGame(); } // 出会った星座を、1回目のゲームの最初の星座にする
 }
+// 兎座を図鑑に入れる。途中で飛ばした時も入る
+function enroll() { if (save.has(LAST)) return; save.add(LAST); save.data.told = save.count; book.fresh.add(LAST); save.store(); }
+function register(n) { // 1: 図鑑を開く, 2: 兎座が入る, 3: 完成, 4: 閉じる
+  const e = $('reg'); if (n === 1) { $('regn').textContent = `${TOTAL - 1} / ${TOTAL}`; put($('regname'), '？？？'); chartOn($('regart'), LAST, 220, 154); }
+  if (n === 2) { enroll(); $('regn').textContent = `${TOTAL} / ${TOTAL}`; put($('regname'), consName(LAST)); } e.className = ['', 'on', 'on in', 'on in done', 'in done'][n];
+}
+const endDue = () => save.data.grand && !save.data.ended;
+const goHome = () => (endDue() ? opStart(false, ending) : toTitle());
 function opFrame(raw) {
-  const done = opening.update(raw); Object.assign(sim.player, opening.p); $('op').classList.toggle('dread', opening.dread); const b = $('talk');
-  if (opening.line !== opLine) { opLine = opening.line; if (opLine) { put(b, phrase(T(opLine[3], { s: consName(WHO) }))); again(b); opening.speak(opLine[2]); } else b.classList.remove('on'); }
+  step = raw; if (film === ending) parade.bake(renderer, cast);
+  const done = film.update(raw); Object.assign(sim.player, film.p); $('op').classList.toggle('dread', film.dread); $('op').classList.toggle('hold', !!film.hold); if (film.hold && $('opskip').dataset.x !== 'home') { $('opskip').dataset.x = 'home'; put($('opskip'), T('home')); } else if (!film.hold) $('opskip').dataset.x = ''; $('white').style.opacity = film.white || 0; const b = $('talk');
+  if (film.line !== opLine) { opLine = film.line; if (opLine) { put(b, phrase(T(opLine[3], { s: consName(WHO) }))); again(b); film.speak(opLine[2]); } else b.classList.remove('on'); }
   if (done) opEnd();
 }
 const play = () => (save.data.opened ? startGame() : opStart(false));
@@ -138,19 +152,19 @@ function startGame() {
 }
 function toTitle() {
   token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.stopMusic(); sound.hold(false); clearView(); hint(''); wait = 0;
-  if (save.count === TOTAL - 1 && !save.has(LAST)) save.data.season = 5; else if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
+  if (save.data.season === 5 && !save.has(LAST)) save.data.season = 0;
   sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
   $('bookn').textContent = `${save.count}/${TOTAL}`; put($('titlebest'), save.data.best ? T('best', { n: N(save.data.best) }) : '');
-  $('opening').hidden = !save.data.opened;
+  $('opening').hidden = !save.data.opened; $('ending').hidden = !save.data.grand; $('ending').classList.toggle('new', endDue());
   $('dress').classList.toggle('new', ['wear', 'ship', 'tone'].some((k) => closet.fresh(k)));
 }
 function pause() { if ((mode !== 'play' && mode !== 'ready') || !$('paused').hidden) return; $('paused').hidden = false; input.enabled = false; input.reset(); sound.hold(true); $('resume').focus({ preventScroll: true }); }
 function resume() { $('paused').hidden = true; input.enabled = true; wait = 0.8; banner(T('cont')); document.activeElement?.blur?.(); last = performance.now(); }
-const grandDue = () => save.count >= TOTAL && !save.data.grand; // 88種類がそろって、まだお祝いを見ていない
+const grandDue = () => !save.data.grand && FALLEN.every((id) => save.has(id)); // 空へ帰す87種類がそろって、まだお祝いを見ていない
 function finish() {
-  if (grandDue()) parade.prepare([...FRONT, ...IDS.filter((id) => !FRONT.includes(id))]);
+  if (grandDue()) parade.prepare([...FRONT, ...FALLEN.filter((id) => !FRONT.includes(id))]);
   mode = 'end'; endT = 0; input.enabled = false; input.reset(); hint(''); sound.stopMusic(); sound.end();
   for (const s of sim.stars) if (s.st === 'fall' || s.st === 'ground' || s.st === 'arc') { glows.burst(s.x, s.y, s.z, 6, 2, SLOTS[s.c].col, { g: -1 }); s.st = 'wait'; s.cool = 1e9; }
   for (const r of sim.rocks) glows.burst(r.x, r.y, r.z, 8, 3, [1, 0.5, 0.3], { g: -1 });
@@ -207,13 +221,13 @@ function medal(rank) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">${c.map((v, i) => `<stop offset="${c.length > 1 ? i / (c.length - 1) : 0}" stop-color="${v}"/>`).join('')}</linearGradient></defs><g fill="url(#mg)" opacity=".85">${leaf}</g><polygon points="${P}" fill="url(#mg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="50" r="17" fill="#17235c"/><path d="M50 37q9 8 7 21H43q-2-13 7-21z" fill="#fbf3e4"/><path d="M50 37q4 4 5.600 9H44.400q1.600-5 5.600-9zM43 53l-5 9 6-2zM57 53l5 9-6-2z" fill="#e2544a"/><circle cx="50" cy="50.500" r="2.800" fill="#6bd0ff"/></svg>`;
 }
 // ---- 88の星座がそろった時のお祝い（1: 空の行進 → 2: 星うさぎ → 3: 専用の結果） ----
-const FRONT = ['lep', 'vir', 'ori', 'cyg', 'gem', 'peg', 'leo'], GOLD_AT = 2.1; // 手前で手をふる7体, 金色になるまでの秒
+const FRONT = ['uma', 'vir', 'ori', 'cyg', 'gem', 'peg', 'leo'], GOLD_AT = 2.1; // 手前で手をふる7体, 金色になるまでの秒
 let gr = null;
 function grandStart() {
   mode = 'grand'; gr = { stage: 1, age: 0, fire: 0, hit: 0 }; setScreen('result'); hint(''); $('grand').hidden = false; $('grand').className = 'screen one'; grandWords();
   cast.set(FRONT, W < H); cast.wave(true); gr.hit = sound.grand(); flash = 1; again($('veil')); buzz([40, 40, 40, 40, 120]); again($('gkick').parentElement);
 }
-function grandWords() { if (!gr) return; const a = gr.stage === 1; put($('gkick'), T(a ? 'grandTop' : 'newWear')); put($('gname'), T(a ? 'endT' : 'w5')); put($('glead'), T(a ? 'endD' : 'goldD')); }
+function grandWords() { if (!gr) return; const a = gr.stage === 1; put($('gkick'), T(a ? 'grandKick' : 'newWear')); put($('gname'), T(a ? 'endT' : 'w5')); put($('glead'), T(a ? 'endD' : 'goldD')); }
 function grandTap() {
   if (!gr || gr.age < (gr.stage === 1 ? 2.2 : GOLD_AT + 1.8)) return;
   if (gr.stage === 1) { gr = { stage: 2, age: 0, fire: 0 }; sound.skip(); parade.mesh.visible = false; cast.clear(); cast.wave(false); $('grand').className = 'screen two'; grandWords(); sound.golden(GOLD_AT); again($('veil')); camSet = false; }
@@ -254,7 +268,7 @@ function showResult(grand = false) {
   save.data.plays++; save.data.season = nextSeason(save.data.season, new Set(Object.keys(save.data.book))); save.data.best = Math.max(prev, s); save.data.most = Math.max(save.data.most, made.length); save.store();
   res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, thumbs: null, n: ++token, stage: -1, intro: 0, ticks: 0, grand, tries: save.data.plays, level: levelOf(s), fan: 0, hit: 0, fire: 0 };
   if (grand) save.data.grand = true;
-  gifts = news(save.data.told, save.count).filter((g) => g.at < TOTAL); save.data.told = save.count; save.store();
+  gifts = news(save.data.told, save.count).filter((g) => g.id !== 'w5'); save.data.told = save.count; save.store();
   $('result').classList.add('wait'); $('result').hidden = false; $('result').scrollTop = 0; $('retry').disabled = true; $('share').disabled = true; resT = 0; $('total').textContent = '0'; resultText();
   for (const q of ['medal', 'rank', 'newbest', 'nextgoal']) $(q).classList.remove('on'); $('result').dataset.rank = grand ? 5 : res.rank; $('result').classList.remove('done'); $('result').classList.toggle('grand', grand); $('result').style.setProperty('--lv', (grand ? 1 : res.level / TOP).toFixed(3));
   if (made.length && !grand) { sound.thanks(); again($('thanks')); } else openCard();
@@ -342,8 +356,8 @@ function takeShot() {
 }
 async function buildCard() { // 言語を変えた時も作り直す。古い結果の画像は使わない
   if (!res) return; const r = res, tag = (r.tag = {}); $('share').disabled = true;
-  const imgs = new Map(await Promise.all((r.grand ? IDS : r.made.slice(-8).filter((id) => !r.thumbs || r.lack.has(id))).map(async (id) => [id, await art(id)])));
-  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: IDS, imgs }) : Share.drawCard({ imgs, score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
+  const imgs = new Map(await Promise.all((r.grand ? FALLEN : r.made.slice(-8).filter((id) => !r.thumbs || r.lack.has(id))).map(async (id) => [id, await art(id)])));
+  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: FALLEN, imgs }) : Share.drawCard({ imgs, score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
   if (r !== res || r.tag !== tag) return; r.file = f; $('share').disabled = false;
 }
 async function share() {
@@ -548,25 +562,25 @@ function tick(raw, live) {
   power += (clamp(sim.launches.length / 8, 0, 1) - power) * (1 - Math.exp(-2 * raw)); flash *= Math.exp(-3 * raw);
   const dawnGoal = cine ? 0 : mode === 'end' ? 0.7 : mode === 'play' ? clamp((14 - sim.left) / 14, 0, 1) * 0.6 : mode === 'result' ? 0.2 : 0; dawn += (dawnGoal - dawn) * (1 - Math.exp(-1.5 * raw));
 
-  const framed = mode === 'result' || mode === 'grand' || mode === 'closet'; if (framed) castCamera(raw); else if (mode === 'op') { opening.camera(wantPos, wantAt); camSet = false; } else cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
+  const framed = mode === 'result' || mode === 'grand' || mode === 'closet'; if (framed) castCamera(raw); else if (mode === 'op') { film.camera(wantPos, wantAt); camSet = false; } else cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
   const ck = 1 - Math.exp(-(cine ? (cine.age < AT.up ? 7 : 9) : mode === 'play' ? 5 : mode === 'ready' ? 4.6 : 2.2) * raw); camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck); camera.position.copy(camPos); camera.lookAt(camAt);
   shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (framed) camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
 
   glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin(); thorns.begin(); thorns.mesh.material.uniforms.uT.value = t;
   const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'closet') { const ship = closet.kind === 'ship'; p.x = ship ? 1.72 : 0; p.z = ship ? ROCKET.z + 1.5 : 1.2; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = ship ? -0.35 : closet.turn; rocket.outer.rotation.y = ship ? closet.turn : 0; }
   else if (mode === 'result' || mode === 'grand') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
-  const stepped = rabbit.update(raw, t, p, mode === 'op' ? opening.mode : cine || mode === 'end' ? 'sky' : mode === 'result' || mode === 'grand' || mode === 'closet' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
+  const stepped = rabbit.update(raw, t, p, mode === 'op' ? film.mode : cine || mode === 'end' ? 'sky' : mode === 'result' || mode === 'grand' || mode === 'closet' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
   if (stepped && (mode === 'play' || mode === 'op')) { sound.step(); glows.spark({ x: p.x, y: 0.1, z: p.z, vx: -p.vx * 0.12, vy: 0.8, vz: -p.vz * 0.12, size: 0.4, life: 0.35, col: [0.45, 0.55, 0.5], a: 0.6 }); }
   if (mode === 'closet') rabbit.turn = 0;
   if ((mode === 'title' || framed) && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
-  if (mode === 'op') { opening.draw(t); if (opLine) { opening.headOf(opLine[2], v3); bubble($('talk')); } } else if (!framed) drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
-  const thrust = rocketFx(cine ? raw * cine.speed : raw); rocket.update(raw, t, charge, (cine && cine.age > AT.fire && cine.age < AT.burst) || liftT > 0 ? 1 : 0); void thrust; if (mode === 'op') rocket.root.visible = !opening.above;
+  if (mode === 'op') { film.draw(t, raw); if (opLine) { film.headOf(opLine[2], v3); bubble($('talk')); } } else if (!framed) drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
+  const thrust = rocketFx(cine ? raw * cine.speed : raw); rocket.update(raw, t, charge, (cine && cine.age > AT.fire && cine.age < AT.burst) || liftT > 0 ? 1 : 0); void thrust; if (mode === 'op') { if (film.pose) film.pose(rocket, rabbit); else rocket.root.visible = !film.above; }
   if (cine && cine.age >= AT.burst) { const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, hw = tv * camera.aspect, a = cine.age - AT.burst, cy = tv * (W < H ? 0.2 : 0.16), v = v3.set(0, cy, -SKY_D).applyMatrix4(camera.matrixWorld), from = [v.x, v.y, v.z]; if (!cine.bang) { cine.bang = 1; for (let i = 0; i < 60; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 18 + Math.random() * 16; glows.spark({ x: v.x, y: v.y, z: v.z, vx: Math.sin(e) * Math.cos(q) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(q) * s, g: 4, drag: 1.6, size: 2.4, life: 0.9 + Math.random() * 0.6, col: i % 2 ? SLOTS[cine.items[i % cine.items.length].c].col : WHITE, kind: i % 2 }); } } glows.push(...from, 46 * Math.exp(-a * 4), 1, 0.95, 0.85, 1); const L = cine.items; L.forEach((e, i) => { const [x, y, s] = cinePlace(L.length, i, hw, tv, cy); skyCons(e.id, x, y, s, a - i * 0.15, { art: arts[i], from, tint: SLOTS[e.c].col, seed: i * 2 }); }); }
   glows.push(-1.28, 3.92, ROCKET.z - 0.35, 1.6 + flash, 1, 0.8, 0.45, 0.75); glows.push(-2.55, 0.55, -4.7, 1.8, 1, 0.75, 0.4, 0.35);
   for (const f of world.flowers) glows.push(f[0], f[1], f[2], 0.5, 0.55, 0.75, 1, 0.2 + 0.12 * Math.sin(t * 1.4 + f[3]));
   marks.push(3, p.x, 0.045, p.z, 0.55 - Math.min(5, p.y) * 0.06, 0, SHADE, 0.4);
   if (gr?.stage === 1 || (mode === 'end' && parade.ids.length)) paradeFrame(raw); glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end(); thorns.end();
-  world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
+  world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, gloom: mode === 'op' ? film.gloom || 0 : 0, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
   if (shotDue && resT > 1.7 && (resT > 7 || (cast.age > 4 && !rabbit.bow && !rabbit.flip && !rabbit.cheer)) && (resT > 7 || res.made.slice(0, 48).every((id) => shape(id)))) takeShot();
   if (!book.open) { renderer.render(scene, camera); return; } // 図鑑の間は島が見えないので、星座のモデルだけを写す
   const f = book.figure(raw); if (!f) return; if (!shape(f.id)) { want(f.id); f.cv.width = f.cv.height = 1; return; } const r = renderer.getPixelRatio(), w = Math.min(f.w, W), h = Math.min(f.h, H), q = f.cv; cast.shoot(renderer, f.id, f.turn, 0, 0, w, h, undefined, undefined, f.sq); renderer.setViewport(0, 0, W, H);
@@ -576,7 +590,7 @@ function tick(raw, live) {
 // ---- 画面のボタン ----
 const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); fn(); });
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
-on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', toTitle); on('home2', () => { sound.ui(); toTitle(); });
+on('start', play); on('opening', () => opStart(true)); on('opskip', opEnd); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', goHome); on('home2', () => { sound.ui(); goHome(); }); on('ending', () => opStart(true, ending)); $('op').addEventListener('click', () => { if (film.hold) opEnd(); });
 on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
 on('unwear', () => { const { kind, id } = $('unlock').dataset; save.note(id); pick(kind, id); giftNext(); });
 $('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
@@ -608,5 +622,5 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false; if (!save.data.opened) want(WHO);
-const query = new URLSearchParams(location.search); if (query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
+const query = new URLSearchParams(location.search); if (query.has('test')) { if (!query.has('op')) { save.data.opened = true; titleInfo(); } window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, opening, ending, book, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; } // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });

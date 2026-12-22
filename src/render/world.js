@@ -4,7 +4,7 @@ import { WALK_A, WALK_B, edgeScale, islandNorm, PAD } from '../core/sim.js';
 
 export const ROCKET = { x: 0, y: 0.35, z: -7.45 };
 export const JARS = [[2.45, -5.95], [3.12, -4.85], [3.62, -3.6]];
-const LAND = 1.2;
+const LAND = 1.2, HOT = new THREE.Color(1, 0.36, 0.24);
 let seed = 20;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -20,7 +20,7 @@ export const THEMES = {
 
 const NORM_GLSL = `float inorm(vec2 p){ vec2 q=p/vec2(${WALK_A.toFixed(2)},${WALK_B.toFixed(2)}); float t=atan(q.y,q.x);
   return length(q)/(1.+.05*sin(3.*t+.7)+.03*sin(5.*t+2.1)); }`;
-const NOISE_GLSL = `float h2(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+export const NOISE_GLSL = `float h2(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
   float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }`;
 
 function groundY(n) {
@@ -256,12 +256,12 @@ export class World {
   }
 
   // power: 打ち上げた数による明るさ 0〜1, glow: 主人公のまわり 0〜1, jars: [{col, k}]
-  update(t, dt, { dawn, power, glow, px, py, pz, flash, wind, jars }) {
+  update(t, dt, { dawn, power, glow, px, py, pz, flash, wind, jars, gloom = 0 }) {
     this.u.uT.value = t; this.u.uDawn.value = dawn; this.u.uPow.value = power + flash * 0.6;
     this.lampL.intensity = 20 + power * 26 + flash * 70;
     this.lampMat.color.setRGB(1, 0.85, 0.5 + flash * 0.4);
     this.heroL.position.set(px, py + 1.5, pz); this.heroL.intensity = 3 + glow * 16;
-    const A = this.T.amb; this.hemi.color.setRGB(A[0] + dawn * 0.3, A[1] + dawn * 0.08, A[2] - dawn * 0.15); this.hemi.intensity = 1.75 + dawn * 0.4;
+    const A = this.T.amb; this.hemi.color.setRGB(A[0] + dawn * 0.3, A[1] + dawn * 0.08, A[2] - dawn * 0.15); this.hemi.intensity = (1.75 + dawn * 0.4) * (1 - gloom * 0.5); this.moon.intensity = 2 * (1 - gloom * 0.8); if (gloom) this.hemi.color.lerp(HOT, gloom * 0.6); // gloom: 巨大な隕石のかげ
     this.fall.uShift.value += dt * (0.25 + (wind || 0) * 5);
     jars.forEach((j, i) => { const m = this.jarMats[i]; m.ring.color.setRGB(...j.col); m.glass.uC.value.set(...j.col); m.glass.uK.value += (j.k - m.glass.uK.value) * Math.min(1, dt * 6); });
   }

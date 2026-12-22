@@ -99,7 +99,7 @@ prev|Voriges Sternbild
 next|Nächstes Sternbild
 unknown|Noch nicht repariert
 unknownD|Es fällt in den Nächten „{s}“.
-unknownLast|Es fällt in einer Vollmondnacht, wenn die anderen 87 Sternbilder wieder am Himmel sind.
+unknownLast|Du triffst es, wenn die anderen 87 Sternbilder wieder am Himmel sind.
 iSee|Beste Zeit
 iSeeV|{m}, gegen 20 Uhr am höchsten
 iTimes|Starts
@@ -109,8 +109,8 @@ oP|Ein neueres Sternbild, zu sehen auf den Globen von Petrus Plancius vom Ende d
 oH|Im 17. Jahrhundert vom Astronomen Johannes Hevelius hinzugefügt.
 oL|Im 18. Jahrhundert vom Astronomen Lacaille am Südhimmel hinzugefügt.
 oR|Gehörte einst zum riesigen Schiff Argo, das Lacaille im 18. Jahrhundert in drei Teile teilte.
-endT|Alle 88 Sternbilder sind zu Hause
-endD|Zuletzt hast du den Hasen repariert. Heute Nacht leuchten alle Sternbilder, keines fehlt. Danke für deine Arbeit.
+endT|Alle 87 gefallenen Sternbilder sind zu Hause
+endD|Heute Nacht leuchten alle Sternbilder, die du repariert hast, keines fehlt. Danke für deine Arbeit.
 dress|Umkleide
 dRabbit|Hase
 dRocket|Rakete
@@ -142,11 +142,23 @@ ten|10 auf einmal! +{n}
 hTen|Bring {m} Sterne auf einmal: +{n}
 rTen|10 auf einmal ×{n}
 grandTop|Sternbuch komplett!
-goldD|Ein Geschenk aller 88 Sternbilder: ein goldenes Kostüm.
-grandRank|Alle 88 geschafft
+goldD|Ein Geschenk der 87 Sternbilder: ein goldenes Kostüm.
+en9|Wirklich? Ich freue mich so!
+en8|Jetzt wirst du selbst ein Sternbild.
+en7|Häschen! Wir haben alle auf dich gewartet!
+en6|Oh nein! Größer als die Insel! Schnell weg!
+en5|…Hm?
+en4|Willkommen zurück, Rakete!
+en3|…Ein bisschen einsam ist es schon.
+en2|Schön, dass alle wieder am Himmel sind.
+en1|Danke, Häschen! Mach's gut!
+enReg|Ins Sternbuch eingetragen
+ending|Abspann ansehen
+grandKick|Glückwunsch!
+grandRank|Alle Sternbilder geschafft
 tries|Versuche
 triesN|{n}
-grandShare|Ich habe alle 88 gefallenen Sternbilder repariert! Versuche: {n}, Punkte: {score}. #SternensammlerHase
+grandShare|Ich habe alle 87 gefallenen Sternbilder zurück an den Himmel gebracht! Versuche: {n}, Punkte: {score}. #SternensammlerHase
 errGL|Das 3D-Bild kann nicht angezeigt werden. Bitte nimm einen neueren Browser.
 # Sagen
 uma|Die Mutter, die zur Bärin wurde|Der Götterkönig Zeus liebte die Nymphe Kallisto. Seine zornige Frau Hera verwandelte sie in eine Bärin. Zeus konnte das nicht rückgängig machen und hob sie zu den Sternen. Hera verzieh ihr nicht und verbot ihr das Bad im Meer. Darum gingen diese Sterne im alten Griechenland nie unter.|Ich bin wieder bei meinem Kind

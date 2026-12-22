@@ -1,15 +1,21 @@
 // オープニングの曲。場面が変わるたびに、その場面の分だけ鳴らす。前の場面の音は、すっと消す。
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-export function story(s, part) {
-  if (!s.ctx) return; const c = s.ctx, t = s.now + 0.03;
-  if (part !== 'crack' && s.tale) { s.tale.gain.cancelScheduledValues(s.now); s.tale.gain.setTargetAtTime(0, s.now, part ? 0.13 : 0.06); }
-  if (!part) { s.tale = null; return; }
-  const g = part === 'crack' && s.tale ? s.tale : c.createGain(); if (g !== s.tale) { g.connect(s.master); g.gain.value = { rain: 0.55, vow: 0.62, talk: 1.1 }[part] || 0.85; s.tale = g; }
+// 1つの場面の楽器をそろえる。keep: 前の場面の音を残して重ねる
+export function band(s, on, level = 0.85, keep = false) {
+  if (!s.ctx) return null; const c = s.ctx, t = s.now + 0.03;
+  if (!keep && s.tale) { s.tale.gain.cancelScheduledValues(s.now); s.tale.gain.setTargetAtTime(0, s.now, on ? 0.13 : 0.06); }
+  if (!on) { s.tale = null; return null; }
+  const g = keep && s.tale ? s.tale : c.createGain(); if (g !== s.tale) { g.connect(s.master); g.gain.value = level; s.tale = g; }
   const out = g, box = (m, d, v = 0.12, len = 1.5) => { s.tone(hz(m), t + d, len, v, { out, echo: 0.6 }); s.tone(hz(m) * 3.01, t + d, len * 0.3, v * 0.22, { out }); }; // オルゴール
   const pad = (ms, d, len, v = 0.05) => { for (const m of ms) { s.tone(hz(m), t + d, len, v, { type: 'triangle', attack: Math.min(0.5, len * 0.3), out, echo: 0.3 }); s.tone(hz(m) * 1.004, t + d, len, v * 0.5, { type: 'sawtooth', attack: Math.min(0.6, len * 0.35), out }); } };
   const low = (m, d, len, v = 0.2) => s.tone(hz(m), t + d, len, v, { type: 'triangle', attack: 0.012, out });
   const brass = (ms, d, len, v = 0.08) => { for (const m of ms) { s.tone(hz(m), t + d, len, v, { type: 'sawtooth', attack: 0.025, out, echo: 0.35 }); s.tone(hz(m) * 1.005, t + d, len, v * 0.6, { type: 'triangle', attack: 0.02, out }); } };
   const drum = (d, v = 0.5) => { s.tone(120, t + d, 0.3, v, { to: 42, out }); s.hiss(t + d, 0.08, v * 0.25, 900, { out }); };
+  return { t, out, hz, box, pad, low, brass, drum };
+}
+export function story(s, part) {
+  const b = band(s, part, { rain: 0.55, vow: 0.62, talk: 1.1 }[part] || 0.85, part === 'crack'); if (!b) return;
+  const { t, out, box, pad, low, brass, drum } = b;
   if (part === 'calm') { pad([50, 57, 62, 66], 0, 2.6, 0.035); [[81, 0], [78, 0.3], [86, 0.6], [85, 0.9], [81, 1.2], [78, 1.5]].forEach(([m, d]) => box(m, d)); }
   else if (part === 'crack') { [87, 86, 80, 75].forEach((m, i) => box(m, 0.05 + i * 0.09, 0.13, 0.8)); s.tone(70, t, 1.5, 0.4, { to: 34, attack: 0.1, out }); s.hiss(t, 1.4, 0.16, 180, { to: 700, out }); }
   else if (part === 'gather') { // 走る。0.275秒が1拍の半分で、星を拾う時にそろう
