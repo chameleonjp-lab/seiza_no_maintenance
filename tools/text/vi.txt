@@ -1,4 +1,4 @@
-title|Tiệm Sửa Chòm Sao
+title|Thỏ Nhặt Sao
 tagline|Dùng tên lửa đưa các chòm sao rơi trở lại bầu trời
 start|Bắt đầu
 how1t|Gom sao cùng màu
@@ -10,7 +10,6 @@ how3d|Trúng đá, sao của bạn sẽ văng ra
 book|Sách Sao
 soundOn|Bật tiếng
 soundOff|Tắt tiếng
-seasonPick|Mùa bắt đầu
 s0|Mùa xuân
 s1|Mùa hè
 s2|Mùa thu
@@ -65,6 +64,7 @@ hSpinT|Chạm lần nữa khi đang nhảy để hút sao
 hSpinK|Nhấn phím cách lần nữa khi đang nhảy để hút sao
 hAir|Bắt sao trên không: điểm gấp đôi
 hBig|Sau tảng đá lớn, hãy nhảy qua vòng đang lan ra
+hThorn|Coi chừng gai đen! Chạm vào sẽ mất {n} ngôi sao
 rank0|Thợ học việc
 rank1|Người nhặt sao
 rank2|Thợ sửa chòm sao
@@ -79,12 +79,13 @@ rPick|Sao đã nhặt: {n}
 rLoad|Thưởng mang nhiều sao
 rLaunch|Chòm sao đã sửa: {n}
 rExtra|Né sát: {n}
+rMinus|Mất vì gai và thiên thạch
 rNone|Mang đủ sao cùng một màu đến tên lửa để sửa một chòm sao
 thxT|Các chòm sao bạn sửa đã đến cảm ơn
 pts|điểm
 retry|Chơi lại
 share|Chia sẻ
-shareText|Mình đã đưa {n} chòm sao rơi trở lại bầu trời. {score} điểm, “{rank}”! #TiemSuaChomSao
+shareText|Mình đã đưa {n} chòm sao rơi trở lại bầu trời. {score} điểm, “{rank}”! #ThoNhatSao
 shareHow|Ảnh sẽ được sao chép và X sẽ mở ra. Hãy dán ảnh vào bài đăng.
 shareGo|Sao chép ảnh và mở X
 shareCopied|Đã sao chép ảnh. Hãy dán vào bài đăng trên X.
@@ -145,7 +146,7 @@ goldD|Quà của 88 chòm sao: một bộ trang phục vàng.
 grandRank|Đủ cả 88 chòm sao
 tries|Số lần thử
 triesN|{n}
-grandShare|Mình đã sửa xong cả 88 chòm sao bị rơi! Số lần thử: {n}, điểm: {score}. #TiemSuaChomSao
+grandShare|Mình đã sửa xong cả 88 chòm sao bị rơi! Số lần thử: {n}, điểm: {score}. #ThoNhatSao
 errGL|Không thể hiển thị hình 3D. Hãy thử trình duyệt mới hơn.
 # truyền thuyết
 uma|Người mẹ hóa thành gấu|Thần Zeus, vua các vị thần, yêu tiên nữ Callisto. Vợ ông là Hera nổi giận và biến nàng thành gấu. Zeus không thể đảo ngược, nên đưa nàng lên thành sao. Hera vẫn không tha thứ, cấm gấu tắm biển. Vì vậy ở Hy Lạp xưa, những ngôi sao này không bao giờ lặn.|Mình về bên con rồi

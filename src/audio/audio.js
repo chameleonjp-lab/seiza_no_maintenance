@@ -186,6 +186,10 @@ export class Sound {
   dress() { const t = this.now; this.hiss(t, 0.22, 0.2, 1200, { to: 5200, q: 0.8 }); [78, 83, 86, 90].forEach((m, i) => this.bell(m, t + 0.07 + i * 0.05, 0.17, 0.6)); }
   hit() { const t = this.now; this.tone(210, t, 0.35, 0.6, { type: 'square', to: 48 }); this.hiss(t, 0.35, 0.6, 900, { to: 160 }); [88, 83, 79, 74].forEach((m, i) => this.bell(m, t + 0.1 + i * 0.07, 0.1, 0.3)); }
   impact(big, near) { const t = this.now, v = near * (big ? 1 : 0.55); this.tone(big ? 95 : 140, t, big ? 0.55 : 0.25, 0.75 * v, { to: 32 }); this.hiss(t, big ? 0.5 : 0.2, 0.42 * v, big ? 420 : 750, { to: 120 }); }
+  // 黒いトゲ: 降ってくる, 触れた, 消えた
+  thornFall() { const t = this.now; this.tone(620, t, 0.9, 0.07, { to: 180, type: 'sawtooth', attack: 0.2 }); }
+  thorn() { const t = this.now; [[1320, 0], [990, 0.05], [700, 0.1]].forEach(([f, d]) => this.tone(f, t + d, 0.16, 0.24, { type: 'square', to: f * 0.55 })); this.hiss(t, 0.16, 0.35, 3200, { type: 'highpass', to: 1200 }); [75, 74, 69].forEach((m, i) => this.tone(hz(m), t + 0.12 + i * 0.09, 0.35, 0.16, { type: 'triangle', echo: 0.3 })); }
+  thornGone(hit) { const t = this.now; this.tone(hit ? 520 : 340, t, 0.22, hit ? 0.2 : 0.08, { to: 90, type: 'triangle' }); this.hiss(t, 0.25, hit ? 0.2 : 0.07, 2400, { to: 500 }); }
   warn() { const t = this.now; this.tone(880, t, 1.7, 0.1, { to: 150, type: 'sawtooth', attack: 0.3 }); }
   near() { const t = this.now; this.hiss(t, 0.22, 0.3, 900, { to: 4200, q: 2 }); this.bell(93, t + 0.05, 0.12, 0.25); }
   jump() { this.tone(330, this.now, 0.16, 0.2, { to: 760, type: 'triangle' }); }

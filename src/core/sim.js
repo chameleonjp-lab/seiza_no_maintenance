@@ -3,6 +3,9 @@
 import { START_TIME, BONUS_TIME, SEASONS, pickCons, sizeOf } from './nights.js';
 export const MAX_TAIL = 10; // 連れて歩ける数
 export const TEN_BONUS = 300; // 10個そろえてから、まとめてロケットへ渡した時の点
+export const HIT = 50, HIT_BIG = 80; // 隕石に直接当たった時に減る点（小, 大）
+export const THORN = { stay: 3, lose: 2, time: 1, pts: 30 }; // 黒いトゲ: 地面に残る秒, 消える星, 減る秒, 減る点
+export const thornsFor = (n) => (n >= 80 ? 14 : n >= 60 ? 10 : n >= 40 ? 8 : n >= 20 ? 6 : 0); // 図鑑の数で決まる、1ゲームに降るトゲの数
 export const PAD = { x: 0, z: -5.0, r: 1.35 };
 export const WALK_A = 4.1;
 export const WALK_B = 6.6;
@@ -39,10 +42,13 @@ export class Sim {
     this.jumpBuf = 0; this.rocks = []; this.shocks = []; this.events = []; this.rainbow = null;
     this.nextDrop = 0.1; this.nextRock = 6; this.nextBig = this.season.big; this.nextRainbow = 14;
     this.wind = 0; this.windGoal = 0; this.gusting = false; this.shower = false; this.last = false; this.fullT = 0; this.lastTick = 11; this.rockId = 1; this.inPad = 0;
-    this.stats = { stars: 0, hits: 0, near: 0, best: 0, air: 0, lost: 0, pick: 0, load: 0, launch: 0, extra: 0, tens: 0 };
+    this.thorns = []; this.thornLeft = thornsFor(this.book.size); this.nextThorn = this.thornLeft ? this.range(4, 8) : 0; this.lastThorn = -9;
+    this.stats = { minus: 0, thorns: 0, stars: 0, hits: 0, near: 0, best: 0, air: 0, lost: 0, pick: 0, load: 0, launch: 0, extra: 0, tens: 0 };
   }
   fill(k) {
-    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), rest = this.stars.filter((s) => s.c !== k && s.st !== 'tank').length, id = this.lead || pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng, now.length === 2 ? MAX_TAIL - rest : 0), c = { id, n: sizeOf(id), full: false };
+    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), rest = this.stars.filter((s) => s.c !== k && s.st !== 'tank').length, pick = () => pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng, now.length === 2 ? MAX_TAIL - rest : 0);
+    let id = this.lead || pick(); if (!id) { this.used = new Set(this.cons.filter((o, i) => o && i !== k).map((o) => o.id)); id = pick(); } // 1ゲームに直せる数に上限はない。全部出たら、また最初から選ぶ
+    const c = { id, n: sizeOf(id), full: false };
     this.lead = ''; this.used.add(id); this.cons[k] = c;
     this.stars = this.stars.filter((s) => s.c !== k);
     for (let i = 0; i < c.n; i++) this.stars.push({ c: k, i, st: 'wait', cool: 0, x: 0, y: 0, z: 0, age: 0, left: 0, seen: 0 });
@@ -98,6 +104,30 @@ export class Sim {
       return;
     }
   }
+  spawnThorn() {
+    let best = -1, at = null;
+    for (let i = 0; i < 8; i++) { // ロケットの前と、星やほかのトゲのすぐそばは避ける
+      const q = this.spot(); let d = 2; for (const o of [...this.thorns, ...this.stars.filter((s) => s.st === 'fall' || s.st === 'ground')]) d = Math.min(d, Math.hypot(o.x - q.x, o.z - q.z));
+      if (Math.hypot(q.x - PAD.x, q.z - PAD.z) < PAD.r + 0.7) d = 0; d += this.rng() * 0.6; if (d > best) { best = d; at = q; }
+    }
+    this.thorns.push({ id: this.rockId++, x: at.x, z: at.z, y: FALL_H, st: 'fall', age: 0, left: THORN.stay }); this.emit('thornFall', { x: at.x, z: at.z });
+  }
+  updateThorns(dt) {
+    const p = this.player;
+    for (const s of this.thorns) {
+      s.age += dt;
+      if (s.st === 'fall') { const k = Math.min(1, s.age / STAR_FALL); s.y = lerp(FALL_H, 0.55, k); if (k >= 1) { s.st = 'ground'; this.emit('thornLand', { x: s.x, z: s.z }); } }
+      else { s.left -= dt; if (Math.abs(this.wind) > 0.05) { s.x += this.wind * 1.15 * dt; clampToIsland(s, 0.95); } if (s.left <= 0) { this.breakThorn(s, false); continue; } }
+      if (this.rocks.some((r) => Math.hypot(r.x - s.x, r.z - s.z) < r.r + 0.3 && Math.abs(r.y - s.y) < r.r + 0.3)) { this.breakThorn(s, true); continue; } // 空中でも、隕石に当たれば消える
+      if (p.inv > 0 || p.stun > 0 || Math.hypot(s.x - p.x, s.z - p.z) > 0.78 || s.y > p.y + 1.6 || s.y < p.y - 0.65) continue; // 跳びこえられる
+      s.dead = true; const gone = this.tail.splice(-THORN.lose);
+      for (const q of gone) { q.st = 'wait'; q.cool = this.t + this.season.back; this.cons[q.c].full = false; } // 消えた星は、あとでまた降ってくる
+      this.left = Math.max(0, this.left - THORN.time); this.stats.thorns++; this.stats.lost += gone.length;
+      this.emit('thorn', { x: s.x, y: s.y, z: s.z, lost: gone.length, stars: gone.map((q) => q.c), pts: this.fine(THORN.pts) });
+    }
+    this.thorns = this.thorns.filter((s) => !s.dead);
+  }
+  breakThorn(s, hit) { if (s.dead) return; s.dead = true; this.emit('thornGone', { x: s.x, y: s.y, z: s.z, hit }); }
   schedule(dt) {
     const t = this.t, S = this.season;
     this.seasonT += dt;
@@ -115,6 +145,8 @@ export class Sim {
       this.nextRock = t + lerp(S.rock[0], S.rock[1], Math.min(1, t / 45)) * this.range(0.8, 1.2) * (shower ? 0.85 : 1);
     }
     if (t >= this.nextBig) { this.nextBig = t + S.big * this.range(0.9, 1.1); this.spawnRock(true); }
+    // トゲ: 残り時間に散らばるように降らせ、終わるまでに決まった数を必ず出す
+    if (this.thornLeft && (t >= this.nextThorn || (this.left < 3 + this.thornLeft * 0.7 && t > this.lastThorn + 0.45))) { this.spawnThorn(); this.thornLeft--; this.lastThorn = t; this.nextThorn = t + Math.max(0.6, ((this.left - 5) / Math.max(1, this.thornLeft)) * this.range(0.45, 1.5)); }
     if (t >= this.nextRainbow && !this.rainbow && this.left > 5) {
       this.nextRainbow = t + 19; const q = this.spot(0.85);
       this.rainbow = { x: q.x, z: q.z, y: FALL_H, age: 0, left: 4.2, st: 'fall' }; this.emit('rainbow', {});
@@ -155,10 +187,10 @@ export class Sim {
       if (p.y <= 0) { p.y = 0; p.vy = 0; p.ground = true; p.spin = 0; this.emit('touchdown', { x: p.x, z: p.z }); }
     }
     clampToIsland(p, 1);
-    this.schedule(dt); this.updateStars(dt); this.updateRainbow(dt); this.updateRocks(dt); this.updateShocks(dt); this.checkPad(dt);
+    this.schedule(dt); this.updateStars(dt); this.updateRainbow(dt); this.updateRocks(dt); this.updateShocks(dt); this.updateThorns(dt); this.checkPad(dt);
     if (this.over) return;
     const left = Math.ceil(this.left);
-    if (left > 10) this.lastTick = 11;
+    if (left > 10) this.lastTick = 11; else if (left > this.lastTick) this.lastTick = left; // 時間がふえたら、もう一度そこから数える
     else if (left >= 1 && left < this.lastTick) { this.lastTick = left; this.emit('tick', { left }); }
     if (this.left <= 0) { this.left = 0; this.over = true; this.emit('end', { left: this.tail.length }); }
   }
@@ -195,6 +227,7 @@ export class Sim {
     }
   }
   add(kind, pts) { this.score += pts; this.stats[kind] += pts; }
+  fine(pts) { const d = Math.min(this.score, pts); this.score -= d; this.stats.minus += d; return d; } // 点は0より下がらない
   collect(s, bonus = false) {
     const air = !bonus && s.st === 'fall' && this.player.y > 0.4, had = this.gathered(s.c), c = this.cons[s.c], pts = bonus ? 0 : air ? 20 : 10;
     s.st = 'tail'; this.tail.push(s); this.stats.stars++;
@@ -220,7 +253,7 @@ export class Sim {
     if (rest) for (const q of rest.free.slice(0, Math.min(3, MAX_TAIL - this.tail.length))) { q.x = s.x; q.y = s.y; q.z = s.z; this.collect(q, true); }
   }
 
-  hurt(fx, fz) {
+  hurt(fx, fz, cost = 0) { // cost: 減る点。隕石に直接当たった時だけ
     const p = this.player;
     if (p.inv > 0) return false;
     let dx = p.x - fx, dz = p.z - fz;
@@ -237,7 +270,7 @@ export class Sim {
       } else { s.st = 'wait'; s.cool = this.t + this.season.back * 0.6; }
     });
     this.tail = []; this.stats.hits++; this.stats.lost += n;
-    this.emit('hit', { x: p.x, z: p.z, lost: n });
+    this.emit('hit', { x: p.x, z: p.z, lost: n, pts: this.fine(cost) });
     return true;
   }
   updateRocks(dt) {
@@ -247,9 +280,9 @@ export class Sim {
       const k = r.age / r.fall; r.y = FALL_H * (1 - k);
       const d = Math.hypot(r.x - p.x, r.z - p.z), inside = d < r.r + 0.2;
       if (inside) r.inside = this.t;
-      if (inside && !r.hit && r.y < p.y + 1.0 && r.y > p.y - 0.8) r.hit = this.hurt(r.x, r.z);
+      if (inside && !r.hit && r.y < p.y + 1.0 && r.y > p.y - 0.8) r.hit = this.hurt(r.x, r.z, r.big ? HIT_BIG : HIT);
       if (k >= 1) {
-        r.dead = true; this.emit('impact', { x: r.x, z: r.z, big: r.big, r: r.r });
+        r.dead = true; this.emit('impact', { x: r.x, z: r.z, big: r.big, r: r.r }); for (const s of this.thorns) if (s.y < 1.5 && Math.hypot(s.x - r.x, s.z - r.z) < r.r + 0.8) this.breakThorn(s, true);
         if (!r.hit && p.inv <= 0 && d < r.r + 2.2 && this.t - r.inside < 0.4 && r.inside < this.t) { this.stats.near++; this.add('extra', 20); this.emit('near', { x: p.x, y: p.y, z: p.z }); }
         if (r.big) for (let i = 0; i < (this.season.rings); i++) this.shocks.push({ x: r.x, z: r.z, r: r.r * 0.8, max: 4.4, wait: i * 0.62 });
       }
@@ -266,6 +299,7 @@ export class Sim {
         if (p.y < 0.3) this.hurt(s.x, s.z);
         else if (!s.jumped && p.inv <= 0) { s.jumped = true; this.stats.jumpedRing = true; p.inv = 0.3; this.stats.near++; this.add('extra', 20); this.emit('near', { x: p.x, y: p.y, z: p.z, jump: true }); }
       }
+      for (const q of this.thorns) { const e = Math.hypot(s.x - q.x, s.z - q.z); if (q.y < 1.2 && e >= prev - 0.25 && e <= s.r + 0.1) this.breakThorn(q, true); }
       if (s.r >= s.max) s.dead = true;
     }
     this.shocks = this.shocks.filter((s) => !s.dead);

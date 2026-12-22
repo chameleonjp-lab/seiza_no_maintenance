@@ -25,6 +25,8 @@ export async function load(lang) {
 }
 export const lang = () => code;
 export function T(key, v) { let s = cur.ui[key] ?? key; if (v) for (const k in v) s = s.replaceAll(`{${k}}`, v[k]); return s; }
+// 日本語の文を、言葉の切れ目でだけ折り返すための印（幅のない空白）を入れる。端末がちがっても、同じ所で行が変わる
+export const phrase = (s) => (code === 'ja' ? s.replace(/([ぁ-ん、。！？])(?=[一-龠々ァ-ヴ0-9])/g, (m, a, i) => ((a === 'お' || a === 'ご') && !/[ぁ-ん]/.test(s[i - 1] || '') || s[i + 1] === '座' ? m : `${m}\u200b`)) : s);
 export const consName = (id) => cur.cons[id] || id;
 export const starName = (hip) => cur.stars[hip] || '';
 // [見出し, 伝説, お礼の言葉]

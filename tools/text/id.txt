@@ -1,4 +1,4 @@
-title|Bengkel Rasi Bintang
+title|Kelinci Pemungut Bintang
 tagline|Terbangkan rasi yang jatuh kembali ke langit
 start|Mulai
 how1t|Kumpulkan satu warna
@@ -10,7 +10,6 @@ how3d|Jika kena, bintangmu tercerai
 book|Buku Bintang
 soundOn|Suara nyala
 soundOff|Suara mati
-seasonPick|Musim awal
 s0|Musim semi
 s1|Musim panas
 s2|Musim gugur
@@ -65,6 +64,7 @@ hSpinT|Ketuk lagi di udara untuk menarik bintang
 hSpinK|Tekan Spasi lagi di udara untuk menarik bintang
 hAir|Tangkap bintang di udara: skor dua kali lipat
 hBig|Setelah batu besar, lompati lingkaran yang melebar
+hThorn|Awas duri hitam! {n} bintang akan lenyap
 rank0|Murid bintang
 rank1|Pengumpul bintang
 rank2|Tukang rasi bintang
@@ -79,12 +79,13 @@ rPick|Bintang terkumpul: {n}
 rLoad|Bonus membawa sekaligus
 rLaunch|Rasi diperbaiki: {n}
 rExtra|Nyaris kena: {n}
+rMinus|Hilang karena duri dan meteor
 rNone|Bawa semua bintang satu warna ke roket untuk memperbaiki rasi
 thxT|Rasi bintang yang kamu perbaiki datang berterima kasih
 pts|poin
 retry|Main lagi
 share|Bagikan
-shareText|Aku menerbangkan {n} rasi yang jatuh kembali ke langit. {score} poin, “{rank}”! #BengkelRasiBintang
+shareText|Aku menerbangkan {n} rasi yang jatuh kembali ke langit. {score} poin, “{rank}”! #KelinciPemungutBintang
 shareHow|Gambar disalin dan X dibuka. Tempelkan gambar di postinganmu.
 shareGo|Salin gambar dan buka X
 shareCopied|Gambar tersalin. Tempelkan di postingan X.
@@ -145,7 +146,7 @@ goldD|Hadiah dari 88 rasi bintang: kostum emas.
 grandRank|Semua 88 lengkap
 tries|Percobaan
 triesN|{n}
-grandShare|Aku memperbaiki semua 88 rasi bintang yang jatuh! Percobaan: {n}, skor: {score}. #BengkelRasiBintang
+grandShare|Aku memperbaiki semua 88 rasi bintang yang jatuh! Percobaan: {n}, skor: {score}. #KelinciPemungutBintang
 errGL|Gambar 3D tidak bisa ditampilkan. Coba peramban yang lebih baru.
 # legenda
 uma|Ibu yang menjadi beruang|Zeus, raja para dewa, mencintai peri Kallisto. Istrinya, Hera, marah dan mengubah Kallisto menjadi beruang. Zeus tak bisa mengembalikannya, lalu mengangkatnya ke bintang. Hera tetap tak memaafkan dan melarang beruang itu mandi di laut. Karena itu, di Yunani kuno bintang-bintang ini tak pernah terbenam.|Aku kembali di sisi anakku

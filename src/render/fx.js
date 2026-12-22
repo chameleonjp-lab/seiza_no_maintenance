@@ -118,7 +118,7 @@ export class Ribbons {
   }
 }
 
-// 地面の印。type 0 星の落下点, 1 岩の落下点, 2 衝撃波, 3 影, 4 発射台の輪, 5 大岩の輪が届く範囲
+// 地面の印。type 0 星の落下点, 1 岩の落下点, 2 衝撃波, 3 影, 4 発射台の輪, 5 大岩の輪が届く範囲, 6 黒いトゲ
 export class Markers {
   constructor(scene, cap = 90) {
     this.cap = cap; this.n = 0;
@@ -149,6 +149,7 @@ export class Markers {
             c=mix(c,vec3(1.,.93,.8),clamp(ex,0.,1.)); a=max(a,ex*.95); }
           else if(vD.x<2.5){ a=ring(d,.93,.09)+smoothstep(.55,.93,d)*(1.-step(.93,d))*.35; solid=.5; }
           else if(vD.x<3.5){ a=1.-smoothstep(.25,1.,d); solid=1.; }
+          else if(vD.x>5.5){ float z=abs(fract(an/6.2832*9.+uT*.12)-.5)*2.; a=ring(d,.72+.22*z,.07)*(.55+.45*k)+(1.-smoothstep(0.,.75,d))*(.25+.4*k); solid=.8; } // 黒いトゲ: ぎざぎざの輪
           else if(vD.x>4.5){ float seg=step(.5,fract(an/6.2832*28.+uT*.25)); a=ring(d,.95,.025)*seg*.9+smoothstep(.6,.95,d)*(1.-step(.95,d))*.12; solid=.4; }
           else { float seg=step(.5,fract(an/6.2832*14.-uT*.12)); a=ring(d,.95,.05)*(.45+.55*seg)+ring(d,.80,.03)*.6+(1.-smoothstep(.0,.95,d))*.25*k
             + ring(d,fract(uT*.7),.06)*k*.8*(1.-step(1.,d)); solid=.25; }
@@ -211,6 +212,20 @@ export class Batch {
 }
 
 export const makeStars = (scene) => [[5, 0.5], [4, 0.36], [6, 0, true]].map((a) => { const b = new Batch(scene, starGeometry(...a), new THREE.MeshBasicMaterial({ vertexColors: true }), 70); b.mesh.castShadow = true; return b; });
+
+// 黒いトゲ: どこから見ても星に見える、とがった形。黒と紫の色が、根もとから先へ流れる
+export function makeThorns(scene) {
+  const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position, V = [], F = [], P = [], N = [], K = [], key = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < ico.count; i += 3) F.push([0, 1, 2].map((j) => { const v = new THREE.Vector3().fromBufferAttribute(ico, i + j).normalize(), k = v.toArray().map((q) => q.toFixed(2)).join(); if (!key.has(k)) { key.set(k, V.length); V.push(v); } return key.get(k); }));
+  const mid = F.map((f) => new THREE.Vector3().add(V[f[0]]).add(V[f[1]]).add(V[f[2]]).normalize().multiplyScalar(0.44));
+  V.forEach((v, i) => { const u = new THREE.Vector3(v.y, v.z, -v.x).cross(v).normalize(), w = new THREE.Vector3().crossVectors(v, u), c = F.map((f, j) => (f.includes(i) ? j : -1)).filter((j) => j >= 0).sort((p, q) => Math.atan2(mid[p].dot(w), mid[p].dot(u)) - Math.atan2(mid[q].dot(w), mid[q].dot(u))), tip = v.clone().multiplyScalar(1.12);
+    c.forEach((j, n) => { const q = mid[c[(n + 1) % c.length]], m = a.subVectors(mid[j], tip).cross(b.subVectors(q, tip)).normalize(); for (const [o, k] of [[tip, 1], [mid[j], 0], [q, 0]]) { P.push(o.x, o.y, o.z); N.push(m.x, m.y, m.z); K.push(k); } }); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 1));
+  const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } },
+    vertexShader: 'attribute float aK; varying float vK; varying vec3 vN; varying vec3 vP; varying float vI; void main(){ vK=aK; vP=position; mat4 m=viewMatrix*instanceMatrix; vN=normalize(mat3(m)*normal); vI=instanceMatrix[3].x*2.+instanceMatrix[3].z; gl_Position=projectionMatrix*m*vec4(position,1.); }',
+    fragmentShader: 'uniform float uT; varying float vK; varying vec3 vN; varying vec3 vP; varying float vI; void main(){ float w=.5+.5*sin(vK*3.4+vP.y*1.6-uT*4.5+vI); w=smoothstep(.1,.9,w); vec3 n=normalize(vN); float l=.55+.45*max(0.,dot(n,normalize(vec3(-.4,.8,.5)))); vec3 c=mix(vec3(.025,.012,.05),vec3(.56,.16,.95),w)*l; c+=vec3(.55,.3,.9)*pow(1.-abs(n.z),2.5)*.45; c+=vec3(.8,.55,1.)*smoothstep(.86,1.,vK)*.5; gl_FragColor=vec4(c,1.); }' });
+  const t = new Batch(scene, g, mat, 20); t.mesh.castShadow = true; return t;
+}
 
 export function makeRocks(scene) {
   const g = new THREE.IcosahedronGeometry(1, 1);

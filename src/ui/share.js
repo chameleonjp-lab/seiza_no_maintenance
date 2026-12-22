@@ -41,8 +41,8 @@ export function drawGrand(d) {
   box(218, 126, T('score'), N(d.score) + T('pts')); box(358, 116, T('tries'), T('triesN', { n: N(d.n) }));
   c.strokeStyle = gold(0, H); c.lineWidth = 10; c.strokeRect(5, 5, W - 10, H - 10); return cv;
 }
-export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'seiza-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });
-export const PAGE = 'https://chameleonjp.com/seiza_no_maintenance/'; // 公開先
+export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'hoshihiroi-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });
+export const PAGE = 'https://chameleonjp.com/usagi_no_hoshihiroi/'; // 公開先
 export function shareText(d) { if (d.grand) return [T('grandShare', { score: N(d.score), n: N(d.tries) }), PAGE].join('\n'); return [T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length }), PAGE].join('\n'); }
 export const xLink = (text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
 export function canSend(file) { try { return !!file && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] }); } catch { return false; } }
