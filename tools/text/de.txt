@@ -107,6 +107,41 @@ oL|Im 18. Jahrhundert vom Astronomen Lacaille am Südhimmel hinzugefügt.
 oR|Gehörte einst zum riesigen Schiff Argo, das Lacaille im 18. Jahrhundert in drei Teile teilte.
 endT|Alle 88 Sternbilder sind zu Hause
 endD|Zuletzt hast du den Hasen repariert. Heute Nacht leuchten alle Sternbilder, keines fehlt. Danke für deine Arbeit.
+dress|Umkleide
+dRabbit|Hase
+dRocket|Rakete
+dSound|Klänge
+w0|Alltagsschal
+w1|Mechaniker
+w2|Astronaut
+w3|Sternenzauberer
+w4|König der Nacht
+w5|Sternenhase
+r0|Alltagsrakete
+r1|Sternschnuppe
+r2|Kupferdampfer
+r3|Kristall
+r4|Sternenpalast
+t0|Standard
+t1|Klavier
+t2|Gitarre
+t3|Geige
+dLock|Ab {n} im Sternbuch
+dNext|Noch {n} bis zum nächsten Stück
+newWear|Neues Kostüm!
+newShip|Neue Rakete!
+newTone|Die Klänge gibt es jetzt auch als Klavier, Gitarre oder Geige.
+wearNow|Anziehen
+later|Später
+ten|10 auf einmal! +{n}
+hTen|Bring {m} Sterne auf einmal: +{n}
+rTen|10 auf einmal ×{n}
+grandTop|Sternbuch komplett!
+goldD|Ein Geschenk aller 88 Sternbilder: ein goldenes Kostüm.
+grandRank|Alle 88 geschafft
+tries|Versuche
+triesN|{n}
+grandShare|Ich habe alle 88 gefallenen Sternbilder repariert! Versuche: {n}, Punkte: {score}. #SternbildWerkstatt
 errGL|Das 3D-Bild kann nicht angezeigt werden. Bitte nimm einen neueren Browser.
 # Sagen
 uma|Die Mutter, die zur Bärin wurde|Der Götterkönig Zeus liebte die Nymphe Kallisto. Seine zornige Frau Hera verwandelte sie in eine Bärin. Zeus konnte das nicht rückgängig machen und hob sie zu den Sternen. Hera verzieh ihr nicht und verbot ihr das Bad im Meer. Darum gingen diese Sterne im alten Griechenland nie unter.

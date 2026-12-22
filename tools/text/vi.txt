@@ -107,6 +107,41 @@ oL|Do nhà thiên văn Lacaille thêm vào bầu trời phía nam ở thế kỷ
 oR|Từng là một phần của con tàu Argo khổng lồ, được Lacaille chia làm ba ở thế kỷ 18.
 endT|Cả 88 chòm sao đã về nhà
 endD|Chòm sao cuối cùng bạn sửa là Thỏ Rừng. Đêm nay mọi chòm sao đều tỏa sáng, không thiếu chòm nào. Cảm ơn bạn, người thợ sửa sao.
+dress|Thay đồ
+dRabbit|Thỏ
+dRocket|Tên lửa
+dSound|Âm thanh
+w0|Khăn quen thuộc
+w1|Thợ máy
+w2|Phi hành gia
+w3|Pháp sư sao
+w4|Vua bầu trời đêm
+w5|Thỏ Sao
+r0|Tên lửa quen thuộc
+r1|Sao băng
+r2|Tàu hơi nước đồng
+r3|Pha lê
+r4|Cung điện sao
+t0|Mặc định
+t1|Đàn piano
+t2|Đàn guitar
+t3|Đàn violin
+dLock|Mở khi Sách Sao có {n}
+dNext|Thêm {n} chòm sao để có đồ mới
+newWear|Trang phục mới!
+newShip|Tên lửa mới!
+newTone|Giờ hiệu ứng âm thanh có thể đổi sang piano, guitar hoặc violin.
+wearNow|Mặc vào
+later|Để sau
+ten|10 sao một lần! +{n}
+hTen|Mang {m} sao cùng lúc: +{n}
+rTen|10 sao một lần ×{n}
+grandTop|Sách Sao đã đủ!
+goldD|Quà của 88 chòm sao: một bộ trang phục vàng.
+grandRank|Đủ cả 88 chòm sao
+tries|Số lần thử
+triesN|{n}
+grandShare|Mình đã sửa xong cả 88 chòm sao bị rơi! Số lần thử: {n}, điểm: {score}. #TiemSuaChomSao
 errGL|Không thể hiển thị hình 3D. Hãy thử trình duyệt mới hơn.
 # truyền thuyết
 uma|Người mẹ hóa thành gấu|Thần Zeus, vua các vị thần, yêu tiên nữ Callisto. Vợ ông là Hera nổi giận và biến nàng thành gấu. Zeus không thể đảo ngược, nên đưa nàng lên thành sao. Hera vẫn không tha thứ, cấm gấu tắm biển. Vì vậy ở Hy Lạp xưa, những ngôi sao này không bao giờ lặn.

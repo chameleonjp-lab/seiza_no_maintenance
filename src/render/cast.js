@@ -3,6 +3,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { load, got, drop, skin, uT } from '../models/load.js';
 export const MAX_CAST = 15;
 const KEEP = 60, order = [];
+export const memory = { all: false }; // true の間は、読んだモデルを手放さない（88体の行進の時）
 // 先に読んでおく。使った順に60体まで残し、古いものから手放す
 export function want(id) { const i = order.indexOf(id); if (i >= 0) order.splice(i, 1); order.push(id); return load(id); }
 export const shape = (id) => { const g = got(id); return g && Object.values(g)[0]; };
@@ -31,7 +32,8 @@ export class Cast {
   }
   // 出る星座を決める。形がそろうまで待ち、並べるのは1こまに1つずつにして、止まって見えないようにする
   set(ids, tall) { this.clear(); this.ids = ids.slice(-MAX_CAST); this.tall = tall; this.plan = plan(this.ids.length, tall); this.age = this.wait = 0; this.speaker = -1; this.said = -1; this.nextTalk = 0; this.turn = 0; for (const id of this.ids) want(id); }
-  clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; for (let i = 0; order.length > KEEP && i < 60; i++) drop(order.shift()); }
+  clear() { for (const m of this.list) this.root.remove(m.g); this.list = []; this.ids = []; this.speaker = -1; this.root.visible = false; for (let i = 0; !memory.all && order.length > KEEP && i < 60; i++) drop(order.shift()); }
+  wave(on) { this.mat.userData.wave.value = on ? 1 : 0; } // 手（や、つばさ）をふる
   get ready() { return this.list.length >= this.ids.length; }
   prepare(dt = 0) {
     const i = this.list.length; if (this.ready) return true; const id = this.ids[i], geo = shape(id);
@@ -61,6 +63,7 @@ export class Cast {
     at.set(0, cy, Z0 - 0.5); pos.set(0, cy + Math.sin(tilt) * d, Z0 - 0.5 + Math.cos(tilt) * d); return [rect[0] + rect[2] / 2 - W / 2, rect[1] + rect[3] / 2 - H / 2];
   }
   headOf(i, v) { const m = this.list[i]; return m ? v.set(m.p[0], m.g.position.y + 1.2, m.p[2]) : null; }
+  pose(id, turn = 0.25) { this.studioCam.position.set(0, 0.99, 3.0); this.studioCam.lookAt(0, 0.53, 0); this.model.geometry = shape(id); this.model.rotation.y = turn; this.model.scale.setScalar(1); this.studioCam.aspect = 1; this.studioCam.fov = 26; this.studioCam.updateProjectionMatrix(); }
   // 1体だけを、図鑑や共有画像のために写す。形がまだ読めていなければ false
   shoot(renderer, id, turn, x, y, w, h, near = 3.1, bg = 0x1a2866, sq = 0) {
     const geo = shape(id); if (!geo) return false;

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>ロケット（確認用）</title><style>body{margin:0;background:#1b2150}canvas{display:block}</style><body><script type="module">
+import * as THREE from '../vendor/three/three.module.js';
+import { Rocket } from '../src/render/rocket.js';
+import { envOf } from '../src/models/load.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), S = 380, H = 520, ids = ['r0', 'r1', 'r2', 'r3', 'r4']; r.setSize(S * 5, H * 2); r.setScissorTest(true); r.setClearColor(0x3a3f86); document.body.append(r.domElement);
+const env = envOf(r); r.setRenderTarget(null); const cam = new THREE.PerspectiveCamera(28, S / H, 0.1, 60);
+for (const [i, id] of ids.entries()) { const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0x8fb0ff, 0x2a3a5c, 1.5)); const d = new THREE.DirectionalLight(0xcfe0ff, 2); d.position.set(-5.5, 11, 5.5); sc.add(d); const b = new Rocket(sc, env, id); await b.worn; b.update(0.016, 1, 0.5, 0); b.root.position.set(0, 0, 0); for (const j of [0, 1]) { b.root.rotation.y = j ? 0.8 : 0; const x = i * S, y = (1 - j) * H; cam.position.set(0, j ? 4.2 : 2.6, 10.2); cam.lookAt(0, 1.98, 0); r.setViewport(x, y, S, H); r.setScissor(x, y, S, H); r.render(sc, cam); } }
+window.__miss = []; window.__ok = 1;
+</script>

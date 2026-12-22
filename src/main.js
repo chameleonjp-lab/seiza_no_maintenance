@@ -1,11 +1,14 @@
 import * as THREE from '../vendor/three/three.module.js';
-import { Sim, MAX_TAIL, PAD, loadPoints } from './core/sim.js';
-import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, inSeason } from './core/nights.js';
+import { Sim, MAX_TAIL, TEN_BONUS, PAD, loadPoints } from './core/sim.js';
+import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, IDS, inSeason } from './core/nights.js';
+import { news, TONE_AT } from './core/wardrobe.js';
+import { levelOf, TOP } from './audio/fanfare.js';
 import { SKY } from './core/stars.js';
 import { World, ROCKET, JARS } from './render/world.js';
 import { Rocket } from './render/rocket.js';
 import { Rabbit } from './render/rabbit.js';
 import { Cast, want, shape } from './render/cast.js';
+import { Parade } from './render/parade.js';
 import { envOf } from './models/load.js';
 import { Glows, Ribbons, Markers, makeStars, makeRocks } from './render/fx.js';
 import { Sound } from './audio/audio.js';
@@ -14,6 +17,7 @@ import { Save } from './core/save.js';
 import { LANGS, detect, load, lang, T, N, consName, legend } from './i18n/i18n.js';
 import { svg, starCol, mix } from './render/chart.js';
 import { Book } from './ui/book.js';
+import { Closet, picture } from './ui/closet.js';
 import * as Share from './ui/share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +30,7 @@ const WHITE = [1, 0.97, 0.88], RED = [1, 0.3, 0.2], GOLD = [1, 0.82, 0.36], SHAD
 const RANK_COLS = [['#a9bbe0'], ['#7fe3c0'], ['#74c9ff'], ['#c9a0ff', '#8fb4ff'], ['#ffe08a', '#ffb347'], ['#ff9ab8', '#ffe08a', '#8fe8c8', '#8fc4ff']];
 
 const save = new Save();
-const sound = new Sound(save.data.muted);
+const sound = new Sound(save.data.muted); sound.kind = save.data.tone;
 
 // ---- 描画の準備 ----
 let renderer;
@@ -36,7 +40,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, p
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
 const env = envOf(renderer); renderer.setRenderTarget(null);
-const world = new World(scene), rocket = new Rocket(scene), rabbit = new Rabbit(scene, env), cast = new Cast(scene, env);
+const world = new World(scene), rocket = new Rocket(scene, env, save.data.ship), rabbit = new Rabbit(scene, env, save.data.wear), cast = new Cast(scene, env), parade = new Parade(scene);
 const glows = new Glows(scene), ribbons = new Ribbons(scene), marks = new Markers(scene), stars = makeStars(scene), rocks = makeRocks(scene);
 const input = new Input($('touch'), $('stick')), book = new Book(save, sound);
 
@@ -101,22 +105,23 @@ function hint(text) { const h = $('hint'); if (text) { if (h.dataset.x !== text)
 const buzz = (p) => { if (!save.data.muted) try { navigator.vibrate?.(p); } catch { /* 振動なし */ } };
 
 // ---- 進行 ----
-function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; liftT = -1; card = null; cast.clear(); offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); artMesh.visible = false; $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
+function clearView() { trail = []; tailView = []; flying = []; debris = []; jars = [[], [], []]; glows.parts = []; cine = null; cineQ = []; liftT = -1; card = null; cast.clear(); cast.wave(false); parade.free(); gr = null; rocket.outer.rotation.y = 0; offX = offY = 0; camera.clearViewOffset(); hushSay(); rocket.reset(); artMesh.visible = false; $('cine').className = ''; $('card').classList.remove('on'); $('veil').classList.remove('on'); }
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
   sim = new Sim(save.data.season, new Set(Object.keys(save.data.book))); clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
   power = flash = shake = freeze = wait = slowmo = 0; ready = 1.5; mode = 'ready'; setScreen('play');
-  for (const id of ['result', 'paused', 'books', 'page', 'sharing', 'ending']) $(id).hidden = true;
+  for (const id of ['result', 'paused', 'books', 'page', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true;
   world.setTheme(sim.season.id); sound.season(SEASONS.indexOf(sim.season)); sound.hot = false; sim.cons.forEach((c) => tex(c.id));
   $('score').textContent = '0'; $('time').textContent = START_TIME; document.querySelector('.time').classList.remove('last'); hint('');
   drawHud(); input.reset(); input.used = { move: false, jump: false }; input.enabled = true; banner(T('ready')); sound.ready(); document.activeElement?.blur?.();
 }
 function toTitle() {
   token++; mode = 'title'; setScreen('title'); input.enabled = false; input.reset(); sound.stopMusic(); sound.hold(false); clearView(); hint(''); wait = 0;
-  sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); $('result').hidden = $('paused').hidden = $('sharing').hidden = true; titleInfo(); camSet = false;
+  sim = new Sim(save.data.season); world.setTheme(SEASONS[save.data.season].id); for (const id of ['result', 'paused', 'sharing', 'unlock', 'grand', 'closet']) $(id).hidden = true; titleInfo(); camSet = false;
 }
 function titleInfo() {
   $('bookn').textContent = `${save.count}/${TOTAL}`; $('titlebest').textContent = save.data.best ? T('best', { n: N(save.data.best) }) : '';
+  $('dress').classList.toggle('new', ['wear', 'ship', 'tone'].some((k) => closet.fresh(k)));
   if (save.data.season === 5 && !save.has(LAST) && save.count < TOTAL - 1) save.data.season = 0;
   const all = save.count >= TOTAL - 1;
   $('seasons').setAttribute('aria-label', T('seasonPick'));
@@ -128,7 +133,9 @@ function titleInfo() {
 }
 function pause() { if ((mode !== 'play' && mode !== 'ready') || !$('paused').hidden) return; $('paused').hidden = false; input.enabled = false; input.reset(); sound.hold(true); $('resume').focus({ preventScroll: true }); }
 function resume() { $('paused').hidden = true; input.enabled = true; wait = 0.8; banner(T('cont')); document.activeElement?.blur?.(); last = performance.now(); }
+const grandDue = () => save.count >= TOTAL && !save.data.grand; // 88種類がそろって、まだお祝いを見ていない
 function finish() {
+  if (grandDue()) parade.prepare([...FRONT, ...IDS.filter((id) => !FRONT.includes(id))]);
   mode = 'end'; endT = 0; input.enabled = false; input.reset(); hint(''); sound.stopMusic(); sound.end();
   for (const s of sim.stars) if (s.st === 'fall' || s.st === 'ground' || s.st === 'arc') { glows.burst(s.x, s.y, s.z, 6, 2, SLOTS[s.c].col, { g: -1 }); s.st = 'wait'; s.cool = 1e9; }
   for (const r of sim.rocks) glows.burst(r.x, r.y, r.z, 8, 3, [1, 0.5, 0.3], { g: -1 });
@@ -150,9 +157,7 @@ function cineStart() {
   cine = cineQ.shift(); liftT = -1; rocket.reset(); rocket.pop = 1; const C = $('cine'); C.className = 'show'; C.style.setProperty('--c', SLOTS[cine.c].css); tex(cine.id); want(cine.id);
   $('cineTop').textContent = T('fixed'); $('cineName').textContent = consName(cine.id); $('cineLead').textContent = legend(cine.id)?.[0] || ''; $('cinePlus').textContent = T('plus', { n: BONUS_TIME });
   document.body.classList.add('incine'); hint(''); sound.duck(0.16); const k = 1 / cine.speed; sound.launch({ fire: AT.fire * k, up: AT.up * k, burst: AT.burst * k, name: AT.name * k }, cine.n, true);
-  if (cine.id === LAST && !save.data.ending) endingDue = true;
 }
-let endingDue = false;
 function cineEnd() {
   addTime(); cine = null; rocket.reset(); artMesh.visible = false; $('cine').className = ''; flying = flying.filter((f) => f.to !== 'rocket');
   if (cineQ.length) { cineStart(); return; }
@@ -178,15 +183,59 @@ function medal(rank) {
   const leaf = rank >= 3 ? Array.from({ length: 7 }, (_, i) => [-1, 1].map((s) => { const a = 100 + i * 19, x = 50 + s * Math.sin((a * Math.PI) / 180) * 45, y = 50 - Math.cos((a * Math.PI) / 180) * 45; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7.5" transform="rotate(${s * (a - 62)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('')).join('') : '';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">${c.map((v, i) => `<stop offset="${c.length > 1 ? i / (c.length - 1) : 0}" stop-color="${v}"/>`).join('')}</linearGradient></defs><g fill="url(#mg)" opacity=".85">${leaf}</g><polygon points="${P}" fill="url(#mg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="50" r="17" fill="#17235c"/><path d="M50 37q9 8 7 21H43q-2-13 7-21z" fill="#fbf3e4"/><path d="M50 37q4 4 5.600 9H44.400q1.600-5 5.600-9zM43 53l-5 9 6-2zM57 53l5 9-6-2z" fill="#e2544a"/><circle cx="50" cy="50.500" r="2.800" fill="#6bd0ff"/></svg>`;
 }
+// ---- 88の星座がそろった時のお祝い（1: 空の行進 → 2: 星うさぎ → 3: 専用の結果） ----
+const FRONT = ['lep', 'vir', 'ori', 'cyg', 'gem', 'peg', 'leo'], GOLD_AT = 2.1; // 手前で手をふる7体, 金色になるまでの秒
+let gr = null;
+function grandStart() {
+  mode = 'grand'; gr = { stage: 1, age: 0, fire: 0, hit: 0 }; setScreen('result'); hint(''); $('grand').hidden = false; $('grand').className = 'screen one'; grandWords();
+  cast.set(FRONT, W < H); cast.wave(true); gr.hit = sound.grand(); flash = 1; again($('veil')); buzz([40, 40, 40, 40, 120]); again($('gkick').parentElement);
+}
+function grandWords() { if (!gr) return; const a = gr.stage === 1; $('gkick').textContent = T(a ? 'grandTop' : 'newWear'); $('gname').textContent = T(a ? 'endT' : 'w5'); $('glead').textContent = T(a ? 'endD' : 'goldD'); }
+function grandTap() {
+  if (!gr || gr.age < (gr.stage === 1 ? 2.2 : GOLD_AT + 1.8)) return;
+  if (gr.stage === 1) { gr = { stage: 2, age: 0, fire: 0 }; sound.skip(); parade.mesh.visible = false; cast.clear(); cast.wave(false); $('grand').className = 'screen two'; grandWords(); sound.golden(GOLD_AT); again($('veil')); camSet = false; }
+  else { $('grand').hidden = true; sound.skip(); parade.free(); gr = null; cast.set(sim.launches, W < H); showResult(true); }
+}
+function grandFrame(raw) {
+  const b = gr.age; gr.age += raw; const a = gr.age, hero = sim.player;
+  if (gr.stage === 1) {
+    parade.bake(renderer, cast); cast.update(raw, t, { land: castHooks.land, say() {} }); if (rabbit.cheer <= 0 && Math.random() < raw * 1.2) { if (Math.random() < 0.5) rabbit.wave = 1.6; else rabbit.cheer = 0.9; }
+    if (a > 0.5 && (gr.fire -= raw) <= 0) { firework(); gr.fire = a < gr.hit + 2 ? 0.28 : 0.9; } if (b < gr.hit && a >= gr.hit) { flash = 1.4; confetti(30); } if (b < 0.2 && a >= 0.2) confetti(22); return;
+  }
+  const u = parade.rays.material.uniforms; if (a < GOLD_AT) { // 光が集まる
+    const k = a / GOLD_AT; shake = Math.max(shake, k * 0.12); rabbit.kick(Math.sin(a * 40) * k * 1.4); u.uA.value = k * k * 0.35; for (let i = 0; i < 2 + k * 3; i++) { const q = Math.random() * 6.283, r = 2 + Math.random() * 2.4; glows.spark({ x: hero.x + Math.cos(q) * r, y: 1 + Math.sin(q) * r * 0.8, z: hero.z + 0.3, vx: -Math.cos(q) * r * 2 - Math.sin(q) * 2, vy: -Math.sin(q) * r * 1.6, vz: 0, size: 0.35 + Math.random() * 0.4, life: 0.5, col: i % 3 ? GOLD : WHITE, kind: i % 2 }); }
+  } else {
+    if (b < GOLD_AT) { save.data.wear = 'w5'; save.store(); rabbit.wear('w5'); flash = 2.4; shake = 0.9; again($('veil')); again($('gkick').parentElement); $('grand').classList.add('name'); buzz([80, 40, 200]); rabbit.cheer = 2.2; rabbit.flip = 1; rabbit.kick(6); for (let i = 0; i < 150; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), v = 4 + Math.random() * 9; glows.spark({ x: hero.x, y: 1.1, z: hero.z, vx: Math.sin(e) * Math.cos(q) * v, vy: Math.cos(e) * v + 2, vz: Math.sin(e) * Math.sin(q) * v, g: 5, drag: 1.3, size: 0.4 + Math.random() * 0.6, life: 1 + Math.random() * 1.3, col: i % 4 ? GOLD : WHITE, kind: i % 2 }); } confetti(30); }
+    u.uA.value += (1 - u.uA.value) * (1 - Math.exp(-5 * raw)); if ((gr.fire -= raw) <= 0) { firework(); gr.fire = a < GOLD_AT + 5 ? 0.22 : 0.7; } if (rabbit.cheer <= 0 && rabbit.wave <= 0 && a > GOLD_AT + 3) { if (Math.random() < 0.5) rabbit.wave = 1.8; else rabbit.cheer = 1.2; }
+    if (Math.random() < raw * 26) { const q = Math.random() * 6.283; glows.spark({ x: hero.x + Math.cos(q) * 0.8, y: 0.2 + Math.random() * 2, z: hero.z + Math.sin(q) * 0.8, vy: 0.7, size: 0.4, life: 0.9, col: GOLD, kind: 1 }); }
+  }
+  parade.rays.visible = true; parade.rays.scale.setScalar(13); parade.rays.position.set(hero.x, 1.3, hero.z - 1.3); parade.rays.quaternion.copy(camera.quaternion);
+}
+// ---- 新しい着替えの知らせ ----
+let gifts = [];
+function giftNext() {
+  const g = gifts.shift(); $('unlock').hidden = !g; if (!g) return; const tone = g.at === TONE_AT; sound.best(); $('unlock').dataset.kind = g.kind; $('unlock').dataset.id = g.id; $('unimg').src = picture(g.id); giftWords(); again($('unlock').querySelector('.panel')); $('unnote').hidden = !tone; $('unwear').focus({ preventScroll: true });
+}
+function giftWords() { const { kind, id } = $('unlock').dataset; if (!id) return; $('unT').textContent = T(kind === 'wear' ? 'newWear' : 'newShip'); $('unname').textContent = T(id); $('unnote').textContent = T('newTone'); }
+function pick(kind, id) {
+  save.data[kind] = id; save.store(); if (kind === 'tone') { sound.kind = id; sound.sample(); return; } sound.dress();
+  const at = kind === 'wear' ? [sim.player.x, 1.1, sim.player.z, 0.9] : [ROCKET.x, 2.4, ROCKET.z, 1.5]; (kind === 'wear' ? rabbit : rocket).wear(id).then((ok) => { if (!ok) return; if (kind === 'wear') { rabbit.kick(4); rabbit.cheer = 0.7; } else rocket.pop = 0.35; for (let i = 0; i < 44; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5; glows.spark({ x: at[0] + Math.cos(a) * at[3], y: at[1] + (Math.random() - 0.5) * at[3] * 1.8, z: at[2] + Math.sin(a) * at[3], vx: Math.cos(a) * v, vy: 1 + Math.random() * 2, vz: Math.sin(a) * v, g: 3, drag: 1.4, size: 0.3 + Math.random() * 0.4, life: 0.6 + Math.random() * 0.6, col: CONF[i % 5], kind: i % 2 }); } });
+}
+const closet = new Closet(save, { pick, tab: () => { sound.ui(); $('dname').textContent = ''; } });
+function openCloset() { mode = 'closet'; setScreen('closet'); clearView(); closet.show(); }
+function closeCloset() { sound.ui(); toTitle(); }
+
 const INTRO_TALK = 2.9; // 全員がおりてから、結果の札が出るまでの秒
-function showResult() {
+function showResult(grand = false) {
   mode = 'result'; setScreen('result'); document.body.classList.remove('incine');
   const s = sim.score, prev = save.data.best, made = [...sim.launches];
   save.data.plays++; save.data.best = Math.max(prev, s); save.data.most = Math.max(save.data.most, made.length); save.store();
-  res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, thumbs: null, n: ++token, stage: -1, intro: 0, ticks: 0 };
+  res = { score: s, prev, rank: rankOf(s), made, isBest: s > prev && s > 0, stats: sim.stats, file: null, thumbs: null, n: ++token, stage: -1, intro: 0, ticks: 0, grand, tries: save.data.plays, level: levelOf(s), fan: 0, hit: 0, fire: 0 };
+  if (grand) save.data.grand = true;
+  gifts = news(save.data.told, save.count).filter((g) => g.at < TOTAL); save.data.told = save.count; save.store();
   $('result').classList.add('wait'); $('result').hidden = false; $('result').scrollTop = 0; $('retry').disabled = true; $('share').disabled = true; resT = 0; $('total').textContent = '0'; resultText();
-  for (const q of ['medal', 'rank', 'newbest', 'nextgoal']) $(q).classList.remove('on'); $('result').dataset.rank = res.rank; $('result').classList.remove('done');
-  if (made.length) { sound.thanks(); again($('thanks')); } else openCard();
+  for (const q of ['medal', 'rank', 'newbest', 'nextgoal']) $(q).classList.remove('on'); $('result').dataset.rank = grand ? 5 : res.rank; $('result').classList.remove('done'); $('result').classList.toggle('grand', grand); $('result').style.setProperty('--lv', (grand ? 1 : res.level / TOP).toFixed(3));
+  if (made.length && !grand) { sound.thanks(); again($('thanks')); } else openCard();
 }
 // お礼の場面のあと、結果の札を出す
 function openCard() { if (!res || res.stage !== -1) return; res.stage = 0; resT = 0; $('result').classList.remove('wait'); $('thanks').classList.remove('on'); }
@@ -199,7 +248,7 @@ const castHooks = {
 };
 function castFrame(raw) {
   cast.update(raw, t, castHooks);
-  if (reply > 0 && (reply -= raw) <= 0) { const k = cast.said % 3; if (k === 0) rabbit.bow = 1.3; else if (k === 1) rabbit.wave = 1.2; else rabbit.cheer = 0.7; }
+  if (reply > 0 && (reply -= raw) <= 0) { const k = shotDue ? 1 : cast.said % 3; if (k === 0) rabbit.bow = 1.3; else if (k === 1) rabbit.wave = 1.2; else rabbit.cheer = 0.7; }
   if (sayT > 0 && (sayT -= raw) <= 0) $('say').classList.remove('on');
   if (sayI >= 0 && sayT > 0 && cast.headOf(sayI, v3)) {
     v3.project(camera); const b = $('say'), hw = b.offsetWidth / 2, x = (v3.x * 0.5 + 0.5) * W, px = clamp(x, hw + 8, W - hw - 8), py = Math.max(b.offsetHeight + 14, (-v3.y * 0.5 + 0.5) * H - 6);
@@ -209,32 +258,46 @@ function castFrame(raw) {
 let offX = 0, offY = 0;
 // 札が出る前は画面いっぱい、出た後は空いている所（縦長なら札の上、横長なら札の左）に全員を写す
 function castCamera(raw) {
+  if (mode === 'closet') { closetCamera(raw); return; } if (mode === 'grand') { grandCamera(raw); return; }
   const wide = W > H, b = $('result').querySelector('.card').getBoundingClientRect(), rect = res.stage < 0 ? [W * 0.05, H * (wide ? 0.2 : 0.24), W * 0.9, H * (wide ? 0.72 : 0.56)] : wide ? [14, H * 0.2, b.left - 28, H * 0.74] : [10, 62, W - 20, Math.max(90, b.top - 78)];
-  const [x, y] = cast.frame(camera, rect, W, H, wantPos, wantAt), k = 1 - Math.exp(-3.2 * raw); offX += (x - offX) * k; offY += (y - offY) * k;
+  slide(cast.frame(camera, rect, W, H, wantPos, wantAt), raw);
+}
+function slide([x, y], raw) { const k = camSet ? 1 - Math.exp(-3.2 * raw) : 1; offX += (x - offX) * k; offY += (y - offY) * k; }
+// 画面の枠に、中心 (cx,cy,cz)・大きさ (w,h) のものを写す
+function frameBox(rect, cx, cy, cz, w, h, tilt) { const tv = Math.tan((camera.fov * Math.PI) / 360), d = Math.max((h * H) / (2 * tv * rect[3]), (w * H) / (2 * tv * rect[2])); wantAt.set(cx, cy, cz); wantPos.set(cx, cy + Math.sin(tilt) * d, cz + Math.cos(tilt) * d); return [rect[0] + rect[2] / 2 - W / 2, rect[1] + rect[3] / 2 - H / 2]; }
+function closetCamera(raw) {
+  const b = $('closet').querySelector('.panel').getBoundingClientRect(), wide = W > H, rect = wide ? [10, 60, b.left - 24, H - 84] : [10, 74, W - 20, Math.max(80, b.top - 96)];
+  slide(closet.kind === 'ship' ? frameBox(rect, 0.42, 2.5, ROCKET.z, 5, 5.1, 0.03) : frameBox(rect, 0, 1.03, 1.2, 2.3, 2.5, 0.1), raw);
+}
+function grandCamera(raw) {
+  const wide = W > H; if (gr.stage === 2) { slide(frameBox([W * 0.05, H * (wide ? 0.3 : 0.28), W * 0.9, H * (wide ? 0.6 : 0.5)], sim.player.x, 1.05, sim.player.z, 2.9, 2.6, 0.02), raw); return; }
+  slide(cast.frame(camera, wide ? [W * 0.2, H * 0.53, W * 0.6, H * 0.41] : [W * 0.04, H * 0.58, W * 0.92, H * 0.29], W, H, wantPos, wantAt), raw);
 }
 function resultText() {
-  if (!res) return; const { rank, score, prev, stats: q, made } = res, c = RANK_COLS[rank];
-  $('rank').textContent = T(`rank${rank}`); $('rank').style.backgroundImage = `linear-gradient(90deg,${c.length > 1 ? c.join() : `${c[0]},${c[0]}`})`; $('medal').innerHTML = medal(rank);
+  if (!res) return; const { rank, score, prev, stats: q, made } = res, c = RANK_COLS[res.grand ? 5 : rank];
+  $('crown').hidden = !res.grand; $('crown').textContent = res.grand ? T('grandRank') : '';
+  $('rank').textContent = T(`rank${rank}`); $('rank').style.backgroundImage = `linear-gradient(90deg,${c.length > 1 ? c.join() : `${c[0]},${c[0]}`})`; $('medal').innerHTML = medal(res.grand ? 5 : rank);
   $('nextgoal').textContent = rank < RANKS.length - 1 ? T('rankNext', { n: N(RANKS[rank + 1] - score), r: T(`rank${rank + 1}`) }) : T('rankMax');
   $('newbest').textContent = prev && res.isBest ? T('newBestD', { n: N(score - prev) }) : T('newBest');
-  if (!res.isBest && prev) $('nextgoal').textContent += `  ${T('best', { n: N(prev) })}`;
-  $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load], [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
+  if (res.grand) $('nextgoal').textContent = `${T('tries')}  ${T('triesN', { n: N(res.tries) })}`; else if (!res.isBest && prev) $('nextgoal').textContent += `  ${T('best', { n: N(prev) })}`;
+  $('break').replaceChildren(...[[T('rPick', { n: q.stars }), q.pick], [T('rLoad'), q.load - q.tens * TEN_BONUS], ...(q.tens ? [[T('rTen', { n: q.tens }), q.tens * TEN_BONUS]] : []), [T('rLaunch', { n: made.length }), q.launch], [T('rExtra', { n: q.near }), q.extra]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', N(b))]));
   $('made').replaceChildren(...(made.length ? made.map((id) => { const b = el('button', book.fresh.has(id) ? 'new' : ''); if (res.thumbs && !res.lack.has(id)) { const c = el('canvas'), k = made.indexOf(id); c.width = 150; c.height = 105; c.getContext('2d').drawImage(res.thumbs, (k % 8) * 150, Math.floor(k / 8) * 105, 150, 105, 0, 0, 150, 105); b.append(c); } else b.innerHTML = svg(id); b.append(el('span', '', consName(id))); b.onclick = () => { sound.ui(); book.show(id, made); }; return b; }) : [el('p', '', T('rNone'))]));
 }
 function resultFrame(raw) {
-  castFrame(raw); if (res.stage < 0) { if (!cast.ready) return; res.intro += raw; if (res.intro > cast.arrived + INTRO_TALK) openCard(); return; }
+  castFrame(raw); if (res.stage < 0) { if (res.grand) { openCard(); return; } if (!cast.ready) return; res.intro += raw; if (res.intro > cast.arrived + INTRO_TALK) openCard(); return; }
   resT += raw; const k = clamp((resT - 0.35) / 1.25, 0, 1), e = 1 - Math.pow(1 - k, 2.2);
   $('total').textContent = N(Math.round(res.score * e)); const tk = Math.floor(k * 14); if (tk > res.ticks && k < 1) { res.ticks = tk; sound.count(k); }
   if (res.stage === 0 && k >= 1) { // 称号が決まる
-    res.stage = 1; $('medal').classList.add('on'); $('rank').classList.add('on'); $('nextgoal').classList.add('on'); $('result').classList.add('done'); sound.fanfare(res.rank); shake = 0.12 + res.rank * 0.05; flash = 0.3 + res.rank * 0.2; buzz(res.rank > 2 ? [30, 40, 30, 40, 90] : 25); confetti(res.rank); makeCard();
+    res.stage = 1; $('medal').classList.add('on'); $('rank').classList.add('on'); $('nextgoal').classList.add('on'); $('result').classList.add('done'); const lv = (res.lv = res.grand ? TOP : res.level), q = sound.fanfare(res.grand ? 15000 : res.score); res.fan = resT; res.hit = q.hit; res.len = q.len; shake = 0.1 + lv * 0.012; flash = 0.25 + lv * 0.045; buzz(lv > 9 ? [30, 40, 30, 40, 90] : 25); confetti(lv); makeCard();
   }
-  if (res.stage === 1 && resT > 2.1) { res.stage = 2; $('retry').disabled = false; if (res.isBest) $('newbest').classList.add('on'); if (endingDue) { endingDue = false; save.data.ending = true; save.store(); $('endart').innerHTML = svg(LAST); $('ending').hidden = false; } }
-  // 上の称号ほど、花火が長く続く
-  if (res.rank >= 3 && resT > 1.8 && resT < 3 + res.rank * 1.6 && Math.random() < raw * (res.rank - 1)) firework();
+  if (res.stage === 1 && resT > 2.1) { res.stage = 2; $('retry').disabled = false; if (res.isBest) $('newbest').classList.add('on'); giftNext(); }
+  // 500点ごとに、紙ふぶきと花火が増える。ファンファーレの最後の一打で、もう一度はじける
+  if (res.stage >= 1) { const a = resT - res.fan, lv = res.lv; if (a >= res.hit && !res.boom) { res.boom = 1; flash = Math.max(flash, 0.15 + lv * 0.04); shake = Math.max(shake, lv * 0.012); confetti(lv * 1.3); for (let i = 0; i < Math.floor((lv - 2) / 4); i++) firework(); }
+    if (lv >= 4 && a > 0.4 && a < res.len + lv * 0.12 && (res.fire -= raw) <= 0) { firework(); res.fire = 1.5 / (1 + lv * 0.16); } }
 }
 const CONF = [[1, 0.82, 0.36], [0.42, 0.82, 1], [1, 0.52, 0.72], [0.55, 0.95, 0.75], [0.8, 0.65, 1]];
 function skyPoint(u, v, d) { const tv = Math.tan((camera.fov * Math.PI) / 360) * d; return v3.set((u - (2 * offX) / W) * tv * camera.aspect, (v + (2 * offY) / H) * tv, -d).applyMatrix4(camera.matrixWorld); }
-function confetti(rank) { if (rank < 1) return; const n = 20 + rank * 26; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, p = skyPoint(s * (1 + Math.random() * 0.15), -0.35 + Math.random() * 0.9, 14), ox = p.x, oy = p.y, oz = p.z; glows.spark({ x: ox, y: oy, z: oz, vx: -s * (2 + Math.random() * 6), vy: 5 + Math.random() * 8, vz: (Math.random() - 0.5) * 3, g: 6, drag: 0.9, size: 0.3 + Math.random() * 0.45, life: 1.8 + Math.random() * 1.4, col: CONF[i % 5], kind: i % 3 ? 1 : 0 }); } }
+function confetti(lv) { const n = Math.min(260, 8 + Math.round(lv * 7)); for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, p = skyPoint(s * (1 + Math.random() * 0.15), -0.35 + Math.random() * 0.9, 14), ox = p.x, oy = p.y, oz = p.z; glows.spark({ x: ox, y: oy, z: oz, vx: -s * (2 + Math.random() * 6), vy: 5 + Math.random() * 8, vz: (Math.random() - 0.5) * 3, g: 6, drag: 0.9, size: 0.3 + Math.random() * 0.45, life: 1.8 + Math.random() * 1.4, col: CONF[i % 5], kind: i % 3 ? 1 : 0 }); } }
 function firework() { const p = skyPoint((Math.random() - 0.5) * 1.6, 0.25 + Math.random() * 0.6, 30), q = [p.x, p.y, p.z], c = CONF[Math.floor(Math.random() * 5)]; glows.spark({ x: q[0], y: q[1], z: q[2], size: 9, life: 0.3, col: c }); for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 7 + Math.random() * 2; glows.spark({ x: q[0], y: q[1], z: q[2], vx: Math.sin(e) * Math.cos(a) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(a) * s, g: 3, drag: 1.5, size: 1.1, life: 1.1 + Math.random() * 0.5, col: c, kind: 1 }); } sound.hiss(sound.now, 0.5, 0.12, 900, { to: 200 }); }
 
 // ---- 共有 ----
@@ -246,7 +309,7 @@ function takeShot() {
   let shot = null, thumbs = null; const lack = new Set(), copy = () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c; };
   try {
     renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); camera.clearViewOffset(); lens(1200, 630, 1); hide.forEach((m) => (m.visible = false));
-    const [x, y] = cast.frame(camera, [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
+    const [x, y] = cast.frame(camera, res.grand ? [30, 100, 540, 385] : [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
     if (res.made.length) { res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95) || lack.add(id)); thumbs = copy(); }
   } catch { shot = null; }
   hide.forEach((m) => (m.visible = true)); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
@@ -254,7 +317,7 @@ function takeShot() {
 }
 async function buildCard() { // 言語を変えた時も作り直す。古い結果の画像は使わない
   if (!res) return; const r = res, tag = (r.tag = {}); $('share').disabled = true;
-  const f = await Share.toFile(Share.drawCard({ score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
+  const f = await Share.toFile(r.grand ? Share.drawGrand({ score: r.score, n: r.tries, shot: r.shot, ids: IDS }) : Share.drawCard({ score: r.score, rank: r.rank, made: r.made, shot: r.shot, thumbs: r.thumbs, lack: r.lack, cols: RANK_COLS[r.rank] }));
   if (r !== res || r.tag !== tag) return; r.file = f; $('share').disabled = false;
 }
 async function share() {
@@ -297,7 +360,8 @@ function handle(e) {
     case 'load': {
       sound.load(e.n); flash = Math.max(flash, 0.6); rabbit.cheer = 0.6; buzz(25);
       e.stars.forEach((s, i) => { const v = tailView[i] || sim.player; flying.push({ x0: v.x, y0: v.y + 0.01, z0: v.z, x: v.x, y: v.y, z: v.z, c: s.c, to: 'jar', age: -i * 0.045, dur: 0.5 }); }); tailView = [];
-      pop(`+${N(e.pts)}`, sim.player.x, sim.player.y + 2.2, sim.player.z, '#ffe28a', 20 + Math.min(12, e.n * 1.5)); break;
+      pop(`+${N(e.pts)}`, sim.player.x, sim.player.y + 2.2, sim.player.z, '#ffe28a', 20 + Math.min(12, e.n * 1.5));
+      if (e.ten) { sound.ten(); flash = Math.max(flash, 1); shake = Math.max(shake, 0.2); rabbit.cheer = 1.1; buzz([30, 30, 60]); banner(T('ten', { n: N(TEN_BONUS) }), '#ffe28a'); glows.burst(PAD.x, 0.6, PAD.z, 46, 7, GOLD, { size: 0.5, life: 0.9 }); } break;
     }
     case 'launch': launchStart(e); break;
     case 'season': seasonDue = e.id; sound.season(SEASONS.findIndex((s) => s.id === e.id)); break;
@@ -314,6 +378,7 @@ function hints() {
   if (mode !== 'play' || cine) { hint(''); return; }
   const n = save.data.plays, big = sim.rocks.some((r) => r.big) || sim.shocks.length;
   if (big && n < 4 && !sim.stats.jumpedRing) { hint(T('hBig')); return; }
+  if (n < 8 && sim.tail.length >= 6 && sim.tail.length < MAX_TAIL && sim.stats.load && !sim.stats.tens) { hint(T('hTen', { m: MAX_TAIL, n: TEN_BONUS })); return; }
   if (n >= 3) { hint(''); return; }
   if (!input.used.move && sim.t > 0.4) hint(T(touchy ? 'hMoveT' : 'hMoveK'));
   else if (sim.tail.length >= 5 && !sim.stats.load) hint(T('hRocket'));
@@ -386,6 +451,12 @@ function rocketFx(dt) {
   smokeAt += dt; while (smokeAt > 0.012) { smokeAt -= 0.012; const a = Math.random() * 6.283, s = h < 2 ? 3.4 : 0.6; glows.spark({ x: ROCKET.x + Math.cos(a) * 0.3, y: Math.max(0.35, y - 0.3), z: ROCKET.z + Math.sin(a) * 0.3, vx: Math.cos(a) * s, vy: h < 2 ? 0.5 : -2, vz: Math.sin(a) * s, size: 1.5 + Math.random() * 1.1, life: 0.7 + Math.random() * 0.5, drag: 1.6, col: h < 2 ? [0.5, 0.42, 0.42] : [0.55, 0.38, 0.26], a: 0.34 }); }
   return clamp(k / burst, 0, 1);
 }
+// 88の星座の行進。画面の位置 (u, v) から、空の奥の位置を求める
+function paradeFrame(raw) {
+  if (!gr) return; const wide = W > H, q = new THREE.Vector3(), at = (u, v, d) => q.copy(skyPoint(u, v, d)); at.h = (d) => 2 * Math.tan((camera.fov * Math.PI) / 360) * d;
+  const words = $('gkick').parentElement, top = Math.min(0.32, (words.offsetTop + words.offsetHeight) / H + (wide ? 0.02 : 0.005)); // 文の下から始める
+  parade.update(raw, t, [0, top, 1, (wide ? 0.56 : 0.575) - top], camera.aspect, at, (p, w, i, k) => { const c = CONF[i % 5], tw = 0.7 + 0.3 * Math.sin(t * 4 + i); glows.push(p.x, p.y, p.z - 0.6, w * 1.25, c[0] * 0.5, c[1] * 0.5, c[2] * 0.6, 0.5 * tw * k); glows.push(p.x + w * 0.36, p.y + w * 0.36, p.z + 0.3, w * 0.42, 1, 0.95, 0.75, k * Math.max(0, Math.sin(t * 3 + i * 1.7)), 1); });
+}
 const SKY_D = 60;
 // 空に星座を描く。カメラの向きを基準に置く。cx,cy,s は画面の中心を0とした大きさ、age は現れてからの秒
 function skyCons(id, cx, cy, s, age, { useArt = false, from = null, tint = null, seed = 0 } = {}) {
@@ -420,8 +491,8 @@ function tick(raw, live) {
     if (!sim.shower) sound.hot = sim.left < 12;
     if (seasonDue && !cineQ.length && liftT < 0) { world.setTheme(sim.season.id); again($('veil')); seasonShow(); }
     if (cineQ.length) cineStart();
-  } else if (mode === 'end') { if (!endT) cast.set(sim.launches, W < H); else cast.prepare(raw); endT += raw; const p = sim.player; p.vx *= 0.8; p.vz *= 0.8; p.inv = p.stun = p.spin = 0; if (p.y > 0) p.y = Math.max(0, p.y - raw * 4); if (p.y === 0) p.ground = true; p.face = Math.PI; if (endT > 1.9) showResult(); }
-  else if (mode === 'result') resultFrame(raw);
+  } else if (mode === 'end') { if (!endT) cast.set(sim.launches, W < H); else cast.prepare(raw); endT += raw; const p = sim.player; p.vx *= 0.8; p.vz *= 0.8; p.inv = p.stun = p.spin = 0; if (p.y > 0) p.y = Math.max(0, p.y - raw * 4); if (p.y === 0) p.ground = true; p.face = Math.PI; if (mode === 'end' && endT > 1.9) { if (grandDue()) grandStart(); else showResult(); } if (parade.ids.length) parade.bake(renderer, cast); }
+  else if (mode === 'result') resultFrame(raw); else if (mode === 'grand') grandFrame(raw); else if (mode === 'closet') closet.update(raw);
   sound.pump();
   if (mode === 'play' || mode === 'ready' || mode === 'end') {
     if (shownScore !== sim.score) { const g = sim.score - shownScore; shownScore = g < 3 ? sim.score : shownScore + Math.ceil(g * (1 - Math.exp(-9 * raw))); $('score').textContent = N(shownScore); }
@@ -431,24 +502,26 @@ function tick(raw, live) {
   power += (clamp(sim.launches.length / 8, 0, 1) - power) * (1 - Math.exp(-2 * raw)); flash *= Math.exp(-3 * raw);
   const dawnGoal = cine ? 0 : mode === 'end' ? 0.7 : mode === 'play' ? clamp((14 - sim.left) / 14, 0, 1) * 0.6 : mode === 'result' ? 0.2 : 0; dawn += (dawnGoal - dawn) * (1 - Math.exp(-1.5 * raw));
 
-  if (mode === 'result') castCamera(raw); else cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
+  const framed = mode === 'result' || mode === 'grand' || mode === 'closet'; if (framed) castCamera(raw); else cameraGoal(); if (!camSet) { camPos.copy(wantPos); camAt.copy(wantAt); camSet = true; }
   const ck = 1 - Math.exp(-(cine ? (cine.age < AT.up ? 7 : 9) : mode === 'play' ? 5 : mode === 'ready' ? 4.6 : 2.2) * raw); camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck); camera.position.copy(camPos); camera.lookAt(camAt);
-  shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (mode === 'result') camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
+  shake *= Math.exp(-6 * raw); if (shake > 0.01 && !calm) { camera.position.x += Math.sin(t * 71) * shake * 0.45; camera.position.y += Math.sin(t * 93) * shake * 0.35; } if (framed) camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
 
   glows.begin(); ribbons.begin(camera); marks.begin(t); stars.forEach((s) => s.begin()); rocks.begin();
-  const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'result') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
-  const stepped = rabbit.update(raw, t, p, cine || mode === 'end' ? 'sky' : mode === 'result' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
+  const p = sim.player; if (mode === 'title') { p.x = W < H ? 0.35 : 0.9; p.y = 0; p.z = W < H ? -0.9 : -2.6; p.vx = p.vz = p.vy = 0; p.ground = true; p.face = 0.15 + Math.sin(t * 0.5) * 0.35; } else if (mode === 'closet') { const ship = closet.kind === 'ship'; p.x = ship ? 1.72 : 0; p.z = ship ? ROCKET.z + 1.5 : 1.2; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = ship ? -0.35 : closet.turn; rocket.outer.rotation.y = ship ? closet.turn : 0; }
+  else if (mode === 'result' || mode === 'grand') { [p.x, p.z] = cast.plan.hero; p.y = p.vx = p.vz = p.vy = p.inv = p.stun = p.spin = 0; p.ground = true; p.face = cast.turn * 0.7; rabbit.turn = cast.turn * 0.6; }
+  const stepped = rabbit.update(raw, t, p, cine || mode === 'end' ? 'sky' : mode === 'result' || mode === 'grand' || mode === 'closet' ? 'thanks' : mode === 'title' ? 'title' : 'play'); if (cine) { rabbit.root.visible = true; rabbit.cheer = Math.max(rabbit.cheer, 0.1); }
   if (stepped && mode === 'play') { sound.step(); glows.spark({ x: p.x, y: 0.1, z: p.z, vx: -p.vx * 0.12, vy: 0.8, vz: -p.vz * 0.12, size: 0.4, life: 0.35, col: [0.45, 0.55, 0.5], a: 0.6 }); }
-  if ((mode === 'title' || mode === 'result') && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
-  if (mode !== 'result') drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
+  if (mode === 'closet') rabbit.turn = 0;
+  if ((mode === 'title' || framed) && Math.random() < raw * 0.7) { const x = (Math.random() - 0.5) * 34, y = 16 + Math.random() * 12; for (let i = 0; i < 12; i++) glows.spark({ x: x + i * 0.35, y: y + i * 0.235, z: -34, vx: -9, vy: -6, size: 1.6 - i * 0.12, life: 1.1 - i * 0.03, col: i ? GOLD : WHITE, a: i ? 0.6 : 1 }); }
+  if (!framed) drawPlay(cine ? raw * cine.speed : raw); // お礼の場面では、落ちている星や岩を出さない
   const thrust = rocketFx(cine ? raw * cine.speed : raw); rocket.update(raw, t, charge, (cine && cine.age > AT.fire && cine.age < AT.burst) || liftT > 0 ? 1 : 0); void thrust;
   if (cine && cine.age >= AT.burst) { const tv = Math.tan((camera.fov * Math.PI) / 360) * SKY_D, hw = tv * camera.aspect, a = cine.age - AT.burst, cy = tv * (W < H ? 0.2 : 0.16), v = v3.set(0, cy, -SKY_D).applyMatrix4(camera.matrixWorld), from = [v.x, v.y, v.z]; if (!cine.bang) { cine.bang = 1; for (let i = 0; i < 60; i++) { const q = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 18 + Math.random() * 16; glows.spark({ x: v.x, y: v.y, z: v.z, vx: Math.sin(e) * Math.cos(q) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(q) * s, g: 4, drag: 1.6, size: 2.4, life: 0.9 + Math.random() * 0.6, col: i % 2 ? SLOTS[cine.c].col : WHITE, kind: i % 2 }); } } glows.push(...from, 46 * Math.exp(-a * 4), 1, 0.95, 0.85, 1); skyCons(cine.id, 0, cy, Math.min(hw * 0.86, tv * 0.56), a, { useArt: true, from, tint: SLOTS[cine.c].col }); }
   glows.push(-1.28, 3.92, ROCKET.z - 0.35, 1.6 + flash, 1, 0.8, 0.45, 0.75); glows.push(-2.55, 0.55, -4.7, 1.8, 1, 0.75, 0.4, 0.35);
   for (const f of world.flowers) glows.push(f[0], f[1], f[2], 0.5, 0.55, 0.75, 1, 0.2 + 0.12 * Math.sin(t * 1.4 + f[3]));
   marks.push(3, p.x, 0.045, p.z, 0.55 - Math.min(5, p.y) * 0.06, 0, SHADE, 0.4);
-  glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end();
+  if (gr?.stage === 1 || (mode === 'end' && parade.ids.length)) paradeFrame(raw); glows.update(raw); glows.end(); ribbons.end(); marks.end(); stars.forEach((s) => s.end()); rocks.end();
   world.update(t, raw, { dawn, power, glow: tailView.length / MAX_TAIL, px: p.x, py: p.y, pz: p.z, flash, wind: sim.wind, jars: SLOTS.map((s, k) => ({ col: s.col, k: clamp(jars[k].length / sim.cons[k].n, 0, 1) })) });
-  if (shotDue && resT > 1.7 && (resT > 7 || res.made.slice(0, 48).every((id) => shape(id)))) takeShot();
+  if (shotDue && resT > 1.7 && (resT > 7 || (cast.age > 4 && !rabbit.bow && !rabbit.flip && !rabbit.cheer)) && (resT > 7 || res.made.slice(0, 48).every((id) => shape(id)))) takeShot();
   if (!book.open) { renderer.render(scene, camera); return; } // 図鑑の間は島が見えないので、星座のモデルだけを写す
   const f = book.figure(raw); if (!f) return; if (!shape(f.id)) { want(f.id); f.cv.width = f.cv.height = 1; return; } const r = renderer.getPixelRatio(), w = Math.min(f.w, W), h = Math.min(f.h, H), q = f.cv; cast.shoot(renderer, f.id, f.turn, 0, 0, w, h, undefined, undefined, f.sq); renderer.setViewport(0, 0, W, H);
   const cw = Math.floor(w * r), ch = Math.floor(h * r); if (q.width !== cw || q.height !== ch) { q.width = cw; q.height = ch; } q.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - ch, cw, ch, 0, 0, cw, ch);
@@ -458,7 +531,9 @@ function tick(raw, live) {
 const on = (id, fn) => $(id).addEventListener('click', () => { sound.unlock(); fn(); });
 $('result').addEventListener('pointerup', () => { if (res?.stage === -1 && res.intro > 0.6) { sound.skip(); openCard(); } });
 on('start', startGame); on('retry', startGame); on('again', startGame); on('pause', pause); on('resume', resume); on('home', toTitle); on('home2', () => { sound.ui(); toTitle(); });
-on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('closeend', () => { $('ending').hidden = true; });
+on('book', () => { sound.ui(); book.list(); }); on('book2', () => { sound.ui(); book.list(); }); on('share', share); on('sharego', shareGo); on('sharesave', () => { if (res?.file) Share.saveFile(res.file); }); on('shareclose', () => { $('sharing').hidden = true; }); on('dress', openCloset); on('closecloset', closeCloset); on('unlater', () => { sound.ui(); giftNext(); });
+on('unwear', () => { const { kind, id } = $('unlock').dataset; pick(kind, id); giftNext(); });
+$('grand').addEventListener('pointerup', () => { sound.unlock(); grandTap(); });
 const mutes = [...document.querySelectorAll('.mute')];
 function drawMute() { for (const m of mutes) { m.textContent = `${save.data.muted ? '🔇' : '🔊'} ${T(save.data.muted ? 'soundOff' : 'soundOn')}`; m.setAttribute('aria-pressed', String(!save.data.muted)); } }
 function toggleMute() { save.data.muted = !save.data.muted; sound.setMuted(save.data.muted); drawMute(); save.store(); }
@@ -467,7 +542,7 @@ mutes.forEach((m) => m.addEventListener('click', () => { if ($('paused').hidden)
 // ---- 言葉 ----
 function words() { // 言葉だけを置きかえる。遊びの状態には触れない
   document.title = T('title'); for (const e of document.querySelectorAll('[data-t]')) e.textContent = T(e.dataset.t); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', T(e.dataset.ta)); $('view').setAttribute('aria-label', T('title'));
-  drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
+  drawMute(); titleInfo(); drawHud(true); if (mode === 'result') { resultText(); if (res?.stage) buildCard(); } if (closet.open) closet.render(); giftWords(); grandWords(); if (!$('books').hidden) book.render(); if (!$('page').hidden) book.draw();
   $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { sound.ui(); try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }
 on('lang', () => { sound.ui(); $('langs').hidden = false; }); on('closelang', () => { $('langs').hidden = true; });
@@ -475,9 +550,9 @@ on('lang', () => { sound.ui(); $('langs').hidden = false; }); on('closelang', ()
 addEventListener('keydown', (e) => {
   if (e.repeat) return; const onButton = document.activeElement?.tagName === 'BUTTON', shown = (id) => !$(id).hidden;
   if (e.code === 'KeyM') toggleMute();
-  else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (shown('sharing')) $('sharing').hidden = true; else if (book.open) book.back(); else if (shown('paused')) resume(); else pause(); }
+  else if (e.code === 'Escape' || e.code === 'KeyP') { if (shown('langs')) $('langs').hidden = true; else if (shown('sharing')) $('sharing').hidden = true; else if (book.open) book.back(); else if (shown('unlock')) giftNext(); else if (closet.open) closeCloset(); else if (shown('paused')) resume(); else pause(); }
   else if (shown('page') && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) book.go(e.code === 'ArrowLeft' ? -1 : 1);
-  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('sharing') && !shown('ending')) { if (mode === 'title' && !$('start').disabled) { e.preventDefault(); startGame(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
+  else if ((e.code === 'Enter' || e.code === 'Space') && !onButton && !book.open && !shown('langs') && !shown('sharing') && !shown('unlock')) { if (mode === 'grand') { e.preventDefault(); grandTap(); } else if (mode === 'title' && !$('start').disabled) { e.preventDefault(); startGame(); } else if (mode === 'result' && res?.stage === -1) { e.preventDefault(); openCard(); } else if (mode === 'result' && !$('retry').disabled) { e.preventDefault(); startGame(); } }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if ($('paused').hidden) sound.hold(true); } else if ($('paused').hidden && wait <= 0) sound.hold(false); });
 addEventListener('pagehide', pause); document.addEventListener('pointerup', () => { if ($('paused').hidden) sound.unlock(); }); $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
@@ -486,5 +561,5 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventLi
 try { await load(detect(save.data.lang)); } catch { await load('en'); }
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false;
-if (new URLSearchParams(location.search).has('test')) window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
+if (new URLSearchParams(location.search).has('test')) window.__g = { renderer, get sim() { return sim; }, get mode() { return mode; }, get cine() { return cine; }, get res() { return res; }, cast, rabbit, rocket, parade, sound, get gr() { return gr; }, save, input, tick, words, toTitle, setLeft(v) { sim.left = v; } }; // 検査用
 requestAnimationFrame((n) => { last = n; frame(n); });

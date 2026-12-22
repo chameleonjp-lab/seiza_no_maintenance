@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>着替えの見本の絵を作る（遊ぶ時には読まない）</title><script type="module">
+import * as THREE from '../vendor/three/three.module.js';
+import { Rabbit } from '../src/render/rabbit.js';
+import { Rocket } from '../src/render/rocket.js';
+import { envOf } from '../src/models/load.js';
+const W = 330, H = 360, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(2); r.setSize(W, H); r.setClearColor(0, 0); const env = envOf(r); r.setRenderTarget(null); const out = {}, c = document.createElement('canvas'); c.width = W; c.height = H;
+for (const id of ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'r0', 'r1', 'r2', 'r3', 'r4']) {
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 60); sc.add(new THREE.HemisphereLight(0xd4e0ff, 0x6a5a7a, 1.9)); const d = new THREE.DirectionalLight(0xfff0d8, 2.4); d.position.set(-4, 7, 8); sc.add(d);
+  if (id[0] === 'w') { const b = new Rabbit(sc, env, id); await b.worn; for (let k = 0; k < 40; k++) { b.wave = id === 'w3' || id === 'w4' ? 1 : 0; b.blink = 1; b.update(1 / 60, k / 60 + 0.3, { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, ground: true, face: 0.35, stun: 0, inv: 0, spin: 0 }, 'thanks'); } cam.position.set(0, 1.5, 5.9); cam.lookAt(0, 1.08, 0); }
+  else { const b = new Rocket(sc, env, id); await b.worn; b.pop = 1; b.update(0.016, 0.6, 0.4, 0); b.root.position.set(0, 0, 0); b.root.rotation.y = 0.35; cam.position.set(0, 3, 10.6); cam.lookAt(0, 2.05, 0); }
+  r.render(sc, cam); const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(r.domElement, 0, 0, W, H); out[id] = c.toDataURL('image/webp', 0.88);
+}
+window.__out = out; window.__ok = 1;
+</script>

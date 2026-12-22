@@ -34,10 +34,11 @@ const NOISE = 'float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p
 // kind: 0つるり 1毛 2羽 3布 4木 5金属 6石 7ガラス・水 8目 9うろこ
 export function skin({ rim = 0.5, base = 0.12, env = null, fine = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, envMap: env, envMapIntensity: 0.75 });
-  m.onBeforeCompile = (s) => {
+  m.userData.wave = { value: 0 };
+  m.onBeforeCompile = (s) => { s.uniforms.uWave = m.userData.wave;
     s.uniforms.uT = uT; s.uniforms.uRim = { value: rim }; s.uniforms.uBase = { value: base }; s.uniforms.uFine = { value: fine };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tint; attribute vec4 fx; attribute vec4 kind; varying vec4 vTint; varying vec3 vFx; varying vec3 vO; varying vec3 vON; uniform float uT;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = vec4(tint.rgb * tint.rgb, tint.a); vFx = vec3(fx.xy, kind.x); vO = position; vON = normal; float ph = modelMatrix[3].x * 2.3 + modelMatrix[3].z; transformed.x += sin(uT * 7.0 + ph) * fx.z * 0.2; transformed.y += sin(uT * 9.0 + ph) * fx.w * 0.2;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tint; attribute vec4 fx; attribute vec4 kind; varying vec4 vTint; varying vec3 vFx; varying vec3 vO; varying vec3 vON; uniform float uT, uWave;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = vec4(tint.rgb * tint.rgb, tint.a); vFx = vec3(fx.xy, kind.x); vO = position; vON = normal; float ph = modelMatrix[3].x * 2.3 + modelMatrix[3].z; transformed.x += sin(uT * 7.0 + ph) * fx.z * 0.2; transformed.y += sin(uT * 9.0 + ph) * fx.w * 0.2; if (uWave > 0.0) { float sd = step(0.0, position.x), hw = smoothstep(0.1, 0.42, abs(position.x)) * smoothstep(0.16, 0.42, position.y) * uWave; transformed.y += hw * (0.04 + 0.075 * sin(uT * 10.0 + ph + sd * 1.6)); transformed.x += position.y * position.y * sin(uT * 3.6 + ph) * 0.07 * uWave; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vTint; varying vec3 vFx; varying vec3 vO; varying vec3 vON; uniform float uRim, uBase, uFine; float gK, gAO, gN;\n' + NOISE)
       .replace('#include <color_fragment>', `gK = floor(vFx.z + 0.5); gAO = vTint.a; gN = 0.5; vec3 tc = vTint.rgb; float px = length(fwidth(vO)), det = uFine * (1.0 - smoothstep(0.006, 0.016, px));
         if (gK == 1.0) { gN = n3(vO * vec3(95.0, 26.0, 95.0)); tc *= mix(1.0, 0.93 + 0.14 * gN, det); }
@@ -54,3 +55,5 @@ export function skin({ rim = 0.5, base = 0.12, env = null, fine = 1 } = {}) {
   };
   m.customProgramCacheKey = () => 'skin'; return m;
 }
+// すきとおるもの（ヘルメット）。ふちだけが光って見える
+export function clear(env) { const m = skin({ rim: 1.5, base: 0.05, env }); m.transparent = true; m.opacity = 0.2; m.depthWrite = false; m.envMapIntensity = 1.4; return m; }

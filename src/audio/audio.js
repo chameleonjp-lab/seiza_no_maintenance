@@ -1,4 +1,5 @@
 // 音はすべてその場で合成する。
+import { score, levelOf } from './fanfare.js';
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const LEVEL = 1.4;
 const BEAT = 0.5; // 120拍/分。1小節2秒
@@ -13,7 +14,7 @@ const LEAD = [ // 4小節ぶん(8分音符)
 const SCALE = [74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98, 100];
 
 export class Sound {
-  constructor(muted) { this.muted = muted; this.ctx = null; this.playing = false; this.shift = 0; this.hot = false; }
+  constructor(muted) { this.muted = muted; this.ctx = null; this.playing = false; this.shift = 0; this.hot = false; this.kind = 't0'; this.strings = new Map(); }
 
   // 最初の操作のときに呼ぶ
   unlock() {
@@ -66,7 +67,39 @@ export class Sound {
     s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + dur + 0.02);
   }
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
-  bell(m, t, vol, dur = 0.5) { this.tone(hz(m), t, dur, vol, { echo: 0.5 }); this.tone(hz(m) * 2.01, t, dur * 0.5, vol * 0.35); this.tone(hz(m) * 5.4, t, 0.06, vol * 0.18); }
+  // 高さのある効果音は、すべてここを通る。this.kind で楽器が変わる
+  bell(m, t, vol, dur = 0.5, out = this.fx, echo = 0.5) {
+    if (!this.ctx) return; const f = hz(m), o = { out, echo };
+    if (this.kind === 't1') this.piano(m, t, vol, dur, out, echo); else if (this.kind === 't2') this.guitar(m - 12, t, vol, dur, out, echo); else if (this.kind === 't3') this.violin(m - 12, t, vol, dur, out, echo);
+    else { this.tone(f, t, dur, vol, o); this.tone(f * 2.01, t, dur * 0.5, vol * 0.35, { out }); this.tone(f * 5.4, t, 0.06, vol * 0.18, { out }); }
+  }
+  // ピアノ: 倍音ごとに消える速さが違う。打った時に、ハンマーの短い音が混ざる
+  piano(m, t, vol, dur, out, echo) {
+    const f = hz(m), d = Math.max(0.7, dur * 1.7), A = [1, 0.62, 0.3, 0.2, 0.11, 0.06];
+    A.forEach((a, i) => { const n = i + 1, q = f * n * Math.sqrt(1 + 0.0006 * n * n); if (q < 15000) this.tone(q, t, d / (1 + i * 0.55), vol * a * 0.72, { out, attack: 0.002, echo: i ? 0 : echo * 0.5 }); });
+    this.tone(f * 1.0018, t, d * 0.9, vol * 0.4, { out, attack: 0.002 }); this.hiss(t, 0.025, vol * 0.45, 2600, { out, q: 0.8 });
+  }
+  // ギター: 弦をはじいた形を作り、くり返し平らにならして弦のふるえをまねる（1つの高さにつき1度だけ作る）
+  guitar(m, t, vol, dur, out, echo) {
+    const c = this.ctx; if (!this.strings.has(m)) {
+      const sr = c.sampleRate, p = sr / hz(m), N = Math.floor(p - 0.5), fr = p - 0.5 - N, len = Math.floor(sr * 1.5), b = c.createBuffer(1, len, sr), y = b.getChannelData(0), line = new Float32Array(N + 1); let last = 0, mean = 0;
+      for (let i = 0; i < N; i++) { last += (Math.random() * 2 - 1 - last) * 0.55; line[i] = last; } const pick = Math.max(1, Math.floor(N * 0.18)), raw = line.slice(); for (let i = 0; i < N; i++) { line[i] = raw[i] - raw[(i + pick) % N] * 0.8; mean += line[i] / N; } for (let i = 0; i < N; i++) line[i] -= mean;
+      const loss = Math.pow(0.001, 1 / (hz(m) * 1.6)); for (let i = 0; i < len; i++) { const a = i < N ? line[i] : 0; let v = a; if (i > N + 1) { const s0 = y[i - N] * (1 - fr) + y[i - N - 1] * fr, s1 = y[i - N - 1] * (1 - fr) + y[i - N - 2] * fr; v = (s0 + s1) * 0.5 * loss; } y[i] = Number.isFinite(v) ? v : 0; }
+      let top = 0; for (const v of y) top = Math.max(top, Math.abs(v)); for (let i = 0; i < len; i++) y[i] *= (0.95 / (top || 1)) * Math.min(1, (len - i) / 2000); this.strings.set(m, b);
+    }
+    const s = c.createBufferSource(), g = c.createGain(), l = c.createBiquadFilter(), d = Math.min(1.45, Math.max(0.5, dur * 1.7)); s.buffer = this.strings.get(m); l.type = 'lowpass'; l.frequency.value = 4800; g.gain.setValueAtTime(vol * 1.7, t); g.gain.setValueAtTime(vol * 1.7, t + d * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(l).connect(g).connect(out); if (echo) { const e = c.createGain(); e.gain.value = echo * 0.6; g.connect(e).connect(this.echo); } s.start(t); s.stop(t + d + 0.02);
+  }
+  // バイオリン: のこぎり波を胴の響きに近い形へけずり、少し遅れて音をふるわせる
+  violin(m, t, vol, dur, out, echo) {
+    const c = this.ctx, f = hz(m), d = Math.max(0.26, dur * 0.95), g = c.createGain(), l = c.createBiquadFilter(), b1 = c.createBiquadFilter(), b2 = c.createBiquadFilter(), vib = c.createOscillator(), va = c.createGain();
+    l.type = 'lowpass'; l.frequency.setValueAtTime(1400, t); l.frequency.linearRampToValueAtTime(5200, t + 0.07); b1.type = b2.type = 'peaking'; b1.frequency.value = 480; b1.gain.value = 5; b2.frequency.value = 2700; b2.gain.value = 6; b2.Q.value = 1.4;
+    vib.frequency.value = 5.8; va.gain.setValueAtTime(0, t); va.gain.linearRampToValueAtTime(f * 0.007, t + 0.2); vib.connect(va);
+    for (const q of [0.9988, 1.0013]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * q * 0.985, t); o.frequency.exponentialRampToValueAtTime(f * q, t + 0.045); va.connect(o.frequency); o.connect(l); o.start(t); o.stop(t + d + 0.1); }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * 0.5, t + 0.045); g.gain.setValueAtTime(vol * 0.5, t + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.08); l.connect(b1).connect(b2).connect(g).connect(out); this.hiss(t, 0.05, vol * 0.12, 3800, { out, q: 0.7 });
+    if (echo) { const e = c.createGain(); e.gain.value = echo; g.connect(e).connect(this.echo); } vib.start(t); vib.stop(t + d + 0.1);
+  }
+  sample() { if (!this.ctx) return; const t = this.now + 0.03; [74, 78, 81, 86, 81, 90].forEach((m, i) => this.bell(m, t + i * 0.15, 0.24, i === 5 ? 1.1 : 0.4)); } // 着替え画面のためし聞き
 
   duck(v) { if (this.ctx) this.music.gain.setTargetAtTime(v, this.now, 0.12); }
   season(k) { this.shift = SHIFT[k] || 0; }
@@ -113,8 +146,8 @@ export class Sound {
     this.hiss(t + at.fire, at.burst - at.fire, 0.62, 140, { type: 'lowpass', to: 1100, ...o }); this.tone(46, t + at.fire, at.burst - at.fire, 0.5, { to: 74, type: 'triangle', attack: 0.12, ...o });
     this.tone(180, t + at.up, at.burst - at.up, 0.15, { to: 1500, type: 'sawtooth', attack: 0.15, ...o });
     this.tone(120, t + at.burst, 0.7, full ? 0.7 : 0.4, { to: 34, ...o }); this.hiss(t + at.burst, 0.9, 0.34, 5200, { type: 'highpass', to: 1800, ...o });
-    if (!full) { [74, 81, 86, 90].forEach((m, i) => this.tone(hz(m), t + at.burst + i * 0.07, 0.7, 0.16, { echo: 0.6, ...o })); return; }
-    for (let i = 0; i < n; i++) { const m = SCALE[i % 12]; this.tone(hz(m), t + at.burst + 0.12 + i * 0.055, 0.6, 0.15, { echo: 0.7, ...o }); }
+    if (!full) { [74, 81, 86, 90].forEach((m, i) => this.bell(m, t + at.burst + i * 0.07, 0.15, 0.7, bus)); return; }
+    for (let i = 0; i < n; i++) { const m = SCALE[i % 12]; this.bell(m, t + at.burst + 0.12 + i * 0.055, 0.15, 0.6, bus, 0.7); }
     const e = t + at.name; [[62, 0], [69, 0], [74, 0], [78, 0.0], [81, 0.13], [86, 0.26], [90, 0.39]].forEach(([m, d]) => { this.tone(hz(m), e + d, 1.8, 0.15, { type: 'triangle', attack: 0.015, echo: 0.6, ...o }); this.tone(hz(m) * 2, e + d, 0.9, 0.04, o); });
   }
   skip() { if (this.bus) this.bus.gain.setTargetAtTime(0, this.now, 0.05); }
@@ -122,20 +155,28 @@ export class Sound {
   season_() { [69, 74, 78, 81, 86].forEach((m, i) => this.bell(m + this.shift, this.now + i * 0.09, 0.16, 1)); }
   gust() { const t = this.now; this.hiss(t, 1.8, 0.2, 300, { to: 900, q: 0.8 }); this.hiss(t + 0.3, 1.6, 0.12, 700, { to: 1600, q: 2 }); }
   count(k) { this.tone(hz(74 + Math.round(k * 24)), this.now, 0.06, 0.1, { type: 'triangle' }); }
-  // 結果のファンファーレ。称号が上がるほど長く、音も厚くなる
-  fanfare(rank) {
-    const t = this.now + 0.03, brass = (m, d, len, v = 0.12) => { this.tone(hz(m), t + d, len, v, { type: 'sawtooth', attack: 0.02, echo: 0.4 }); this.tone(hz(m), t + d, len, v * 1.2, { type: 'triangle', attack: 0.02 }); };
-    const drum = (d, v = 0.5) => { this.tone(120, t + d, 0.22, v, { to: 42 }); this.hiss(t + d, 0.14, v * 0.5, 1700); };
-    const chord = (ms, d, len, v = 0.07) => ms.forEach((m) => brass(m, d, len, v));
-    if (rank === 0) { [74, 78, 81].forEach((m, i) => this.bell(m, t + i * 0.16, 0.22, 0.9)); return; }
-    if (rank === 1) { [74, 74, 78, 81].forEach((m, i) => this.bell(m, t + [0, 0.14, 0.28, 0.46][i], 0.24, 0.9)); chord([62, 69, 74], 0.46, 0.9); return; }
-    if (rank === 2) { [[69, 0], [69, 0.13], [69, 0.26], [74, 0.4]].forEach(([m, d]) => brass(m, d, d > 0.3 ? 0.9 : 0.12)); chord([62, 66, 69], 0.4, 1); drum(0.4); [86, 90, 93].forEach((m, i) => this.bell(m, t + 0.6 + i * 0.09, 0.18, 0.8)); return; }
-    const mel = [[69, 0, 0.12], [69, 0.13, 0.12], [69, 0.26, 0.12], [74, 0.4, 0.34], [71, 0.78, 0.2], [74, 1.0, 0.2], [78, 1.22, 1.1]];
-    mel.forEach(([m, d, l]) => brass(m, d, l, 0.13)); chord([62, 66, 69], 0.4, 0.36); chord([55, 62, 67], 0.78, 0.42); chord([62, 69, 74], 1.22, 1.2); [0, 0.4, 0.78, 1.0, 1.22].forEach((d) => drum(d));
-    this.hiss(t + 1.22, 1.3, 0.2, 6500, { type: 'highpass' });
-    if (rank >= 4) { [[76, 1.75, 0.16], [78, 1.92, 0.16], [81, 2.1, 0.5], [79, 2.62, 0.2], [81, 2.84, 0.2], [86, 3.06, 1.6]].forEach(([m, d, l]) => brass(m, d, l, 0.13)); chord([57, 64, 69], 2.1, 0.5); chord([62, 69, 74, 78], 3.06, 1.7); [2.1, 2.62, 2.84, 3.06].forEach((d) => drum(d, 0.6)); this.hiss(t + 3.06, 1.6, 0.24, 6500, { type: 'highpass' }); }
-    if (rank >= 5) { for (let i = 0; i < 16; i++) this.bell(SCALE[(i * 3) % 12] + 12 * (i > 11), t + 3.3 + i * 0.075, 0.13, 0.9); chord([50, 62, 69, 74, 81], 4.4, 2.4, 0.08); drum(4.4, 0.8); this.hiss(t + 4.4, 2.4, 0.26, 6000, { type: 'highpass' }); }
+  // 結果のファンファーレ。500点ごとに長く、厚く、大きくなる（譜面は fanfare.js）。長さ（秒）を返す
+  fanfare(points) { const q = score(levelOf(points)); this.play(q.list, this.now + 0.03); return q; }
+  play(list, t0) {
+    if (!this.ctx) return; const bus = (this.bus = this.ctx.createGain()); bus.connect(this.fx); const out = bus;
+    for (const { k, t, m, len, v } of list) { const T = t0 + t;
+      if (k === 'brass') { this.tone(hz(m), T, len, v, { type: 'sawtooth', attack: 0.02, echo: 0.4, out }); this.tone(hz(m), T, len, v * 1.2, { type: 'triangle', attack: 0.02, out }); }
+      else if (k === 'bell') this.bell(m, T, v, len, out); else if (k === 'pad') this.tone(hz(m), T, len, v, { type: 'sawtooth', attack: 0.4, echo: 0.6, out });
+      else if (k === 'drum') { this.tone(120, T, 0.22, v, { to: 42, out }); this.hiss(T, 0.14, v * 0.5, 1700, { out }); } else if (k === 'snare') this.hiss(T, len, v, 2600, { q: 0.6, out });
+      else if (k === 'cym') this.hiss(T, len, v, 6500, { type: 'highpass', out }); else if (k === 'boom') { this.tone(70, T, len, v, { to: 28, out }); this.hiss(T, len * 0.6, v * 0.35, 300, { type: 'lowpass', out }); } }
   }
+  // 10個まとめて渡した時
+  ten() { const t = this.now + 0.62; [86, 90, 93, 98].forEach((m, i) => this.bell(m, t + i * 0.055, 0.2, 0.7)); for (const m of [62, 69, 74, 78]) this.tone(hz(m), t + 0.2, 0.9, 0.08, { type: 'sawtooth', attack: 0.02, echo: 0.5 }); this.hiss(t + 0.2, 0.8, 0.14, 6500, { type: 'highpass' }); }
+  // 88の星座がそろった時の、いちばん長いファンファーレ
+  grand() { const a = score(30), t = this.now + 0.05; this.play([...a.list, ...a.list.filter((e) => e.k !== 'boom').map((e) => ({ ...e, t: e.t + a.hit + 1.7, m: e.m && e.m + 2, v: e.v * 1.05 })), { k: 'boom', t: a.hit * 2 + 1.7, m: 0, len: 2, v: 0.8 }], t); return a.hit * 2 + 1.7; }
+  // 星うさぎ: 光が集まり（at 秒まで）、はじけて金色になる
+  golden(at) {
+    if (!this.ctx) return; const t = this.now, bus = (this.bus = this.ctx.createGain()); bus.connect(this.fx); const out = bus;
+    this.tone(90, t, at, 0.24, { to: 720, type: 'sawtooth', attack: at * 0.8, out }); this.tone(91, t, at, 0.24, { to: 1090, type: 'triangle', attack: at * 0.8, out }); this.hiss(t, at, 0.02, 400, { to: 9000, out }); for (let i = 0, q = 0; q < at - 0.05; i++) { this.bell(74 + ((i * 5) % 24), t + q, 0.05 + 0.12 * (q / at), 0.3, out); q += 0.19 * (1 - (0.75 * q) / at) + 0.02; }
+    const b = t + at + 0.08; this.tone(82, b, 1.8, 0.95, { to: 26, out }); this.hiss(b, 2.4, 0.5, 7000, { type: 'highpass', to: 2400, out }); [50, 57, 62, 66, 69, 74, 78, 81, 86].forEach((m) => { this.tone(hz(m), b, 3.4, 0.062, { type: 'sawtooth', attack: 0.03, echo: 0.6, out }); this.tone(hz(m) * 1.004, b, 3, 0.05, { type: 'triangle', attack: 0.03, out }); });
+    for (let i = 0; i < 36; i++) this.bell([74, 78, 81, 86, 90, 93, 98][(i * 2) % 7] + 12 * (Math.floor(i / 7) % 2), b + 0.06 + i * 0.058, 0.15 * (1 - i / 50), 1.1, out, 0.8); [[86, 0.9], [90, 1.15], [93, 1.4], [98, 1.75]].forEach(([m, d]) => { this.tone(hz(m), b + d, m === 98 ? 2.2 : 0.3, 0.12, { type: 'triangle', attack: 0.02, echo: 0.7, out }); this.tone(hz(m - 12), b + d, m === 98 ? 2 : 0.3, 0.07, { type: 'sawtooth', attack: 0.02, out }); });
+  }
+  dress() { const t = this.now; this.hiss(t, 0.22, 0.2, 1200, { to: 5200, q: 0.8 }); [78, 83, 86, 90].forEach((m, i) => this.bell(m, t + 0.07 + i * 0.05, 0.17, 0.6)); }
   hit() { const t = this.now; this.tone(210, t, 0.35, 0.6, { type: 'square', to: 48 }); this.hiss(t, 0.35, 0.6, 900, { to: 160 }); [88, 83, 79, 74].forEach((m, i) => this.bell(m, t + 0.1 + i * 0.07, 0.1, 0.3)); }
   impact(big, near) { const t = this.now, v = near * (big ? 1 : 0.55); this.tone(big ? 95 : 140, t, big ? 0.55 : 0.25, 0.75 * v, { to: 32 }); this.hiss(t, big ? 0.5 : 0.2, 0.42 * v, big ? 420 : 750, { to: 120 }); }
   warn() { const t = this.now; this.tone(880, t, 1.7, 0.1, { to: 150, type: 'sawtooth', attack: 0.3 }); }

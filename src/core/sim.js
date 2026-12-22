@@ -1,7 +1,8 @@
 // ゲームの規則だけを扱う。描画・音・画面には触れない。
 // 座標: x は右、z は手前、y は上。島の歩ける面は y=0。
 import { START_TIME, BONUS_TIME, SEASONS, pickCons, sizeOf } from './nights.js';
-export const MAX_TAIL = 8;
+export const MAX_TAIL = 10; // 連れて歩ける数
+export const TEN_BONUS = 300; // 10個そろえてから、まとめてロケットへ渡した時の点
 export const PAD = { x: 0, z: -5.0, r: 1.35 };
 export const WALK_A = 4.1;
 export const WALK_B = 6.6;
@@ -22,7 +23,7 @@ export function clampToIsland(p, limit = 1) {
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // 星の状態: wait 空の上 / fall 落下中 / ground 地面 / arc 散らばり中 / tail 連れている / tank 預けた / sky 打ち上げた
-export const loadPoints = (n) => (5 * n * (n + 1)) / 2; // まとめて預けるほど高い
+export const loadPoints = (n) => (5 * n * (n + 1)) / 2 + (n >= MAX_TAIL ? TEN_BONUS : 0); // まとめて預けるほど高い
 export const launchPoints = (n, k) => 60 + 25 * n + 20 * (k - 1); // n: 星の数, k: この回で何個目か
 export class Sim {
   // 3つの星座を同時に集める。打ち上げた場所へ次の星座が入る。first: 始まりの季節, book: 図鑑にある星座
@@ -38,10 +39,10 @@ export class Sim {
     this.jumpBuf = 0; this.rocks = []; this.shocks = []; this.events = []; this.rainbow = null;
     this.nextDrop = 0.1; this.nextRock = 6; this.nextBig = this.season.big; this.nextRainbow = 14;
     this.wind = 0; this.windGoal = 0; this.gusting = false; this.shower = false; this.last = false; this.fullT = 0; this.lastTick = 11; this.rockId = 1; this.inPad = 0;
-    this.stats = { stars: 0, hits: 0, near: 0, best: 0, air: 0, lost: 0, pick: 0, load: 0, launch: 0, extra: 0 };
+    this.stats = { stars: 0, hits: 0, near: 0, best: 0, air: 0, lost: 0, pick: 0, load: 0, launch: 0, extra: 0, tens: 0 };
   }
   fill(k) {
-    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), id = pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng), c = { id, n: sizeOf(id), full: false };
+    const now = this.cons.filter((c, i) => c && i !== k).map((c) => c.n), rest = this.stars.filter((s) => s.c !== k && s.st !== 'tank').length, id = pickCons(SEASONS.indexOf(this.season), this.used, this.book, now, this.rng, now.length === 2 ? MAX_TAIL - rest : 0), c = { id, n: sizeOf(id), full: false };
     this.used.add(id); this.cons[k] = c;
     this.stars = this.stars.filter((s) => s.c !== k);
     for (let i = 0; i < c.n; i++) this.stars.push({ c: k, i, st: 'wait', cool: 0, x: 0, y: 0, z: 0, age: 0, left: 0, seen: 0 });
@@ -277,8 +278,8 @@ export class Sim {
     this.inPad = 0;
     const got = this.tail, pts = loadPoints(n); this.tail = [];
     for (const s of got) s.st = 'tank';
-    this.stats.best = Math.max(this.stats.best, n); this.add('load', pts);
-    this.emit('load', { stars: got.map((s) => ({ c: s.c, i: s.i })), n, pts });
+    this.stats.best = Math.max(this.stats.best, n); const ten = n >= MAX_TAIL; if (ten) this.stats.tens++; this.add('load', pts);
+    this.emit('load', { stars: got.map((s) => ({ c: s.c, i: s.i })), n, pts, ten });
     for (let k = 0; k < 3; k++) {
       const c = this.cons[k];
       if (this.count(k, 'tank') < c.n) continue;

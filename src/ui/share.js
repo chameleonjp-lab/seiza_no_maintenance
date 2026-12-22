@@ -29,9 +29,21 @@ export function drawCard(d) {
   });
   return cv;
 }
+// 88の星座がそろった時の画像。d: {score, n: 挑戦した回数, shot, ids: 88の星座}
+export function drawGrand(d) {
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = speak(cv, lang()); FONT = fontOf(lang()); const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.5, '#ffd95e'); g.addColorStop(1, '#ff9f4a'); return g; };
+  c.fillStyle = '#0d1640'; c.fillRect(0, 0, W, H); if (d.shot) c.drawImage(d.shot, 0, 0, W, H);
+  let g = c.createLinearGradient(330, 0, 640, 0); g.addColorStop(0, 'rgba(20,14,60,0)'); g.addColorStop(1, 'rgba(20,14,60,.9)'); c.fillStyle = g; c.fillRect(0, 0, W, H); g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, 'rgba(8,12,40,.75)'); g.addColorStop(1, 'rgba(8,12,40,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 120);
+  c.fillStyle = 'rgba(10,12,46,.82)'; c.fillRect(0, 498, W, 132); d.ids.forEach((id, i) => { c.save(); c.shadowColor = '#ffcf5e'; c.shadowBlur = 4; drawChart(c, id, 34 + (i % 30) * 39, 522 + Math.floor(i / 30) * 41 + (i >= 60 ? 0 : 0), 17, { scale: 0.4 }); c.restore(); }); // 直した88の星座
+  const x = 590, w = 570, mid = x + w / 2; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.shadowColor = 'rgba(5,8,30,.9)'; c.shadowBlur = 12; c.fillStyle = '#fff'; fit(c, T('title'), 500, 42); c.fillText(T('title'), 44, 74);
+  c.textAlign = 'center'; c.fillStyle = gold(70, 160); fit(c, T('grandRank'), w, 74, 800); c.fillText(T('grandRank'), mid, 146); c.fillStyle = '#ffe9a8'; fit(c, T('endT'), w, 25); c.fillText(T('endT'), mid, 192);
+  const box = (y, h, label, value) => { c.shadowBlur = 0; c.fillStyle = 'rgba(255,214,110,.13)'; c.strokeStyle = 'rgba(255,214,110,.75)'; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 20) : c.rect(x, y, w, h); c.fill(); c.stroke(); c.textAlign = 'left'; c.fillStyle = '#fff2c4'; fit(c, label, 210, 30); c.fillText(label, x + 24, y + h / 2 + 11); c.textAlign = 'right'; c.fillStyle = gold(y, y + h); fit(c, value, w - 270, h * 0.66, 800); c.fillText(value, x + w - 24, y + h / 2 + h * 0.23); };
+  box(218, 126, T('score'), N(d.score) + T('pts')); box(358, 116, T('tries'), T('triesN', { n: N(d.n) }));
+  c.strokeStyle = gold(0, H); c.lineWidth = 10; c.strokeRect(5, 5, W - 10, H - 10); return cv;
+}
 export const toFile = (cv) => new Promise((ok) => { try { cv.toBlob((b) => ok(b ? new File([b], 'seiza-score.png', { type: 'image/png' }) : null), 'image/png'); } catch { ok(null); } });
 export const PAGE = 'https://chameleonjp.com/seiza_no_maintenance/'; // 公開先
-export function shareText(d) { return [T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length }), PAGE].join('\n'); }
+export function shareText(d) { if (d.grand) return [T('grandShare', { score: N(d.score), n: N(d.tries) }), PAGE].join('\n'); return [T('shareText', { score: N(d.score), rank: T(`rank${d.rank}`), n: d.made.length }), PAGE].join('\n'); }
 export const xLink = (text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
 export function canSend(file) { try { return !!file && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] }); } catch { return false; } }
 export async function copy(blob) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch { return false; } }

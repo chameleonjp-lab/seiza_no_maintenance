@@ -1,7 +1,7 @@
 // モデルを作って assets/models/ に書き出す。   node tools/sculpt/bake.mjs [名前,名前…]
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fork } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh'; import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { Kit } from './kit.mjs'; import { SETS } from './index.mjs';
+import { Kit } from './kit.mjs'; import { SETS, SIZE } from './index.mjs';
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const here = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(here, '../../assets/models'); fs.mkdirSync(OUT, { recursive: true });
 const RAYS = Array.from({ length: 56 }, (_, i) => { const u = (i + 0.5) / 56, a = i * 2.39996, r = Math.sqrt(u); return [Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(1 - u)]; });
@@ -14,7 +14,7 @@ function join(list) {
 function tidy(g) { const map = new Map(), idx = g.i.map((i) => { if (!map.has(i)) map.set(i, map.size); return map.get(i); }), n = map.size, r = { p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3), f: new Float32Array(n * 4), t: [], o: [], i: idx }; for (const [a, b] of map) { for (let j = 0; j < 3; j++) { r.p[b * 3 + j] = g.p[a * 3 + j]; r.n[b * 3 + j] = g.n[a * 3 + j]; r.c[b * 3 + j] = g.c[a * 3 + j]; } for (let j = 0; j < 4; j++) r.f[b * 4 + j] = g.f[a * 4 + j]; r.t[b] = g.t[a]; r.o[b] = g.o[a]; } return r; }
 // くぼみの暗さ: 各点からまわりへ線をのばし、何かにさえぎられる割合を調べる
 function shade(g, size, others = []) {
-  const geo = new THREE.BufferGeometry(), all = [g, ...others]; let n = 0; const P = [], I = []; for (const q of all) { P.push(...q.p); for (let j = 0; j < q.i.length; j += 3) if (q.o?.[q.i[j]] !== -1) I.push(q.i[j] + n, q.i[j + 1] + n, q.i[j + 2] + n); n += q.p.length / 3; }
+  const geo = new THREE.BufferGeometry(), all = [g, ...others]; let n = 0; const P = [], I = []; for (const q of all) { for (const v of q.p) P.push(v); for (let j = 0; j < q.i.length; j += 3) if (q.o?.[q.i[j]] !== -1) I.push(q.i[j] + n, q.i[j + 1] + n, q.i[j + 2] + n); n += q.p.length / 3; }
   geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(P), 3)); geo.setIndex(I); const bvh = new MeshBVH(geo), ray = new THREE.Ray(), nn = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(), far = size * 0.26, ao = new Float32Array(g.p.length / 3);
   for (let i = 0; i < ao.length; i++) { if (g.o[i] <= 0) { ao[i] = 1; continue; } nn.set(g.n[i * 3], g.n[i * 3 + 1], g.n[i * 3 + 2]); up.set(Math.abs(nn.y) < 0.9 ? 0 : 1, Math.abs(nn.y) < 0.9 ? 1 : 0, 0); t.crossVectors(up, nn).normalize(); b.crossVectors(nn, t); let hit = 0; ray.origin.set(g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]).addScaledVector(nn, size * 0.004); const o = ray.origin.clone();
     for (const [x, y, z] of RAYS) { ray.origin.copy(o); ray.direction.set(0, 0, 0).addScaledVector(t, x).addScaledVector(b, y).addScaledVector(nn, z); const h = bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h) hit += 1 - h.distance / far; } ao[i] = 1 - (hit / RAYS.length) * g.o[i]; }
@@ -39,7 +39,7 @@ function bake(id) {
     const k = new Kit(); def(k); const g = tidy(join(k.build())), b = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]]; for (let i = 0; i < g.p.length; i++) { const e = b[i % 3]; e[0] = Math.min(e[0], g.p[i]); e[1] = Math.max(e[1], g.p[i]); }
     const w = Math.max(b[0][1] - b[0][0], (b[2][1] - b[2][0]) * 0.8), h = b[1][1] - b[1][0], q = Math.min(1.2 / w, 1.08 / h), ao = shade(g, 1.1 / q), off = [(b[0][0] + b[0][1]) / 2, b[1][0], (b[2][0] + b[2][1]) / 2]; for (let i = 0; i < g.p.length; i++) g.p[i] = (g.p[i] - off[i % 3]) * q; parts = [{ name: id, g, ao }];
   } else { // うさぎなど、動く部品に分かれたもの。near: 影のもとになる、となりの部品
-    const made = {}; for (const [n, d] of Object.entries(def)) { const k = new Kit(); d(k); made[n] = tidy(join(k.build())); } parts = Object.entries(made).map(([name, g]) => ({ name, g, ao: shade(g, 0.8) }));
+    const made = {}; for (const [n, d] of Object.entries(def)) { const k = new Kit(); k.outward = true; d(k); made[n] = tidy(join(k.build())); } parts = Object.entries(made).map(([name, g]) => ({ name, g, ao: shade(g, SIZE[id] || 0.8) }));
   }
   const buf = encode(parts, id === 'rabbit'); // 主人公は、圧縮を戻せない端末でも必ず出す
   fs.writeFileSync(path.join(OUT, id + '.bin'), buf); const tri = parts.reduce((a, p) => a + p.g.i.length / 3, 0); return `${id} ${tri}面 ${(buf.length / 1024).toFixed(0)}KB ${((Date.now() - t) / 1000).toFixed(1)}秒`;

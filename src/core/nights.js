@@ -26,17 +26,18 @@ export const seasonOf = (id) => (id === LAST ? 5 : SKY[id].season);
 // 図鑑の並び: 季節ごと、北から南へではなく見ごろの早い順
 export const inSeason = (k) => IDS.filter((id) => seasonOf(id) === k).sort((a, b) => ((SKY[a].m + 9) % 12) * 3 + SKY[a].q - ((SKY[b].m + 9) % 12) * 3 - SKY[b].q);
 export const BOOK_ORDER = [0, 1, 2, 3, 4, 5].flatMap(inSeason);
-// 次に降らせる星座を選ぶ。まだ図鑑にないものを優先し、星の数が大きいものばかりにならないようにする
-export function pickCons(season, used, book, now, rng) {
+// 次に降らせる星座を選ぶ。まだ図鑑にないものを優先し、星の数が大きいものばかりにならないようにする。
+// need: 10個まとめて運べるように、足りない星の数。それより小さい星座は出にくくする
+export function pickCons(season, used, book, now, rng, need = 0) {
   if (!used.has(LAST) && !book.has(LAST) && book.size >= TOTAL - 1) return LAST;
   let pool = IDS.filter((id) => (season === 5 ? true : seasonOf(id) === season) && !used.has(id) && (id !== LAST || book.has(LAST)));
   if (!pool.length) pool = IDS.filter((id) => !used.has(id) && id !== LAST);
   const sum = now.reduce((a, b) => a + b, 0);
-  const w = pool.map((id) => { const n = sizeOf(id); return (book.has(id) ? 1 : 4) * (sum > 13 ? (n <= 6 ? 3 : 0.6) : sum < 7 && now.length ? (n >= 6 ? 2.5 : 1) : 1); });
+  const w = pool.map((id) => { const n = sizeOf(id); return (book.has(id) ? 1 : 4) * (sum > 13 ? (n <= 6 ? 3 : 0.6) : sum < 7 && now.length ? (n >= 6 ? 2.5 : 1) : 1) * (n < need ? 0.12 : 1); });
   let r = rng() * w.reduce((a, b) => a + b, 0), k = 0;
   while (k < w.length - 1 && (r -= w[k]) > 0) k++;
   return pool[k];
 }
 // 得点と称号。境目は tests/bot.mjs の結果から決めた
-export const RANKS = [0, 1500, 3200, 5200, 7500, 10000];
+export const RANKS = [0, 1500, 3200, 5200, 8000, 11500];
 export const rankOf = (score) => { let r = 0; RANKS.forEach((v, i) => { if (score >= v) r = i; }); return r; };

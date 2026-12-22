@@ -74,6 +74,7 @@ export class Kit {
   }
   leaf(len, w, th, col, o = {}) { const fat = o.fat || [0.45, 1, 0.12]; return this.limb([[0, 0, 0], [o.bend ? o.bend * 0.35 : 0, len * 0.5, 0], [o.bend || 0, len, 0]], fat.map((v) => v * w), col, { ...o, sq: [1, 1, th / w], n: this.layer ? 8 : 12, m: 14 }); }
   lathe(pts, col, o = {}) {
+    if (this.outward && !this.layer && pts[0][1] > pts.at(-1)[1]) pts = [...pts].reverse(); // 上から書いた形も、外側を表にする
     if (this.layer) { const b = o.b ?? 0.006, P = pts.map((p) => [Math.max(0, p[0]), p[1]]), ys = P.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), r = Math.max(...P.map((p) => p[0])), s = o.s; return this.op('lathe', { poly: [[-0.02, P[0][1]], ...P, [-0.02, P.at(-1)[1]]], b }, col, o, { c: [0, (y0 + y1) / 2, 0], r: Math.hypot(r, (y1 - y0) / 2) + b, y0, y1 }, s ? mat4({ p: o.p, r: o.r, s }) : undefined); }
     return this.put(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(Math.max(0.0001, p[0]), p[1])), o.q || 40), col, o);
   }

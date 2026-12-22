@@ -107,6 +107,41 @@ oL|Criada no céu do sul no século XVIII pelo astrônomo Lacaille.
 oR|Fazia parte do enorme navio Argo, que Lacaille dividiu em três no século XVIII.
 endT|As 88 constelações voltaram para casa
 endD|A última que você consertou foi a Lebre. Esta noite todas as constelações brilham, sem faltar nenhuma. Obrigado pelo seu trabalho.
+dress|Vestiário
+dRabbit|Coelho
+dRocket|Foguete
+dSound|Sons
+w0|Cachecol de sempre
+w1|Mecânico
+w2|Astronauta
+w3|Mago das estrelas
+w4|Rei da noite
+w5|Coelho Estelar
+r0|Foguete de sempre
+r1|Estrela cadente
+r2|Vapor de cobre
+r3|Cristal
+r4|Palácio estelar
+t0|Padrão
+t1|Piano
+t2|Violão
+t3|Violino
+dLock|Libera com {n} no atlas
+dNext|Faltam {n} para o próximo visual
+newWear|Nova fantasia!
+newShip|Novo foguete!
+newTone|Agora os efeitos também podem soar como piano, violão ou violino.
+wearNow|Vestir
+later|Depois
+ten|10 de uma vez! +{n}
+hTen|Leve {m} estrelas juntas: +{n}
+rTen|10 de uma vez ×{n}
+grandTop|Atlas completo!
+goldD|Um presente das 88 constelações: uma fantasia dourada.
+grandRank|Todas as 88 completas
+tries|Tentativas
+triesN|{n}
+grandShare|Consertei todas as 88 constelações caídas! Tentativas: {n}, pontos: {score}. #OficinaDasConstelacoes
 errGL|Não foi possível mostrar a imagem 3D. Tente um navegador mais novo.
 # lendas
 uma|A mãe que virou ursa|Zeus, rei dos deuses, amou a ninfa Calisto. Sua esposa Hera, furiosa, a transformou em ursa. Zeus não pôde desfazer isso e a levou para as estrelas. Hera não perdoou: proibiu a ursa de se banhar no mar. Por isso, na Grécia antiga, essas estrelas nunca se punham.

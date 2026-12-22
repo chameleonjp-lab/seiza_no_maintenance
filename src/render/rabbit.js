@@ -1,9 +1,11 @@
 // 主人公: 赤いマフラーの、白いうさぎ。形は assets/models/rabbit.bin から読む（作り方は tools/sculpt/rabbit.mjs）。
 import * as THREE from '../../vendor/three/three.module.js';
-import { load, skin } from '../models/load.js';
+import { load, skin, clear } from '../models/load.js';
+const NO_SCARF = { w2: 1, w3: 1, w4: 1, w5: 1 }; // えりのある服では、マフラーを外す
 
 export class Rabbit {
-  constructor(scene, env = null) {
+  constructor(scene, env = null, wear = 'w0') {
+    this.env = env;
     this.mat = skin({ rim: 0.55, base: 0.27, env }); const parts = [];
     const group = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
     const part = (parent, name) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); m.castShadow = true; m.visible = false; parent.add(m); parts.push([m, name]); return m; };
@@ -15,11 +17,24 @@ export class Rabbit {
     this.paws = [-1, 1].map((s) => { const p = group(this.body, s * 0.27, 0.44, 0.17); part(p, 'paw'); return p; });
     this.scarf = group(this.body, 0.14, 0.6, -0.2); this.sc1 = group(this.scarf, 0, 0, 0); part(this.sc1, 'sc1'); this.sc2 = group(this.sc1, 0, 0, -0.33); part(this.sc2, 'sc2');
     this.phase = 0; this.ear = 0; this.earV = 0; this.sq = 0; this.sqV = 0; this.hd = 0; this.hdV = 0; this.lag = [0, 0]; this.lagV = [0, 0]; this.was = [0, 0, 0]; this.face = 0; this.blink = 2; this.cheer = 0; this.flip = 0; this.bow = 0; this.wave = 0; this.idleT = 0; this.turn = 0;
+    this.cape = group(this.body, 0, 0.62, 0); this.capeV = 0; this.capeA = 0; this.halo = group(this.body, 0, 1.47, 0.02);
     this.root.scale.setScalar(1.24);
-    this.parts = parts; this.fetch();
+    this.parts = parts; this.extra = []; this.id = 'w0'; this.fetch(); this.wear(wear);
+  }
+  // 着替える。読めなかった時は、今の服のままにする
+  wear(id) {
+    if (this.asked === id) return this.worn; this.asked = id;
+    return (this.worn = Promise.all([this.ready, id === 'w0' ? null : load(id)]).then(([base, w]) => {
+      if (this.asked !== id || !base || (id !== 'w0' && !w)) return false;
+      for (const [m, p] of this.extra) p.remove(m); this.extra = []; this.id = id;
+      for (const [m, n] of this.parts) { m.geometry = w?.[n] || this.base[n]; m.visible = !(NO_SCARF[id] && /^sc/.test(n)); }
+      const at = { body: [this.body], head: [this.head], ear: this.ears, foot: this.feet, paw: this.paws, pawR: [this.paws[1]], cape: [this.cape], halo: [this.halo] };
+      for (const n in w || {}) { const [k, q] = n.split(':'); if (!q) continue; for (const p of at[q]) { const g = k === 'glass', m = new THREE.Mesh(w[n], g ? (this.glass ||= clear(this.env)) : this.mat); m.castShadow = !g && q !== 'halo'; if (g) m.renderOrder = 3; p.add(m); this.extra.push([m, p]); } }
+      return true;
+    }));
   }
 
-  fetch() { this.ready = load('rabbit').then((g) => { if (g) for (const [m, n] of this.parts) { m.geometry = g[n]; m.visible = true; } return !!g; }); }
+  fetch() { this.ready = load('rabbit').then((g) => { this.base = g; if (g) for (const [m, n] of this.parts) { m.geometry = g[n]; m.visible = true; } return !!g; }); }
   kick(v) { this.sqV += v; }
 
   update(dt, t, p, mode) {
@@ -80,6 +95,8 @@ export class Rabbit {
     });
     this.sc1.rotation.x = -0.9 + run * 0.95 + (p.ground ? 0 : -p.vy * 0.06) + Math.sin(t * 9) * 0.12 * run + Math.sin(t * 2.1) * 0.04;
     this.sc2.rotation.x = -0.25 + run * 0.2 + Math.sin(t * 9 - 1.2) * 0.3 * (0.2 + run);
+    // マント: 走ると後ろへ流れ、跳ぶとふわりと上がる
+    if (this.extra.length) { const c = run * 0.62 + (p.ground ? 0 : Math.max(-0.35, Math.min(0.75, -p.vy * 0.075))) + Math.sin(t * 8) * 0.05 * run + Math.sin(t * 1.9) * 0.025 + bw * -0.3; this.capeV += ((c - this.capeA) * 90 - this.capeV * 11) * dt; this.capeA += this.capeV * dt; this.cape.rotation.x = Math.max(-0.04, this.capeA); this.cape.rotation.z = this.lag[0] * 0.8; this.halo.rotation.y = t * 0.9; this.halo.position.y = 1.47 + Math.sin(t * 1.6) * 0.04; }
     this.scarf.rotation.y = -0.18 + Math.sin(t * 1.7) * 0.06;
     this.head.rotation.x = -run * 0.12 + (mode === 'sky' ? -0.5 : 0) + bw * 0.25 + (cheer ? -0.12 : 0) + this.lag[1];
     this.head.rotation.y = still && mode === 'play' ? Math.sin(t * 0.7) * 0.25 : thanks ? this.turn : 0;

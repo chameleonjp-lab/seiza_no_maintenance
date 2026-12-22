@@ -97,16 +97,36 @@ test('パソコンのシェア: 画像を写し、Xの投稿画面を開く', as
   const r = await p.evaluate(async () => ({ u: window.__o, t: (await navigator.clipboard.read())[0].types })); ok(r.t.includes('image/png'), r.t.join()); ok(r.u.startsWith('https://twitter.com/intent/tweet?text=') && decodeURIComponent(r.u).includes('3,300'), r.u);
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#sharesave')]); ok(d.suggestedFilename().endsWith('.png'), '保存'); await p.done();
 });
-test('87星座のあとに満月の夜が開き、88個で終わりの画面', async (b) => {
-  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); for (const id of IDS) if (id !== 'lep') __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; __g.save.store(); __g.toTitle(); });
+test('88種類がそろうと、行進・星うさぎ・専用の結果と画像が順に出る', async (b) => {
+  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); for (const id of IDS) if (id !== 'lep') __g.save.data.book[id] = { n: 1, first: '2026-12-01' }; __g.save.data.told = 87; __g.save.store(); __g.toTitle(); });
   await p.click('#seasons .s5'); await p.click('#start'); await p.adv(2);
   ok(await p.evaluate(() => __g.sim.cons.some((c) => c.id === 'lep')), 'うさぎ座が降らない');
   await p.evaluate(async (f) => { const { PAD } = await import('./src/core/sim.js'); const g = __g.sim; window.__c = g.cons.findIndex((c) => c.id === 'lep'); new Function('return (' + f + ')()')(); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; }, carry.toString());
-  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(12); ok(await p.isVisible('#ending'), '終わりの画面が出ない');
+  await p.adv(7); ok(await p.evaluate(() => __g.save.has('lep')), 'うさぎ座が残らない'); await p.evaluate(() => __g.setLeft(0.05)); await p.adv(6); ok(await p.isVisible('#grand') && (await p.evaluate(() => __g.gr?.stage)) === 1, '行進が出ない'); await p.evaluate(() => { for (let i = 0; i < 3; i++) __g.tick(0.05); });
+  const tap = () => p.locator('#grand').dispatchEvent('pointerup'); await tap(); await p.adv(0.5); ok((await p.evaluate(() => __g.gr.stage)) === 2, '星うさぎへ進まない'); await p.adv(4.5); ok((await p.evaluate(() => __g.save.data.wear)) === 'w5', '星うさぎを着ない');
+  await tap(); await p.adv(1); ok(!(await p.isVisible('#grand')) && (await p.evaluate(() => __g.res?.grand && __g.save.data.grand)), '専用の結果が出ない'); await p.evaluate(() => { __g.res.made.length = 1; }); await p.adv(10); await p.waitForFunction('__g.res.file'); await p.click('#share'); const t = await p.evaluate(() => __g.res.text ?? document.querySelector('#sharing').textContent);
+  ok((await p.textContent('#crown')).includes('全制覇') && /1回/.test(await p.textContent('#nextgoal')), '挑戦回数'); ok((await p.evaluate(() => __g.res.file.size)) > 1e5, '画像');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT }); await p.done();
 });
 test('こわれた記録でも始められる', async (b) => {
   const p = await open(b, {}, () => { localStorage.setItem('seiza-maintenance-v1', '{"best":"x","book":{"zzz":1,"uma":{"n":-3}},"lang":5'); }); ok((await p.textContent('#bookn')) === '0/88', '記録'); await p.done();
+});
+test('着替え: 10種類ごとに服とロケットが増え、選んだものが残る。音は40種類から', async (b) => {
+  const p = await open(b), give = (n) => p.evaluate(async (n) => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; d.book = {}; for (const id of IDS.slice(0, n)) d.book[id] = { n: 1, first: '2026-12-01' }; __g.toTitle(); }, n);
+  const can = async (tab) => { await p.locator('#dtabs button').nth(tab).click(); return p.locator('#dlist button:not([disabled])').count(); }; const got = [];
+  for (const n of [9, 10, 20, 30, 39, 40, 80, 87, 88]) { await give(n); await p.click('#dress'); got.push([n, await can(0), await can(1), await can(2)].join(':')); await p.click('#closecloset'); }
+  ok(got.join(' ') === '9:1:1:1 10:2:1:1 20:2:2:1 30:3:2:1 39:3:2:1 40:3:3:4 80:5:5:4 87:5:5:4 88:6:5:4', got.join(' '));
+  await p.click('#dress'); await can(0); await p.locator('#dlist button').nth(3).click(); await can(1); await p.locator('#dlist button').nth(2).click(); await can(2); await p.locator('#dlist button').nth(1).click(); await p.adv(1); await p.reload(); await p.waitForFunction('window.__g');
+  const q = await p.evaluate(() => { const { wear, ship, tone } = __g.save.data; return [wear, ship, tone, __g.sound.kind].join(); }); ok(q === 'w3,r2,t1,t1', q); await p.done();
+});
+test('新しい着替えを結果で知らせ、その場で着られる', async (b) => {
+  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; for (const id of IDS.filter((i) => i !== 'uma').slice(0, 9)) d.book[id] = { n: 1, first: '2026-12-01' }; d.told = 9; });
+  await p.click('#start'); await p.adv(3); await p.evaluate(() => __g.save.add('uma')); await p.finish(['uma'], 3300); await p.adv(6); ok(await p.isVisible('#unlock'), '知らせが出ない'); ok((await p.textContent('#unname')) === '整備士', '名前'); await p.click('#unwear'); ok((await p.evaluate(() => __g.save.data.wear)) === 'w1' && !(await p.isVisible('#unlock')), '着られない'); await p.done();
+});
+test('10個まとめて運ぶと+300点、ファンファーレは500点ごとに豪華になる', async (b) => {
+  const p = await open(b); const q = await p.evaluate(async () => { const [{ loadPoints, TEN_BONUS }, F] = await Promise.all([import('./src/core/sim.js'), import('./src/audio/fanfare.js')]); const lv = [...Array(F.TOP + 1)].map((_, i) => { const s = F.score(i); return [s.list.length, s.len, s.list.reduce((a, n) => a + n.v * n.len, 0)]; });
+    return { ten: TEN_BONUS, d: loadPoints(10) - loadPoints(9), d9: loadPoints(9) - loadPoints(8), step: [0, 499, 500, 999, 1000, 7300].map(F.levelOf).join(), bad: lv.map((v, i) => (i && (v[0] <= lv[i - 1][0] || v[1] < lv[i - 1][1] || v[2] <= lv[i - 1][2]) ? i : 0)).filter(Boolean).join() }; });
+  ok(q.ten === 300 && q.d >= 300 && q.d9 < 300, JSON.stringify(q)); ok(q.step === '0,0,1,1,2,14', q.step); ok(!q.bad, '豪華にならない段: ' + q.bad); await p.done();
 });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
