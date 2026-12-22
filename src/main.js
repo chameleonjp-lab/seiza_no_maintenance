@@ -247,7 +247,7 @@ function takeShot() {
   try {
     renderer.setPixelRatio(1); renderer.setSize(1200, 630, false); camera.clearViewOffset(); lens(1200, 630, 1); hide.forEach((m) => (m.visible = false));
     const [x, y] = cast.frame(camera, [24, 150, 560, 450], 1200, 630, camera.position, v3); camera.lookAt(v3); camera.setViewOffset(1200, 630, -x, -y, 1200, 630); camera.updateMatrixWorld(); renderer.render(scene, camera); shot = copy();
-    if (res.made.length) { res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.7) || lack.add(id)); thumbs = copy(); }
+    if (res.made.length) { res.made.slice(0, 48).forEach((id, i) => cast.shoot(renderer, id, 0.4, (i % 8) * 150, 525 - Math.floor(i / 8) * 105, 150, 105, 2.95) || lack.add(id)); thumbs = copy(); }
   } catch { shot = null; }
   hide.forEach((m) => (m.visible = true)); camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); renderer.setViewport(0, 0, W, H); resize(); camera.setViewOffset(W, H, -offX, -offY, W, H); camera.updateMatrixWorld();
   if (my === token && res) { res.shot = shot; res.thumbs = thumbs; res.lack = lack; resultText(); buildCard(); }
