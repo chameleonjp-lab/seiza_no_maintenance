@@ -533,6 +533,79 @@ for (const [width, height, x, y, touch] of [[390, 844, 86, 500, true], [1280, 72
     await p.done();
   });
 }
+// 自動の操作案内だけを調べる。出現時刻や隕石の有無を固定し、各条件を同じプレイで通す。
+async function visibleHints(p) {
+  return p.evaluate(() => {
+    const { sim, input, tick } = __g, box = document.querySelector('#hint'), seen = [];
+    const sample = (t, count = 0, load = 0, ring = false) => {
+      sim.t = t; input.used.move = t !== 1; sim.stats.load = load;
+      sim.tail = Array.from({ length: count }, () => ({ c: 0 }));
+      sim.shocks = ring ? [{ x: 0, z: 0, r: 1, max: 4, wait: 1 }] : [];
+      tick(0);
+      if (box.classList.contains('on')) seen.push(box.dataset.x);
+    };
+    const step = sim.step, time = sim.t, tail = sim.tail, shocks = sim.shocks, load = sim.stats.load, moved = input.used.move;
+    sim.step = () => {};
+    try {
+      for (const t of [1, 4, 10, 20, 31]) sample(t);
+      sample(8, 5); sample(8, 6, 1); sample(8, 0, 0, true);
+    } finally {
+      Object.assign(sim, { step, t: time, tail, shocks }); sim.stats.load = load; input.used.move = moved;
+    }
+    return seen;
+  });
+}
+test('操作案内は最初のプレイだけ。結果から再挑戦しても、着替え・音の変更や再読込後も出ない', async b => {
+  const p = await open(b, { op: true });
+  await p.click('#start'); await p.click('#opskip'); await p.adv(2);
+  const first = await visibleHints(p);
+  ok(first.length === 8 && first[4].includes('引《ひ》き寄'), '初回の案内 ' + first.join());
+  await p.finish([], 1220); await p.click('#retry'); await p.adv(2);
+  const retry = await visibleHints(p);
+  ok(!retry.length, '再挑戦で再表示 ' + retry.join());
+  await p.click('#pause'); await p.click('#home');
+  await p.evaluate(async () => {
+    const { IDS } = await import('./src/core/nights.js');
+    for (const id of IDS.slice(0, 20)) __g.save.add(id);
+    __g.save.store();
+  });
+  await p.click('#dress');
+  for (const tab of [0, 2]) {
+    await p.locator('#dtabs button').nth(tab).click();
+    await p.locator('#dlist button').nth(1).click();
+  }
+  await p.click('#closecloset'); await p.boot();
+  ok(await p.evaluate(() => {
+    const d = __g.save.data;
+    return d.plays === 1 && d.wear === 'w1' && d.tone === 't1' && d.best === 1220;
+  }), '着替えか音の変更で記録が変わった');
+  await p.click('#start'); await p.adv(2);
+  ok(!(await visibleHints(p)).length, '着替え・音の変更後に再表示');
+  await p.evaluate(() => { __g.sim.spawnThorn(); __g.tick(1 / 15); });
+  ok(!(await p.textContent('#banner')).includes('トゲ'), 'トゲの説明が再表示された');
+  await p.click('#pause'); await p.click('#pauseguide');
+  ok(await p.isVisible('#instructions') && (await p.innerText('.manual')).includes('トゲ'), '手動の遊び方');
+  await p.done();
+});
+test('プレイを中断してやり直しても、ページを開き直しても操作案内は再表示しない', async b => {
+  const p = await open(b, { op: true });
+  await p.click('#start'); await p.click('#opskip'); await p.adv(2.5);
+  ok(await p.isVisible('#hint.on'), '初回の移動案内がない');
+  await p.click('#pause'); await p.click('#again'); await p.adv(2.5);
+  ok(!(await visibleHints(p)).length, 'やり直しで再表示');
+  await p.boot(); await p.click('#start'); await p.adv(2.5);
+  ok(!(await visibleHints(p)).length, '再読込で再表示');
+  await p.done();
+});
+test('旧版のプレイ記録があれば更新後も案内を出さない', async b => {
+  const p = await open(b, { op: true, isMobile: false, hasTouch: false }, () => {
+    localStorage.setItem('seiza-maintenance-v1', JSON.stringify({ v: 1, plays: 1, best: 1220 }));
+  });
+  await p.click('#start'); await p.adv(2.5);
+  ok(await p.evaluate(() => __g.mode === 'play' && __g.save.data.best === 1220), '旧版の記録が消えた');
+  ok(!(await visibleHints(p)).length, '旧版のプレイ記録で再表示');
+  await p.done();
+});
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
   const q = list.filter(([n], i) => !only.length || only.includes(String(i)));

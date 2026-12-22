@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three/three.module.js';
-import { Sim, MAX_TAIL, TEN_BONUS, THORN, PAD, loadPoints } from './core/sim.js';
+import { Sim, MAX_TAIL, TEN_BONUS, THORN, thornsFor, PAD, loadPoints } from './core/sim.js';
 import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, FALLEN, nextSeason } from './core/nights.js';
 import { news, TONES } from './core/wardrobe.js';
 import { levelOf, TOP } from './audio/fanfare.js';
@@ -155,9 +155,13 @@ function opFrame(raw) {
   if (done) opEnd();
 }
 const play = () => (save.data.opened ? startGame() : opStart(false));
+let showTutorial = false;
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
-  sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; thornSeen = false; hudKey = ''; hudTime = -1; bigSeen = 0;
+  // plays は結果まで進んだ回数。やり直しや途中退出でも、案内は最初の1回だけ。
+  showTutorial = !save.data.tutorialSeen && save.data.plays === 0;
+  if (showTutorial) { save.data.tutorialSeen = true; save.store(); }
+  sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
   power = flash = shake = freeze = wait = slowmo = 0; ready = 1.5; mode = 'ready'; setScreen('play');
   for (const id of ['result', 'paused', 'books', 'page', 'unlock', 'grand', 'closet']) $(id).hidden = true;
   world.setTheme(sim.season.id); sound.season(SEASONS.indexOf(sim.season)); sound.hot = false; sim.cons.forEach((c) => tex(c.id));
@@ -359,7 +363,7 @@ function confetti(lv) { const n = Math.min(260, 8 + Math.round(lv * 7)); for (le
 function firework() { const p = skyPoint((Math.random() - 0.5) * 1.6, 0.25 + Math.random() * 0.6, 30), q = [p.x, p.y, p.z], c = CONF[Math.floor(Math.random() * 5)]; glows.spark({ x: q[0], y: q[1], z: q[2], size: 9, life: 0.3, col: c }); for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), s = 7 + Math.random() * 2; glows.spark({ x: q[0], y: q[1], z: q[2], vx: Math.sin(e) * Math.cos(a) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(a) * s, g: 3, drag: 1.5, size: 1.1, life: 1.1 + Math.random() * 0.5, col: c, kind: 1 }); } sound.hiss(sound.now, 0.5, 0.12, 900, { to: 200 }); }
 
 // ---- 共有 ----
-let shotDue = 0, thornSeen = false;
+let shotDue = 0;
 function makeCard() { shotDue = token; }
 // 立体の場面を、共有画像の大きさで1枚だけ写す
 function takeShot() {
@@ -484,7 +488,7 @@ function handle(e) {
       for (let i = 0; i < (e.big ? 11 : 5); i++) { const a = Math.random() * 6.283, s = 2 + Math.random() * 3.5; debris.push({ x: e.x, y: 0.4, z: e.z, vx: Math.cos(a) * s, vy: 3 + Math.random() * 4, vz: Math.sin(a) * s, r: Math.random() * 6, s: e.r * (0.12 + Math.random() * 0.16), age: 0 }); } break;
     }
     case 'hit': sound.hit(); shake = 0.7; freeze = 0.09; again($('flash')); buzz([40, 30, 60]); rabbit.kick(-6); tailView = []; pop(T(e.lost ? 'scatter' : 'ouch'), e.x, 2.4, e.z, '#ff9d8c', 23); if (e.pts) pop(`−${N(e.pts)}`, e.x, 1.5, e.z, '#ff7d6b', 27); break;
-    case 'thornFall': sound.thornFall(); if (!thornSeen) { thornSeen = true; banner(T('hThorn', { n: THORN.lose }), '#d9b3ff'); } break;
+    case 'thornFall': sound.thornFall(); break;
     case 'thornLand': glows.burst(e.x, 0.3, e.z, 6, 2.4, VIOLET, { size: 0.26 }); break;
     case 'thornGone': sound.thornGone(e.hit); glows.burst(e.x, e.y, e.z, e.hit ? 18 : 8, e.hit ? 5 : 1.8, VIOLET, { size: 0.34 }); break;
     case 'thorn': // 列のうしろから2つが、黒い光になって消える
@@ -510,11 +514,11 @@ function handle(e) {
   }
 }
 function hints() {
+  if (!showTutorial) return; // 新しいプレイの開始時に前の案内は消してある
   if (mode !== 'play' || cine) { hint(''); return; }
-  const n = save.data.plays, big = sim.rocks.some((r) => r.big) || sim.shocks.length;
-  if (big && n < 4 && !sim.stats.jumpedRing) { hint(T('hBig')); return; }
-  if (n < 8 && sim.tail.length >= 6 && sim.tail.length < MAX_TAIL && sim.stats.load && !sim.stats.tens) { hint(T('hTen', { m: MAX_TAIL, n: TEN_BONUS })); return; }
-  if (n >= 3) { hint(''); return; }
+  const big = sim.rocks.some((r) => r.big) || sim.shocks.length;
+  if (big && !sim.stats.jumpedRing) { hint(T('hBig')); return; }
+  if (sim.tail.length >= 6 && sim.tail.length < MAX_TAIL && sim.stats.load && !sim.stats.tens) { hint(T('hTen', { m: MAX_TAIL, n: TEN_BONUS })); return; }
   if (!input.used.move && sim.t > 0.4) hint(T(touchy ? 'hMoveT' : 'hMoveK'));
   else if (sim.tail.length >= 5 && !sim.stats.load) hint(T('hRocket'));
   else if (sim.t > 9 && sim.t < 15 && !input.used.jump) hint(T(touchy ? 'hJumpT' : 'hJumpK'));
@@ -728,6 +732,8 @@ function words() { // 言葉だけを置きかえる。遊びの状態には触�
   $('langlist').replaceChildren(...LANGS.map(([id, name]) => { const b = el('button', id === lang() ? 'on' : '', id === 'ja' ? '日本語《にほんご》' : name); b.lang = id; b.setAttribute('aria-pressed', String(id === lang())); b.onclick = async () => { try { if (await load(id)) { save.data.lang = id; save.store(); words(); } $('langs').hidden = true; } catch { $('langs').hidden = true; } }; return b; }));
 }
 for (const id of ['guide', 'pauseguide']) on(id, () => {
+  const thorn = thornsFor(save.count) ? ' ' + T('hThorn', { n: THORN.lose }) : '';
+  put(document.querySelector('.how [data-t="how3d"]'), phrase(T('how3d') + thorn));
   $('instructions').showModal();
   document.querySelector('.manual').scrollTop = 0;
 });

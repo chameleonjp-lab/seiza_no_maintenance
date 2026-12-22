@@ -2,7 +2,7 @@
 import { IDS } from './nights.js';
 import { ITEMS, canUse } from './wardrobe.js';
 const KEY = 'seiza-maintenance-v1';
-const blank = () => ({ v: 1, best: 0, plays: 0, most: 0, book: {}, muted: false, lang: '', season: 0, grand: false, ended: false, opened: false, wear: 'w0', ship: 'r0', tone: 't0', told: 0, noted: [] }); // told: 解放を知らせた時の数, ended: エンディングを見た, noted: 着替え画面で見た、または選んだもの（新しい印をつけない）
+const blank = () => ({ v: 1, best: 0, plays: 0, most: 0, book: {}, muted: false, lang: '', season: 0, grand: false, ended: false, opened: false, tutorialSeen: false, wear: 'w0', ship: 'r0', tone: 't0', told: 0, noted: [] }); // told: 解放を知らせた時の数, ended: エンディングを見た, noted: 着替え画面で見た、または選んだもの（新しい印をつけない）
 const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 export function clean(d) {
   const o = blank();
@@ -10,7 +10,10 @@ export function clean(d) {
   for (const k of ['best', 'plays', 'most']) o[k] = num(d[k]);
   for (const id of IDS) { const b = d.book?.[id]; if (b && num(b.n)) o.book[id] = { n: num(b.n), first: /^\d{4}-\d\d-\d\d$/.test(b.first) ? b.first : '' }; }
   o.muted = d.muted === true; o.grand = d.grand === true; o.ended = d.ended === true; o.opened = d.opened === true || o.plays > 0; // オープニングを見た。前の版で遊んだ人にも、もう流さない
-  const n = Object.keys(o.book).length; o.told = Math.min(n, num(d.told)); for (const k in ITEMS) if (canUse(k, d[k], n)) o[k] = d[k]; // まだ解放していないものは着せない
+  // 旧版で途中まで遊んだ人も含め、更新後に操作案内を出し直さない。
+  const n = Object.keys(o.book).length;
+  o.tutorialSeen = d.tutorialSeen === true || o.opened || o.best > 0 || o.most > 0 || n > 0;
+  o.told = Math.min(n, num(d.told)); for (const k in ITEMS) if (canUse(k, d[k], n)) o[k] = d[k]; // まだ解放していないものは着せない
   const old = num(d.seen); for (const k in ITEMS) for (const q of ITEMS[k]) if (q.at && q.at <= n && (Array.isArray(d.noted) ? d.noted.includes(q.id) : q.at <= old)) o.noted.push(q.id); // seen は前の版の記録
   o.lang = typeof d.lang === 'string' ? d.lang : ''; o.season = Math.min(5, num(d.season));
   return o;
