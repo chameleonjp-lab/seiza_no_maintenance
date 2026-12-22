@@ -148,7 +148,11 @@ function register(n) { // 1: 図鑑を開く, 2: 兎座が入る, 3: 完成, 4: 
   if (n === 2) { enroll(); $('regn').textContent = `${TOTAL} / ${TOTAL}`; put($('regname'), consName(LAST)); } e.className = ['', 'on', 'on in', 'on in done', 'in done'][n];
 }
 const endDue = () => save.data.grand && !save.data.ended;
-const begin = () => (spikesDue(save.count) && !save.data.spiked ? opStart(false, spikes) : play()); // 黒いトゲが初めて降る回の前に、1回だけ場面を流す
+function begin() {
+  save.refresh();
+  if (spikesDue(save.count) && !save.data.spiked) opStart(false, spikes);
+  else play();
+}
 const goHome = () => (endDue() ? opStart(false, ending) : toTitle());
 function opFrame(raw) {
   step = raw; if (film === ending) parade.bake(renderer, cast);
@@ -161,8 +165,7 @@ let showTutorial = false;
 function startGame() {
   sound.unlock(); sound.hold(false); sound.stopMusic(); token++;
   // plays は結果まで進んだ回数。やり直しや途中退出でも、案内は最初の1回だけ。
-  showTutorial = !save.data.tutorialSeen && save.data.plays === 0;
-  if (showTutorial) { save.data.tutorialSeen = true; save.store(); }
+  showTutorial = save.takeTutorial();
   sim = new Sim(save.data.season, new Set(Object.keys(save.data.book)), Math.random, lead); lead = ''; clearView(); shownScore = 0; hudKey = ''; hudTime = -1; bigSeen = 0;
   power = flash = shake = freeze = wait = slowmo = 0; ready = 1.5; mode = 'ready'; setScreen('play');
   for (const id of ['result', 'paused', 'books', 'page', 'unlock', 'grand', 'closet']) $(id).hidden = true;
@@ -757,7 +760,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
   sound.visibility(document.hidden);
 });
-addEventListener('pagehide', pause);
+addEventListener('pagehide', () => {
+  // ブラウザの「戻る」でプレイ中のページ自体が復元されても案内を残さない。
+  showTutorial = false;
+  hint('');
+  pause();
+});
 // 音ボタンでは click より先に再開すると、直前の中断を判別できなくなる。
 document.addEventListener('pointerup', e => { if (!e.target.closest('.mute')) sound.unlock(); });
 $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
