@@ -10,7 +10,7 @@ async function open(b, o = {}, init) {
   p.boot = async () => { await p.goto(URL0 + '?test=1'); await p.waitForFunction('window.__g&&document.body.dataset.screen=="title"&&!document.querySelector("#start").disabled'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; if (!window.__draw) __g.renderer.render = () => {}; }); }; // 動きの検査では絵を描かず、速く進める
   p.adv = (s) => p.evaluate((s) => { for (let i = 0; i < s * 15; i++) __g.tick(1 / 15); }, s);
   p.models = (ids) => p.evaluate(async (ids) => { const { want } = await import('./src/render/cast.js'); await Promise.all(['cloud', ...ids].map(want)); }, ids); // 遊ぶ時は打ち上げのたびに読む
-  p.finish = async (ids, score) => { await p.models(ids); await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(11); };
+  p.finish = async (ids, score) => { await p.models(ids); await p.evaluate(([ids, score]) => { __g.sim.launches = ids; __g.sim.score = score; __g.setLeft(0.05); }, [ids, score]); await p.adv(2.6 + Math.min(15, ids.length) * 2.3); await p.adv(4); };
   p.done = async () => { ok(!bad.length, bad.join(' / ')); await c.close(); };
   await p.boot(); return p;
 }
@@ -31,7 +31,7 @@ test('結果の前に、直した星座がおりてきてうさぎにお礼を�
   const p = await open(b), end = async (ids) => { await p.models(ids); await p.click('#start'); await p.adv(2); await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 4000; __g.setLeft(0.05); }, ids); await p.adv(2.5); };
   const look = () => p.evaluate(() => ({ wait: document.querySelector('#result').classList.contains('wait'), ids: __g.cast.list.map((m) => m.id).join(), down: __g.cast.list.filter((m) => m.down).length, say: document.querySelector('#say').textContent, on: document.querySelector('#say').classList.contains('on') }));
   await end(['lyr', 'cet', 'gem']); let q = await look(); ok(q.wait && q.ids === 'lyr,cet,gem', `場面が始まらない ${JSON.stringify(q)}`);
-  await p.adv(2.2); q = await look(); ok(q.down === 3 && q.on && /こと座/.test(q.say) && /ありがとう/.test(q.say), `お礼がない ${JSON.stringify(q)}`);
+  await p.adv(2.2); q = await look(); ok(q.down === 3 && q.on && /こと座/.test(q.say) && /一曲/.test(q.say), `お礼がない ${JSON.stringify(q)}`);
   await p.adv(8); q = await look(); ok(!q.wait && (await p.isEnabled('#retry')), '結果の札が出ない'); ok((await p.locator('#made canvas').count()) === 3, '結果に星座のモデルがない');
   await p.click('#retry'); await p.adv(2); ok((await p.evaluate(() => __g.cast.list.length)) === 0, '次の回に星座が残る'); await p.evaluate(() => __g.toTitle()); await end(['ori']); await p.adv(0.5); await p.locator('#result').dispatchEvent('pointerup'); ok(!(await look()).wait, '押しても先へ進まない');
   await p.evaluate(() => __g.toTitle()); await end([]); q = await look(); ok(!q.wait && !q.ids, '0個のときは、すぐ結果を出す');
@@ -111,17 +111,44 @@ test('88種類がそろうと、行進・星うさぎ・専用の結果と画像
 test('こわれた記録でも始められる', async (b) => {
   const p = await open(b, {}, () => { localStorage.setItem('seiza-maintenance-v1', '{"best":"x","book":{"zzz":1,"uma":{"n":-3}},"lang":5'); }); ok((await p.textContent('#bookn')) === '0/88', '記録'); await p.done();
 });
-test('着替え: 10種類ごとに服とロケットが増え、選んだものが残る。音は40種類から', async (b) => {
+test('着替え: 10種類ごとに服とロケットが増え、選んだものが残る。音は20種類ごとに1つ', async (b) => {
   const p = await open(b), give = (n) => p.evaluate(async (n) => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; d.book = {}; for (const id of IDS.slice(0, n)) d.book[id] = { n: 1, first: '2026-12-01' }; __g.toTitle(); }, n);
   const can = async (tab) => { await p.locator('#dtabs button').nth(tab).click(); return p.locator('#dlist button:not([disabled])').count(); }; const got = [];
-  for (const n of [9, 10, 20, 30, 39, 40, 80, 87, 88]) { await give(n); await p.click('#dress'); got.push([n, await can(0), await can(1), await can(2)].join(':')); await p.click('#closecloset'); }
-  ok(got.join(' ') === '9:1:1:1 10:2:1:1 20:2:2:1 30:3:2:1 39:3:2:1 40:3:3:4 80:5:5:4 87:5:5:4 88:6:5:4', got.join(' '));
-  await p.click('#dress'); await can(0); await p.locator('#dlist button').nth(3).click(); await can(1); await p.locator('#dlist button').nth(2).click(); await can(2); await p.locator('#dlist button').nth(1).click(); await p.adv(1); await p.reload(); await p.waitForFunction('window.__g');
-  const q = await p.evaluate(() => { const { wear, ship, tone } = __g.save.data; return [wear, ship, tone, __g.sound.kind].join(); }); ok(q === 'w3,r2,t1,t1', q); await p.done();
+  for (const n of [9, 10, 19, 20, 30, 40, 59, 60, 80, 87, 88]) { await give(n); await p.click('#dress'); got.push([n, await can(0), await can(1), await can(2)].join(':')); await p.click('#closecloset'); }
+  ok(got.join(' ') === '9:1:1:1 10:2:1:1 19:2:1:1 20:2:2:2 30:3:2:2 40:3:3:3 59:4:3:3 60:4:4:4 80:5:5:5 87:5:5:5 88:6:5:5', got.join(' '));
+  await p.click('#dress'); await can(0); await p.locator('#dlist button').nth(3).click(); await can(1); await p.locator('#dlist button').nth(2).click(); await can(2); await p.locator('#dlist button').nth(4).click(); await p.adv(1); await p.reload(); await p.waitForFunction('window.__g');
+  const q = await p.evaluate(() => { const { wear, ship, tone } = __g.save.data; return [wear, ship, tone, __g.sound.kind].join(); }); ok(q === 'w3,r2,t4,t4', q); await p.done();
+});
+test('着替え: 新しい印は、選ぶとその場で消え、開き直しても出ない', async (b) => {
+  const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; for (const id of IDS.slice(0, 40)) d.book[id] = { n: 1, first: '2026-12-01' }; d.told = 40; __g.toTitle(); });
+  const dots = (s) => p.locator(`${s} .new`).count(), tab = (i) => p.locator('#dtabs button').nth(i).click(), hit = (i) => p.locator('#dlist button').nth(i).click(), home = () => p.evaluate(() => document.querySelector('#dress').classList.contains('new'));
+  ok(await home(), 'ホームに印がない'); await p.click('#dress'); ok((await dots('#dlist')) === 2 && (await dots('#dtabs')) === 3, '最初の印');
+  await hit(1); ok((await dots('#dlist')) === 1 && (await dots('#dtabs')) === 3, '選んだ物の印が消えない'); await hit(2); ok((await dots('#dlist')) === 0 && (await dots('#dtabs')) === 2, 'タブの印が消えない');
+  await tab(1); await p.click('#closecloset'); ok(await home(), '見ていない音の印は残す'); await p.click('#dress'); ok((await dots('#dtabs')) === 1, '見たロケットの印が残る'); await tab(2); ok((await dots('#dlist')) === 2, '音の印'); await hit(1); await hit(2); ok(!(await dots('#dlist')) && !(await dots('#dtabs')), '音の印が消えない');
+  await p.click('#closecloset'); ok(!(await home()), 'ホームの印が消えない'); await p.boot(); await p.evaluate(() => __g.toTitle()); ok(!(await home()), '開き直すと印がもどる'); await p.done();
 });
 test('新しい着替えを結果で知らせ、その場で着られる', async (b) => {
   const p = await open(b); await p.evaluate(async () => { const { IDS } = await import('./src/core/nights.js'); const d = __g.save.data; for (const id of IDS.filter((i) => i !== 'uma').slice(0, 9)) d.book[id] = { n: 1, first: '2026-12-01' }; d.told = 9; });
   await p.click('#start'); await p.adv(3); await p.evaluate(() => __g.save.add('uma')); await p.finish(['uma'], 3300); await p.adv(6); ok(await p.isVisible('#unlock'), '知らせが出ない'); ok((await p.textContent('#unname')) === '整備士', '名前'); await p.click('#unwear'); ok((await p.evaluate(() => __g.save.data.wear)) === 'w1' && !(await p.isVisible('#unlock')), '着られない'); await p.done();
+});
+test('一度に2つ、3つそろっても、打ち上げは1回。時間は個数分ふえる', async (b) => {
+  for (const [n, old] of [[2, 0], [3, 0], [3, 1], [2, 3]]) { // old: すでに図鑑にある数
+    const p = await open(b); await p.click('#start'); await p.adv(2);
+    await p.evaluate(async ([n, old]) => { const { PAD } = await import('./src/core/sim.js'), g = __g.sim; window.__fly = 0; const L = __g.sound.launch; __g.sound.launch = function (...a) { window.__fly++; return L.apply(this, a); };
+      for (let c = 0; c < n; c++) { if (c < old) __g.save.add(g.cons[c].id); for (const s of g.stars) if (s.c === c) s.st = 'tank'; } const s = g.stars.find((s) => s.c === 0); s.st = 'wait'; g.tail = []; Object.assign(s, { x: g.player.x, y: 0.6, z: g.player.z }); g.collect(s); g.rocks = []; g.shocks = []; g.player.x = PAD.x; g.player.z = PAD.z; window.__l = g.left + g.t; }, [n, old]);
+    await p.adv(1); const cards = await p.locator('#card span').count(), names = await p.locator('#cineList h2').count(); let mid = await p.evaluate(() => (__g.cine ? __g.cine.items.length : 0)); await p.adv(6);
+    const q = await p.evaluate(() => ({ fly: window.__fly, n: __g.sim.launches.length, add: __g.sim.left + __g.sim.t - window.__l, cine: !!__g.cine }));
+    ok(q.fly === 1 && q.n === n && !q.cine, `${n}つで打ち上げ${q.fly}回 ${JSON.stringify(q)}`); ok(Math.abs(q.add - 3 * n) < 0.02, `時間 ${q.add}`); ok(old >= n ? cards === n && !mid : names === n && mid === n, `見せた数 ${cards} ${names} ${mid}`); await p.done();
+  }
+});
+test('お礼の言葉は88星座で全部ちがい、来た全員が1回ずつ話してから結果が出る', async (b) => {
+  const p = await open(b), same = await p.evaluate(async () => { const { legend } = await import('./src/i18n/i18n.js'), { IDS } = await import('./src/core/nights.js'); return IDS.length - new Set(IDS.map((i) => legend(i)?.[2]).filter((v) => v && v.length > 3)).size; }); ok(!same, `同じ、または空の言葉 ${same}`);
+  for (const ids of [['uma'], ['uma', 'leo', 'ori', 'lep'], ['uma', 'leo', 'ori', 'lep', 'cyg', 'lyr', 'aql', 'peg', 'and', 'cas', 'cep', 'per', 'tau', 'gem', 'cma']]) {
+    await p.models(ids); await p.click('#start'); await p.adv(2);
+    const q = await p.evaluate((ids) => { __g.sim.launches = ids; __g.sim.score = 3000; __g.setLeft(0.05); document.querySelector('#say').textContent = ''; const said = []; let t = 0, last = ''; for (; t < 60; t += 1 / 15) { __g.tick(1 / 15); if (said.length && !document.querySelector('#result').classList.contains('wait')) break; const s = document.querySelector('#say').textContent; if (s && s !== last) { said.push(s); last = s; } } return { said, t }; }, ids);
+    ok(q.said.length === ids.length && new Set(q.said).size === ids.length, `${ids.length}体で${q.said.length}回`); ok(q.t < 32, `長すぎる ${q.t}`); console.log(`  お礼 ${ids.length}体 ${q.t.toFixed(1)}秒`); await p.evaluate(() => __g.toTitle());
+  }
+  await p.done();
 });
 test('10個まとめて運ぶと+300点、ファンファーレは500点ごとに豪華になる', async (b) => {
   const p = await open(b); const q = await p.evaluate(async () => { const [{ loadPoints, TEN_BONUS }, F] = await Promise.all([import('./src/core/sim.js'), import('./src/audio/fanfare.js')]); const lv = [...Array(F.TOP + 1)].map((_, i) => { const s = F.score(i); return [s.list.length, s.len, s.list.reduce((a, n) => a + n.v * n.len, 0)]; });

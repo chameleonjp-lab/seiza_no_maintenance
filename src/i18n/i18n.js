@@ -27,6 +27,7 @@ export const lang = () => code;
 export function T(key, v) { let s = cur.ui[key] ?? key; if (v) for (const k in v) s = s.replaceAll(`{${k}}`, v[k]); return s; }
 export const consName = (id) => cur.cons[id] || id;
 export const starName = (hip) => cur.stars[hip] || '';
+// [見出し, 伝説, お礼の言葉]
 export const legend = (id) => cur.leg[id];
 export const N = (n) => n.toLocaleString(code);
 export const monthName = (m) => new Intl.DateTimeFormat(code, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, m - 1, 15)));
