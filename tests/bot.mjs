@@ -1,6 +1,6 @@
 // 自動で遊ぶ相手。見える情報だけで動き、夜の長さと難しさを確かめる。面白さの証明ではない。
-import { Sim, PAD, MAX_TAIL, clampToIsland } from '../js/sim.js';
-import { SEASONS, RANKS, rankOf } from '../js/nights.js';
+import { Sim, PAD, MAX_TAIL, clampToIsland } from '../src/core/sim.js';
+import { SEASONS, RANKS, rankOf } from '../src/core/nights.js';
 const rngOf = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 // react: 反応の遅れ(秒) speed: 指の倒し具合 bank: 何個で預けに行くか focus: 色を考えるか
 export const BOTS = { 不慣れ: { react: 0.45, speed: 0.72, bank: 5, focus: 0, dodge: 0.65, spin: 0 }, ふつう: { react: 0.25, speed: 0.9, bank: 6, focus: 1, dodge: 0.88, spin: 0.3 }, 得意: { react: 0.12, speed: 1, bank: 7, focus: 1, dodge: 0.97, spin: 0.8 } };

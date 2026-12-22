@@ -1,0 +1,192 @@
+title|L'Atelier des constellations
+tagline|Renvoie au ciel les constellations tombées
+start|Jouer
+how1t|Réunis une couleur
+how1d|Chaque couleur est une autre constellation
+how2t|Porte-les à la fusée
+how2d|Complète, elle décolle. +3 secondes !
+how3t|Cercle rouge : rocher
+how3d|Un choc disperse tes étoiles
+book|Atlas
+soundOn|Son activé
+soundOff|Son coupé
+seasonPick|Saison de départ
+s0|Printemps
+s1|Été
+s2|Automne
+s3|Hiver
+s4|Ciel du sud
+s5|Pleine lune
+seasonIs|Voici : {s} !
+best|Record {n}
+score|Score
+time|Temps
+paused|Pause
+resume|Reprendre
+restart|Recommencer
+home|Accueil
+ready|Prêt…
+go|Partez !
+cont|On continue !
+end|Le jour se lève
+toRocket|À la fusée +{n}
+toRocketS|À la fusée !
+fullTail|Complet ! À la fusée +{n}
+full|Complet !
+noRoom|Tu peux emmener {n} étoiles au plus
+gathered|Constellation complète !
+air|En plein vol
+near|De justesse !
+scatter|Tes étoiles se dispersent !
+ouch|Aïe…
+shower|Pluie d'étoiles !
+lastShower|Dernière pluie d'étoiles !
+rainbow|L'étoile arc-en-ciel compte pour 3 !
+gust|Vent fort !
+fixed|Réparée !
+plus|+{n} secondes
+skip|Touche pour passer
+hMoveT|Glisse le doigt pour courir
+hMoveK|Cours avec les flèches ou WASD
+hSame|Complète une couleur pour réparer une constellation
+hRocket|Porte-les à la fusée
+hJumpT|Touche pour sauter
+hJumpK|Appuie sur Espace pour sauter
+hSpinT|Touche encore en l'air pour attirer les étoiles
+hSpinK|Appuie encore sur Espace en l'air pour attirer les étoiles
+hAir|Attrape une étoile en l'air : points doublés
+hBig|Après un gros rocher, saute le cercle qui s'étend
+rank0|Apprenti des étoiles
+rank1|Glaneur d'étoiles
+rank2|Réparateur de constellations
+rank3|Mécanicien de la nuit
+rank4|Maître des constellations
+rank5|Grand réparateur du ciel
+rankNext|Encore {n} pour « {r} »
+rankMax|Tu as atteint le plus haut titre !
+newBest|Nouveau record !
+newBestD|Nouveau record ! +{n}
+rPick|Étoiles ramassées : {n}
+rLoad|Bonus de transport groupé
+rLaunch|Constellations réparées : {n}
+rExtra|Évitées de justesse : {n}
+rNone|Porte à la fusée toutes les étoiles d'une couleur pour réparer une constellation
+pts|pts
+retry|Rejouer
+share|Partager
+shareText|J'ai renvoyé au ciel {n} constellations tombées. {score} points, « {rank} » ! #AtelierDesConstellations
+shareHow|L'image est copiée et X s'ouvre. Colle l'image dans ton message.
+shareGo|Copier l'image et ouvrir X
+shareCopied|Image copiée. Colle-la dans ton message sur X.
+shareNoCopy|Impossible de copier l'image. Enregistre-la, puis joins-la sur X.
+shareOpen|Ouvrir X
+shareSave|Enregistrer
+close|Fermer
+back|Retour
+names|Noms
+prev|Constellation précédente
+next|Constellation suivante
+unknown|Pas encore réparée
+unknownD|Elle tombe pendant les nuits « {s} ».
+unknownLast|Elle tombe une nuit de pleine lune, quand les 87 autres constellations sont de retour au ciel.
+iSee|Meilleure période
+iSeeV|{m}, au plus haut vers 20 h
+iTimes|Lancements
+iFirst|Première réparation
+oA|L'une des 48 constellations réunies par l'astronome Ptolémée il y a environ 1 900 ans.
+oP|Constellation plus récente, montrée sur les globes de Petrus Plancius entre la fin du XVIe et le début du XVIIe siècle.
+oH|Ajoutée au XVIIe siècle par l'astronome Johannes Hevelius.
+oL|Ajoutée au ciel du sud au XVIIIe siècle par l'astronome Lacaille.
+oR|Faisait partie de l'immense Navire Argo, que Lacaille a divisé en trois au XVIIIe siècle.
+endT|Les 88 constellations sont rentrées
+endD|La dernière que tu as réparée était le Lièvre. Cette nuit, toutes les constellations brillent, il n'en manque aucune. Merci pour ton travail.
+errGL|Impossible d'afficher l'image en 3D. Essaie un navigateur plus récent.
+# légendes
+uma|La mère changée en ourse|Zeus, roi des dieux, aima la nymphe Callisto. Sa femme Héra, furieuse, la changea en ourse. Zeus ne put rien défaire et l'emporta parmi les étoiles. Héra ne pardonna pas : elle interdit à l'ourse de se baigner dans la mer. Ainsi, dans la Grèce antique, ces étoiles ne se couchaient jamais.
+vir|La jeune fille à l'épi|La jeune fille tient un épi, marqué par la brillante étoile blanche Spica. Certains Grecs voyaient en elle Perséphone, fille de la déesse des moissons. Quand elle vit au pays des morts, sa mère a du chagrin et l'hiver vient. Quand elle revient, le printemps aussi.
+leo|Le lion qu'aucune flèche ne blessait|À Némée vivait un lion dont la peau résistait à toutes les armes. Le vaincre fut le premier travail d'Hercule. Les flèches et la massue échouèrent, alors il gagna à mains nues. Le lion monta au ciel avec l'étoile Régulus sur la poitrine.
+boo|Le bouvier derrière l'ourse|Il existe plusieurs récits sur lui. Les Romains voyaient sept étoiles du nord comme sept bœufs, et lui comme le bouvier. Pour les Grecs, c'était le Gardien de l'Ourse, qui marche derrière elle. Son étoile Arcturus la surveille encore.
+cnc|Le petit crabe courageux|Pendant qu'Hercule combattait l'Hydre aux nombreuses têtes, un crabe lui pinça le pied. Il l'écrasa aussitôt. Mais la déesse Héra, qui détestait Hercule, offrit au crabe une place dans le ciel. Dans son corps, on devine l'amas de la Crèche.
+lib|La balance de la justice|Pour les anciens Grecs, ces étoiles étaient les pinces du Scorpion. Les Romains en firent une balance. On dit qu'elle appartient à Astrée, déesse de la justice, qui pesait le bien et le mal.
+crv|Le corbeau menteur|Apollon envoya un corbeau chercher de l'eau. L'oiseau s'arrêta près d'un figuier pour attendre que les fruits mûrissent. Puis il rapporta un serpent d'eau et dit : « C'est lui qui m'a retardé. » Apollon comprit le mensonge et jeta au ciel le corbeau, la coupe et le serpent.
+crt|La coupe hors d'atteinte|C'est la coupe qu'Apollon avait donnée au corbeau. Après le mensonge, elle fut jetée au ciel avec l'oiseau et le serpent. La coupe est toute proche, mais le corbeau ne peut jamais y boire.
+hya|Le plus long serpent du ciel|C'est la plus grande des 88 constellations. On dit que c'est le serpent d'eau rapporté par le corbeau pour appuyer son mensonge. D'autres y voient l'Hydre aux nombreuses têtes qu'Hercule combattit.
+com|La promesse de la reine|La reine Bérénice d'Égypte promit d'offrir ses beaux cheveux si le roi revenait sain et sauf de la guerre. Il revint, et elle les déposa dans un temple. Le lendemain, ils avaient disparu. Un astronome dit qu'ils étaient devenus des étoiles. Peu de constellations portent le nom d'une personne réelle.
+cvn|Les deux chiens du bouvier|Ce sont deux chiens de chasse que le Bouvier tient en laisse. Un atlas du XVIIe siècle les montre comme s'ils poursuivaient la Grande Ourse. La galaxie spirale du Tourbillon se trouve ici.
+lmi|Le petit lion du vide|Entre le grand Lion et la Grande Ourse, il y avait une zone sombre sans nom. L'astronome Hevelius y dessina un petit lion pour remplir le vide. Il n'a pas de mythe ancien.
+sex|L'outil qui mesurait les étoiles|Hevelius se servait de cet instrument pour mesurer la position des étoiles. Ce n'est pas le sextant à miroirs utilisé plus tard sur les bateaux. Il a placé son propre outil de travail parmi les étoiles.
+ant|La machine qui pompait l'air|C'est une pompe à air, une invention scientifique du XVIIe siècle. Elle devint une constellation au XVIIIe siècle, en l'honneur d'une époque où la science avançait vite.
+pyx|L'aiguille qui guide les navires|C'est une boussole de marin, qui montre la direction en mer. Elle fut placée juste à côté du navire légendaire Argo, même si elle n'existait pas encore au temps de cette histoire.
+aql|L'aigle de Zeus|Cet aigle puissant portait la foudre de Zeus. On dit aussi qu'il emmena le beau Ganymède dans la demeure des dieux. Au Japon, son étoile Altaïr est Hikoboshi, le bouvier de la fête de Tanabata.
+lyr|Le triste chant de la lyre|Le jeune dieu Hermès fit la première lyre avec une carapace de tortue. Elle passa ensuite à Orphée, le grand musicien. En ramenant sa femme morte vers la vie, il se retourna trop tôt et la perdit pour toujours. Au Japon, son étoile Véga est Orihime, la tisserande de Tanabata.
+cyg|Le cygne de la Voie lactée|Le cygne ouvre ses ailes sur la Voie lactée. Certains disent que c'est Zeus déguisé. D'autres y voient Orphée, devenu cygne après sa mort, près de sa chère lyre. Deneb, l'étoile de sa queue, est très loin et brille pourtant fort.
+sco|Le scorpion qui battit le chasseur|Le chasseur Orion se vantait de pouvoir tuer tous les animaux, et l'on envoya un scorpion contre lui. Son venin le tua. Ils furent placés de part et d'autre du ciel. Quand le Scorpion se lève, Orion se couche, comme s'il fuyait.
+sgr|L'archer au cœur de la galaxie|Mi-homme, mi-cheval, il tend son arc. La Voie lactée est ici la plus brillante, et le centre de notre galaxie se trouve derrière ces étoiles. Six d'entre elles ressemblent aussi à une louche.
+her|Le héros à genoux|Hercule, fils de Zeus, accomplit douze travaux difficiles. Dans le ciel, il a la tête en bas et un pied sur la tête du Dragon. On raconte que, bébé, il téta la déesse Héra si fort que le lait renversé devint la Voie lactée.
+oph|Le guérisseur au serpent|Il tient à deux mains un énorme serpent. On dit que c'est Asclépios, le grand médecin des mythes grecs. Il ramena même des morts à la vie, et Zeus le frappa de sa foudre. Mais son savoir fut honoré, et il prit place parmi les étoiles.
+ser|Le serpent en deux morceaux|C'est le serpent que tient le Serpentaire. C'est la seule constellation coupée en deux : une tête et une queue. Les étoiles du milieu appartiennent au Serpentaire.
+dra|Le dragon des pommes d'or|Ladon était le dragon qui gardait des pommes d'or dans un jardin au bout du monde. On dit qu'Hercule le tua. Quand les Égyptiens bâtissaient les pyramides, son étoile Thuban était l'étoile polaire.
+umi|La petite ourse qui montre le nord|Certains disent que c'est Arcas, fils de Callisto. D'autres, une ourse qui protégea Zeus bébé. Il la lança au ciel par la queue, et la queue s'allongea. À son bout, l'étoile Polaire montre le nord aux voyageurs.
+crb|La couronne de la mariée|C'était la couronne d'Ariane, princesse de Crète. Elle aida le héros Thésée dans le labyrinthe, mais il l'abandonna sur l'île de Naxos. Le dieu Dionysos la trouva, l'épousa et lança au ciel sa couronne de mariée.
+del|Le dauphin qui sauva un chanteur|Pendant un voyage, des marins voulurent tuer le musicien Arion pour ses richesses. Il demanda à chanter une dernière fois, puis sauta dans la mer. Un dauphin qui aimait son chant le porta sain et sauf jusqu'au rivage.
+sge|Une seule flèche|Elle est petite, mais sa forme est nette. On dit que c'est la flèche qu'Hercule tira sur l'aigle qui tourmentait Prométhée. C'est la troisième plus petite des 88 constellations.
+sct|Un bouclier pour un roi|Hevelius créa ce bouclier en l'honneur de Jan Sobieski, roi de Pologne, son pays. Il se trouve dans une partie de la Voie lactée très riche en étoiles.
+vul|Le renard qui portait une oie|Son premier nom était « le Petit Renard avec l'Oie ». Aujourd'hui, il ne reste que le renard. Tout près se trouvent la nébuleuse de l'Haltère et un groupe d'étoiles en forme de cintre.
+and|La princesse enchaînée|La reine Cassiopée se vanta et fâcha le dieu de la mer. Pour calmer son monstre, on enchaîna sa fille Andromède à un rocher du rivage. Le héros Persée la sauva. On peut voir ici la grande galaxie d'Andromède.
+cas|La reine vantarde|La reine Cassiopée d'Éthiopie disait que sa famille était plus belle que les nymphes de la mer. Poséidon, dieu de la mer, se mit en colère et envoya un monstre. Elle tourne maintenant sur son trône dans le ciel du nord, parfois la tête en bas.
+cep|Le roi qui livra sa fille|C'était le mari de Cassiopée et le père d'Andromède. Pour calmer le dieu de la mer, il dut ordonner de livrer sa fille au monstre. Dans le ciel, la famille est de nouveau réunie.
+per|Le héros à la tête de Méduse|Persée vainquit Méduse, dont le visage changeait les gens en pierre. Sur le chemin du retour, il vit Andromède enchaînée. Il montra la tête de Méduse au monstre marin, qui devint pierre. Cette tête est marquée par Algol, une étoile dont l'éclat change.
+peg|Le cheval ailé|On dit que ce cheval blanc naquit du sang de Méduse. Certains racontent qu'il porta Persée pour sauver Andromède. Quatre étoiles forment un grand carré, repère du ciel d'automne.
+cet|Le monstre devenu rocher|C'est le monstre marin qui venait prendre Andromède, appelé aussi la Baleine. Persée lui montra la tête de Méduse et il devint rocher. Son étrange étoile Mira brille, puis faiblit jusqu'à disparaître à l'œil nu.
+equ|Le poulain qui n'a que la tête|Cette toute petite constellation est à côté du museau de Pégase. On ne voit que la tête du cheval. On dit que c'est le poulain Céléris, frère ou enfant de Pégase.
+tri|Trois étoiles, un triangle|Trois étoiles forment un triangle long et mince. Les anciens y voyaient la lettre grecque delta, le delta du Nil ou l'île de Sicile. La galaxie du Triangle se trouve ici.
+ari|Le bélier d'or|Ce bélier à la laine d'or vola pour sauver deux enfants. Sa toison devint plus tard le trésor que Jason et ses compagnons partirent chercher. Il y a longtemps, le Soleil était dans cette constellation au premier jour du printemps.
+psc|Deux poissons attachés|Quand le monstre Typhon apparut, Aphrodite, déesse de la beauté, et son fils Éros sautèrent dans un fleuve et devinrent poissons. Une longue corde les relie pour qu'ils ne se perdent jamais.
+aqr|Le verseur d'eau|Il verse l'eau d'une jarre. Il vient d'un dieu de Babylone qui apportait l'eau douce. Les Grecs l'appelaient aussi Ganymède, le garçon qui servait à boire aux dieux. L'eau coule jusqu'à la bouche du Poisson austral.
+cap|La chèvre à queue de poisson|Devant, des cornes de chèvre ; derrière, une queue de poisson. Cette très vieille constellation vient de Babylone. On raconte que le dieu Pan, effrayé par un monstre, sauta dans un fleuve et ne devint poisson qu'à moitié.
+psa|Le poisson qui boit le courant|Ce poisson boit l'eau qui tombe de la jarre du Verseau. Il est peut-être le parent des deux poissons des Poissons. Fomalhaut, l'étoile de sa bouche, brille seule dans une partie sombre du ciel d'automne.
+lac|Le lézard parmi les étoiles|Ce petit lézard est entre le Cygne et Andromède. Hevelius l'y plaça au XVIIe siècle. Ses étoiles faibles zigzaguent comme un lézard qui court.
+scl|L'atelier du sculpteur|Son premier nom était « l'Atelier du sculpteur ». Ses étoiles sont faibles, mais on a découvert beaucoup de galaxies lointaines dans cette direction.
+for|Le fourneau du chimiste|C'est un fourneau pour chauffer des produits, placé au ciel comme l'un des outils de la science. Il a peu d'étoiles brillantes, mais il est connu pour ses nombreuses galaxies lointaines.
+mic|L'outil des choses minuscules|C'est un microscope, qui fait paraître grandes les petites choses. Il est juste au sud du Capricorne. Comme son nom le dit, il faut regarder de très près pour voir ses étoiles faibles.
+ori|Le grand chasseur|Ce chasseur géant porte une ceinture de trois étoiles. Il se vanta trop de sa force et fut tué par un scorpion. La rouge Bételgeuse brille à son épaule, la bleutée Rigel à son pied. Il parcourt encore le ciel d'hiver avec ses chiens.
+tau|Le taureau qui emporta une princesse|Pour approcher la princesse Europe, Zeus se changea en beau taureau blanc. Quand elle monta sur son dos, il traversa la mer à la nage jusqu'en Crète. La rouge Aldébaran est son œil, et l'amas des Pléiades brille sur son dos.
+gem|Les frères inséparables|Castor et Pollux étaient des jumeaux qui s'aimaient beaucoup. Castor était mortel et mourut au combat. Pollux, qui ne pouvait pas mourir, demanda à son père Zeus de partager le sort de son frère. Zeus les plaça tous deux au ciel, ensemble pour toujours.
+cma|Le chien fidèle du chasseur|Ce grand chien court derrière Orion. Sirius, l'étoile de sa gueule, est la plus brillante de la nuit. Juste devant le chien se cache un lièvre.
+cmi|Le chien aux deux étoiles|C'est l'autre chien de chasse d'Orion. Le nom de sa brillante étoile, Procyon, signifie « avant le chien », car on savait qu'elle se levait avant Sirius.
+aur|Le roi qui fit un char|Érichthonios marchait mal ; on dit qu'il inventa le char et put aller partout. Son ingéniosité lui valut une place dans le ciel. La brillante Capella est une chèvre, et le cocher porte ses petits.
+eri|Le fleuve où tomba le fils du Soleil|Phaéton, fils du dieu Soleil, supplia de conduire le char de son père. Il ne put maîtriser les chevaux et faillit brûler la Terre. Zeus le frappa de sa foudre, et il tomba dans le fleuve Éridan. Le fleuve d'étoiles coule loin au sud, jusqu'à la brillante Achernar.
+mon|La licorne cachée|Ce cheval à une corne se tient entre Orion et ses deux chiens. Il n'a pas d'étoile brillante et reste difficile à trouver. Au télescope, on voit la nébuleuse de la Rosette, pareille à une rose rouge.
+pup|L'arrière du navire Argo|Jason et ses compagnons naviguaient sur l'Argo pour trouver la Toison d'or. Voici la poupe, l'arrière du navire. C'est la plus grande des trois parties de l'ancien navire.
+col|La colombe au rameau d'olivier|Après le grand déluge, on lâcha une colombe depuis l'arche de Noé. Elle revint avec un rameau d'olivier et montra que l'eau baissait et que la terre était apparue.
+cam|La girafe du nord|Elle fut placée dans une grande zone presque vide, entre la Grande Ourse et Cassiopée. La constellation est grande, mais sans étoile brillante, et son long cou est difficile à suivre.
+lyn|Il faut des yeux de lynx|Hevelius créa cette constellation dans une zone sombre près de la Grande Ourse. On dit qu'il faut une vue aussi perçante que celle d'un lynx pour la voir.
+car|La carène du navire Argo|La carène est le bas de la coque d'un navire. Celle-ci était au navire Argo, qui portait Jason et ses compagnons. Son étoile Canopus est la deuxième plus brillante de la nuit, après Sirius.
+vel|Les voiles du navire Argo|Ces voiles emportaient les héros en quête de la Toison d'or. Elles sont dans la Voie lactée. Avec des étoiles de la Carène, elles forment une figure appelée la Fausse Croix.
+cen|Le sage centaure|Un centaure est mi-homme, mi-cheval. On dit que celui-ci est le sage Chiron, maître de nombreux héros. Une flèche empoisonnée de son élève Hercule le toucha par accident. Alpha du Centaure est la voisine brillante la plus proche du Soleil.
+lup|Le loup devant la lance|C'est la bête que combat le Centaure. Dans l'Antiquité, on l'appelait simplement l'animal sauvage. En l'an 1006, l'une des étoiles explosées, ou supernovas, les plus brillantes jamais notées apparut ici.
+ara|L'autel et sa fumée|C'était un autel pour les offrandes aux dieux. On le dessine avec du feu et une fumée qui monte vers le sud. On raconte que Zeus et les autres dieux y prêtèrent serment avant leur guerre contre les Titans.
+cra|La couronne aux pieds de l'archer|Elle ressemble plus à une couronne de feuilles qu'à celle d'un roi. Elle est aux pieds du Sagittaire et lui appartient peut-être. Ses étoiles faibles dessinent une jolie courbe.
+cru|Le guide des marins|Ces étoiles faisaient autrefois partie des pattes du Centaure. Quand les marins européens arrivèrent dans les mers du sud, ils virent une croix et s'en servirent pour trouver le sud. C'est la plus petite des 88 constellations.
+phe|L'oiseau qui renaît du feu|Selon la légende, le vieux phénix brûle et renaît jeune de ses cendres. C'est le plus grand des quatre oiseaux placés dans le ciel du sud.
+gru|L'oiseau au long cou|Cet oiseau est au sud du Poisson austral. Des marins hollandais observèrent le ciel du sud, et la grue devint l'un de ses quatre oiseaux. La ligne d'étoiles ressemble à son cou tendu.
+pav|Le paon qui décore le ciel|Le paon a de belles plumes. Dans les mythes grecs, c'est l'oiseau de la déesse Héra. Son étoile la plus brillante s'appelle simplement Peacock, « paon » en anglais.
+tuc|L'oiseau au bec énorme|C'est le plus petit des quatre oiseaux du sud. Il porte le nom du toucan d'Amérique du Sud, mais le premier dessin montrait peut-être un calao d'Asie du Sud-Est. Le Petit Nuage de Magellan est tout près.
+hyi|Le serpent près du pôle|Il ondule comme s'il prolongeait le fleuve Éridan. La ligne qui va de son étoile la plus brillante à la Croix du Sud aide à trouver le pôle Sud du ciel. Ce n'est pas la grande Hydre du nord.
+ind|Quelqu'un rencontré en voyage|Cette constellation vient d'observations faites pendant un voyage hollandais vers les Indes orientales. Elle montre peut-être une personne d'Asie du Sud-Est rencontrée en route par les marins.
+tra|Le triangle du sud|Trois étoiles brillantes forment un triangle bien net, plus clair que le Triangle du nord. Il était déjà sur un globe de 1589.
+mus|La mouche qui fut une abeille|On l'appela d'abord l'Abeille. Plus tard, Lacaille la renomma la Mouche. Elle se trouve juste sous la Croix du Sud.
+aps|L'oiseau qu'on croyait sans pattes|C'est l'oiseau de paradis, aux belles plumes. Les spécimens arrivés en Europe n'avaient pas de pattes, et l'on croyait qu'il volait toute sa vie. Son nom latin, Apus, vient de mots grecs qui veulent dire « sans pieds ».
+cha|Le lézard qui change de couleur|Le caméléon change la couleur de son corps. Il est tout près du pôle Sud du ciel. Ses étoiles faibles se fondent dans la nuit, comme on pouvait s'y attendre.
+dor|Le poisson qui chasse les poissons volants|On l'appelle souvent l'espadon, mais c'était en fait la dorade coryphène, un poisson doré. Elle poursuit le Poisson volant à côté d'elle. La plus grande partie du Grand Nuage de Magellan, une petite galaxie voisine, est ici.
+vol|Le poisson qui vole sur la mer|Les marins s'étonnaient de voir des bancs de poissons bondir hors de l'eau pour fuir. Dans le ciel aussi, il vole près de la coque du navire, la dorade derrière lui.
+pic|Le chevalet du peintre|Son premier nom était « le Chevalet du peintre », le support du tableau. Autour de son étoile Bêta, on a trouvé un disque de poussière, la matière dont naissent les planètes.
+cae|Le burin aux lignes fines|C'est un petit burin pour graver des lignes dans la pierre ou le métal. Ceux qui faisaient des cartes en avaient besoin pour graver les plaques d'impression. La constellation est très petite et faible.
+hor|L'horloge à pendule|C'est une horloge avec un pendule qui balance. Pour ceux qui observent les étoiles, une horloge exacte était un outil indispensable.
+ret|Le réseau qui mesure les étoiles|C'est un réseau de lignes fines dans une lunette, pour mesurer exactement la place des étoiles. Il honore un outil dont les astronomes du temps de Lacaille avaient besoin.
+oct|L'outil du pôle Sud|Les marins utilisaient l'octant pour mesurer la hauteur des étoiles et savoir où ils étaient. Il fut mis au point en 1730. Le pôle Sud du ciel se trouve dans cette constellation.
+men|La montagne coiffée d'un nuage|C'est la montagne de la Table, au sommet plat, au cap de Bonne-Espérance, en Afrique du Sud. Lacaille y observa les étoiles du sud. Des nuages blancs la couvrent souvent. Dans le ciel, le Grand Nuage de Magellan joue ce rôle.
+cir|L'outil qui trace les cercles|Cet outil dessine des cercles. Il fut placé près de la Règle et du Triangle austral, avec d'autres outils de dessin.
+nor|L'équerre qui vérifie les angles|Les charpentiers et les dessinateurs s'en servent pour tracer des angles droits et des lignes droites. Elle est dans la Voie lactée, près du Compas et du Triangle austral.
+tel|Le long tube pour voir les étoiles|C'est une longue lunette pour regarder les étoiles. La constellation était autrefois plus grande ; on l'a réduite, et des étoiles sont retournées à ses voisines.
+lep|Le lièvre aux pieds du chasseur|Un lièvre se cache sans bruit aux pieds du chasseur Orion. Juste derrière lui se tient le grand chien, avec la brillante Sirius. Une nuit d'hiver, trouve les trois étoiles de la ceinture d'Orion et regarde en dessous. Un petit lièvre y court, toujours devant le chien.
