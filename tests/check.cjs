@@ -726,6 +726,24 @@ test('図鑑のモデルで縦にスワイプすると本文を読め、横に�
   ok(await p.evaluate(() => __g.book.id === 'com'), '縦スワイプで星座が変わった');
   await p.done();
 });
+test('開始ボタンを押すたびに1回。ムービー終了・一時停止解除・ホーム復帰は加算しない', async b => {
+  const p = await open(b, { op: true });
+  await p.route('**/src/core/starts.js', r => r.fulfill({ contentType: 'text/javascript',
+    body: 'export function setupStarts(w) { w.starts = 0; return () => { w.starts++; }; }' }));
+  await p.boot();
+  const check = async n => ok(await p.evaluate(() => window.starts) === n, '開始回数が ' + n + ' ではない');
+  await check(0);
+  await p.click('#start'); await check(1);
+  ok(await p.evaluate(() => __g.mode === 'op'), '初回ムービー中に数える');
+  await p.click('#opskip'); await p.adv(2); await check(1);
+  await p.click('#pause'); await p.click('#resume'); await p.adv(2); await check(1);
+  await p.click('#pause'); await p.click('#again'); await check(2);
+  await p.adv(2); await p.finish([], 1220); await check(2);
+  await p.click('#retry'); await check(3);
+  await p.adv(2); await p.click('#pause'); await p.click('#home'); await check(3);
+  await p.click('#start'); await check(4);
+  await p.done();
+});
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ng = 0;
   const q = list.filter(([n], i) => !only.length || only.includes(String(i)));

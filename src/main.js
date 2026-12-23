@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three/three.module.js';
+import { setupStarts } from './core/starts.js';
 import { Sim, MAX_TAIL, TEN_BONUS, THORN, thornsFor, PAD, loadPoints } from './core/sim.js';
 import { START_TIME, BONUS_TIME, SLOTS, SEASONS, RANKS, rankOf, LAST, TOTAL, FALLEN, nextSeason } from './core/nights.js';
 import { news, TONES } from './core/wardrobe.js';
@@ -34,12 +35,15 @@ const WHITE = [1, 0.97, 0.88], RED = [1, 0.3, 0.2], GOLD = [1, 0.82, 0.36], SHAD
 const RANK_COLS = [['#a9bbe0'], ['#7fe3c0'], ['#74c9ff'], ['#c9a0ff', '#8fb4ff'], ['#ffe08a', '#ffb347'], ['#ff9ab8', '#ffe08a', '#8fe8c8', '#8fc4ff']];
 
 const save = new Save();
+const countStart = setupStarts(window);
+const requestedLang = new URLSearchParams(location.search).get('lang');
+const initialLang = LANGS.some(([id]) => id === requestedLang) ? requestedLang : detect(save.data.lang);
 const sound = new Sound(save.data.muted); sound.kind = save.data.tone;
 
 // ---- 描画の準備 ----
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) {
-  await load(detect(save.data.lang)); put($('errtext'), T('errGL')); $('error').hidden = false; throw e;
+  await load(initialLang); put($('errtext'), T('errGL')); $('error').hidden = false; throw e;
 }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 0.5, 0.5, 400);
@@ -149,6 +153,8 @@ function register(n) { // 1: 図鑑を開く, 2: 兎座が入る, 3: 完成, 4: 
 }
 const endDue = () => save.data.grand && !save.data.ended;
 function begin() {
+  // 開始・やり直し・もう一度ごとに新しいID。ムービー終了や一時停止の解除では呼ばない。
+  countStart();
   save.refresh();
   if (spikesDue(save.count) && !save.data.spiked) opStart(false, spikes);
   else play();
@@ -746,7 +752,7 @@ document.addEventListener('pointerup', e => { if (!e.target.closest('.mute')) so
 $('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); });
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, (e) => { if (e.target.id !== 'shareimg') e.preventDefault(); });
 
-try { await load(detect(save.data.lang)); } catch { await load('en'); }
+try { await load(initialLang); } catch { await load('en'); }
 sound.unlock(); sound.startMusic('home');
 words(); world.setTheme(SEASONS[save.data.season].id); setScreen('title'); while (!(await rabbit.ready)) { await new Promise((ok) => setTimeout(ok, 2000)); rabbit.fetch(); } // 通信が切れた時は、つながるまで待つ
 $('start').disabled = false; if (!save.data.opened) want(WHO);
